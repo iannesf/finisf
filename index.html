@@ -1059,6 +1059,7 @@
 
         let bancoContas = JSON.parse(localStorage.getItem('cache_contas')) || []; 
         let dadosCategorias = JSON.parse(localStorage.getItem('cache_cats')) || {}; 
+        let dadosCategoriasReceitas = JSON.parse(localStorage.getItem('cache_cats_receitas')) || {};
         let orcamentosBase = JSON.parse(localStorage.getItem('cache_base_orc')) || {}; 
         let saldosVivosContas = JSON.parse(localStorage.getItem('cache_saldos')) || {};
         let listaExtratoGlobal = JSON.parse(localStorage.getItem('cache_extrato')) || []; 
@@ -1192,16 +1193,26 @@
                 }
 
                 if(r.categorias && r.categorias.length > 0) {
-                    dadosCategorias = {}; orcamentosBase = {};
+                    dadosCategorias = {};
+                    dadosCategoriasReceitas = {};
+                    orcamentosBase = {};
+
                     r.categorias.forEach(cat => {
-                        const macro = cat.Macro; const micro = cat.Micro;
-                        if(macro && macro.toUpperCase() !== 'RECEITA' && macro.toUpperCase() !== 'RECEITAS') {
-                            if(!dadosCategorias[macro]) dadosCategorias[macro] = [];
-                            if(micro && !dadosCategorias[macro].includes(micro)) dadosCategorias[macro].push(micro);
-                            orcamentosBase[macro] = 0; 
-                        }
+                        const macro = (cat.Macro || '').toString().trim();
+                        const micro = (cat.Micro || '').toString().trim();
+                        if(!macro) return;
+
+                        const ehReceita = macro.toUpperCase() === 'RECEITA' || macro.toUpperCase() === 'RECEITAS';
+                        const destino = ehReceita ? dadosCategoriasReceitas : dadosCategorias;
+
+                        if(!destino[macro]) destino[macro] = [];
+                        if(micro && !destino[macro].includes(micro)) destino[macro].push(micro);
+
+                        if(!ehReceita) orcamentosBase[macro] = 0;
                     });
+
                     localStorage.setItem('cache_cats', JSON.stringify(dadosCategorias));
+                    localStorage.setItem('cache_cats_receitas', JSON.stringify(dadosCategoriasReceitas));
                     localStorage.setItem('cache_base_orc', JSON.stringify(orcamentosBase));
                 }
 
@@ -2514,6 +2525,23 @@
 
         function setFluxo(t) {
             fluxoAtual = t; isParcelado = false; isRecorrente = false;
+
+            // Mantém as categorias de receitas separadas das categorias de despesas.
+            const categoriasAtivas = t === 'Receita' ? dadosCategoriasReceitas : dadosCategorias;
+            const selectMacro = document.getElementById('macroCat');
+            const selectMicro = document.getElementById('microCat');
+
+            if(selectMacro) {
+                selectMacro.innerHTML = '<option value="">Macro</option>';
+                Object.keys(categoriasAtivas).forEach(m => {
+                    selectMacro.innerHTML += `<option value="${m}">${m}</option>`;
+                });
+            }
+            if(selectMicro) {
+                selectMicro.innerHTML = '<option value="">Micro</option>';
+                selectMicro.disabled = true;
+            }
+
             document.getElementById('wrapperNumeroParcelas').classList.add('hidden');
             document.getElementById('previewParcelamento').classList.add('hidden');
             document.querySelectorAll('#pagLancamento button[id^="fluxo_"]').forEach(b => {
@@ -2568,9 +2596,23 @@
         }
 
         function alwaysUpdateMicros() {
-            const m = document.getElementById('macroCat').value; const s = document.getElementById('microCat'); if (!s) return; s.innerHTML = '';
-            if(m && dadosCategorias[m]) { s.disabled = false; s.className = "p-3 border border-areia-200 rounded-xl text-xs bg-areia-50 font-medium text-areia-800 outline-none"; dadosCategorias[m].forEach(mi => { s.innerHTML += `<option value="${mi}">${mi}</option>`; }); }
-            else { s.disabled = true; s.className = "p-3 border border-areia-200 rounded-xl text-xs bg-areia-100/60 text-areia-500 outline-none"; }
+            const m = document.getElementById('macroCat').value;
+            const s = document.getElementById('microCat');
+            if (!s) return;
+
+            s.innerHTML = '<option value="">Micro</option>';
+            const categoriasAtivas = fluxoAtual === 'Receita' ? dadosCategoriasReceitas : dadosCategorias;
+
+            if(m && categoriasAtivas[m]) {
+                s.disabled = false;
+                s.className = "p-3 border border-areia-200 rounded-xl text-xs bg-areia-50 font-medium text-areia-800 outline-none";
+                categoriasAtivas[m].forEach(mi => {
+                    s.innerHTML += `<option value="${mi}">${mi}</option>`;
+                });
+            } else {
+                s.disabled = true;
+                s.className = "p-3 border border-areia-200 rounded-xl text-xs bg-areia-100/60 text-areia-500 outline-none";
+            }
         }
 
         function submeterFinanceForm(destino) {
