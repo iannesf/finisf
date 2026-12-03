@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v9.1.0</title>
+    <title>Finanças Ianne v9.2.0</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -256,7 +256,7 @@
             </div>
         </section>
 
-        <!-- PÁGINA CONTAS -->
+        <!-- PÁGINA CONTAS (4 SEÇÕES) -->
         <section id="pagContas" class="hidden space-y-5">
             
             <div class="max-w-md mx-auto flex bg-areia-100 p-1 rounded-xl border border-areia-200">
@@ -265,32 +265,74 @@
             </div>
 
             <div id="blocoReais" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                <!-- Coluna Esquerda: Saldo Consolidado + Contas -->
+                <!-- Coluna Esquerda: Saldo Consolidado + Conta Corrente + Investimentos -->
                 <div class="lg:col-span-7 space-y-4">
                     <div class="bg-areia-800 text-areia-50 p-6 rounded-2xl text-center">
                         <p class="text-[11px] font-medium uppercase text-areia-300 tracking-widest">Saldo Geral Consolidado</p>
                         <h2 id="saldoGeralTotal" class="font-display text-3xl font-bold mt-1 tracking-tight">R$ 0,00</h2>
-                        <p class="text-[10px] text-areia-400 mt-1.5">*Não inclui faturas ou pendentes futuros</p>
+                        <p class="text-[10px] text-areia-400 mt-1.5">*Soma Conta Corrente + Investimentos + Patrimônio (exclui faturas)</p>
                     </div>
                     
+                    <!-- 1. CONTA CORRENTE -->
                     <div class="bg-white p-5 rounded-2xl border border-areia-200/80 space-y-3">
                         <div class="flex justify-between items-center border-b border-areia-100 pb-2.5">
-                            <h3 class="font-display font-semibold text-xs uppercase tracking-widest text-areia-800 flex items-center space-x-1.5"><span class="material-icons text-sm text-oliva-600">account_balance</span><span>Contas & Carteiras</span></h3>
-                            <button onclick="sincronizarConfiguracoesPlanilha()" class="material-icons text-areia-400 hover:text-terracota-500 text-lg transition">refresh</button>
+                            <h3 class="font-display font-semibold text-xs uppercase tracking-widest text-areia-800 flex items-center space-x-1.5">
+                                <span class="material-icons text-sm text-areia-800">account_balance</span>
+                                <span>Conta Corrente</span>
+                            </h3>
+                            <div class="flex items-center space-x-2">
+                                <span id="subtotalContaCorrente" class="font-display text-[11px] font-bold text-areia-800 bg-areia-100 px-2.5 py-0.5 rounded-lg">R$ 0,00</span>
+                                <button onclick="sincronizarConfiguracoesPlanilha()" class="material-icons text-areia-400 hover:text-terracota-500 text-lg transition">refresh</button>
+                            </div>
                         </div>
-                        <div id="listaSaldosContasEfetivas" class="space-y-2 divide-y divide-areia-100">
-                            <p class="text-center text-xs p-4 text-areia-400 animate-pulse">A calcular contas...</p>
+                        <div id="listaSaldosContaCorrente" class="space-y-2 divide-y divide-areia-100">
+                            <p class="text-center text-xs p-4 text-areia-400 animate-pulse">A calcular...</p>
+                        </div>
+                    </div>
+
+                    <!-- 2. INVESTIMENTOS -->
+                    <div class="bg-white p-5 rounded-2xl border border-areia-200/80 space-y-3">
+                        <div class="flex justify-between items-center border-b border-areia-100 pb-2.5">
+                            <h3 class="font-display font-semibold text-xs uppercase tracking-widest text-areia-800 flex items-center space-x-1.5">
+                                <span class="material-icons text-sm text-terracota-500">trending_up</span>
+                                <span>Investimentos</span>
+                            </h3>
+                            <span id="subtotalInvestimentos" class="font-display text-[11px] font-bold text-terracota-700 bg-terracota-50 border border-terracota-200/60 px-2.5 py-0.5 rounded-lg">R$ 0,00</span>
+                        </div>
+                        <div id="listaSaldosInvestimentos" class="space-y-2 divide-y divide-areia-100">
+                            <p class="text-center text-xs p-4 text-areia-400 animate-pulse">A calcular...</p>
                         </div>
                     </div>
                 </div>
 
-                <!-- Coluna Direita: Cartões de Crédito -->
-                <div class="lg:col-span-5 bg-white p-5 rounded-2xl border border-areia-200/80 space-y-3">
-                    <div class="flex justify-between items-center border-b border-areia-100 pb-2.5">
-                        <h3 class="font-display font-semibold text-xs uppercase tracking-widest text-areia-800 flex items-center space-x-1.5"><span class="material-icons text-sm text-ocre-600">credit_card</span><span>Cartões de Crédito (Faturas)</span></h3>
+                <!-- Coluna Direita: Patrimônio + Cartões de Crédito -->
+                <div class="lg:col-span-5 space-y-4">
+                    <!-- 3. PATRIMÔNIO -->
+                    <div class="bg-white p-5 rounded-2xl border border-areia-200/80 space-y-3">
+                        <div class="flex justify-between items-center border-b border-areia-100 pb-2.5">
+                            <h3 class="font-display font-semibold text-xs uppercase tracking-widest text-areia-800 flex items-center space-x-1.5">
+                                <span class="material-icons text-sm text-oliva-600">savings</span>
+                                <span>Patrimônio</span>
+                            </h3>
+                            <span id="subtotalPatrimonio" class="font-display text-[11px] font-bold text-oliva-700 bg-oliva-50 border border-oliva-200/60 px-2.5 py-0.5 rounded-lg">R$ 0,00</span>
+                        </div>
+                        <div id="listaSaldosPatrimonio" class="space-y-2 divide-y divide-areia-100">
+                            <p class="text-center text-xs p-4 text-areia-400 animate-pulse">A calcular...</p>
+                        </div>
                     </div>
-                    <div id="listaSaldosCartoes" class="space-y-2 divide-y divide-areia-100">
-                        <p class="text-center text-xs p-4 text-areia-400 animate-pulse">A calcular cartões...</p>
+
+                    <!-- 4. CARTÕES DE CRÉDITO -->
+                    <div class="bg-white p-5 rounded-2xl border border-areia-200/80 space-y-3">
+                        <div class="flex justify-between items-center border-b border-areia-100 pb-2.5">
+                            <h3 class="font-display font-semibold text-xs uppercase tracking-widest text-areia-800 flex items-center space-x-1.5">
+                                <span class="material-icons text-sm text-ocre-600">credit_card</span>
+                                <span>Cartões de Crédito</span>
+                            </h3>
+                            <span id="subtotalCartoes" class="font-display text-[11px] font-bold text-ocre-600 bg-ocre-50 border border-ocre-200/60 px-2.5 py-0.5 rounded-lg">R$ 0,00</span>
+                        </div>
+                        <div id="listaSaldosCartoes" class="space-y-2 divide-y divide-areia-100">
+                            <p class="text-center text-xs p-4 text-areia-400 animate-pulse">A calcular cartões...</p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -695,51 +737,101 @@
             const p = dataStr.split('-'); return `${names[parseInt(p[1]) - 1]}/${p[0]}`.replace(/\s+/g, '').toLowerCase();
         }
 
+        // ==========================================
+        // 🏦 RENDERIZAÇÃO DAS 4 SEÇÕES DE CONTAS
+        // ==========================================
         function renderTelaSaldos() {
-            const containerContas = document.getElementById('listaSaldosContasEfetivas');
-            const containerCartoes = document.getElementById('listaSaldosCartoes');
-            if(!containerContas || !containerCartoes) return;
+            const cCorrente = document.getElementById('listaSaldosContaCorrente');
+            const cInvestimentos = document.getElementById('listaSaldosInvestimentos');
+            const cPatrimonio = document.getElementById('listaSaldosPatrimonio');
+            const cCartoes = document.getElementById('listaSaldosCartoes');
+            if(!cCorrente || !cCartoes) return;
             
-            containerContas.innerHTML = ''; containerCartoes.innerHTML = ''; 
+            cCorrente.innerHTML = '';
+            if(cInvestimentos) cInvestimentos.innerHTML = '';
+            if(cPatrimonio) cPatrimonio.innerHTML = '';
+            cCartoes.innerHTML = ''; 
+
             const carrossel = document.getElementById('carrosselSaldos');
             if(carrossel) carrossel.innerHTML = `<div class="min-w-[85%] md:min-w-[280px] bg-areia-800 text-areia-50 p-5 rounded-2xl border border-areia-800 flex justify-between items-center snap-center"><div><p class="text-[10px] font-medium uppercase tracking-widest text-areia-300">Saldo Vivo Geral</p><h3 id="widgetSaldoTotal" class="font-display text-2xl font-bold mt-1 tracking-tight">R$ 0,00</h3></div><span class="material-icons text-terracota-200/70 text-2xl">account_balance_wallet</span></div>`;
             
             let totalConsolidado = 0;
+            let subCorrente = 0;
+            let subInvestimentos = 0;
+            let subPatrimonio = 0;
+            let subCartoes = 0;
+
             bancoContas.forEach(c => {
-                const saldoVal = saldosVivosContas[c.nome] || 0; if(c.tipo !== 'Cartão de Crédito') totalConsolidado += saldoVal;
-                const div = document.createElement('div'); div.className = "py-3.5 flex justify-between items-center first:pt-1";
+                const saldoVal = saldosVivosContas[c.nome] || 0;
+                const tipoNorm = (c.tipo || '').trim().toLowerCase();
+
+                const ehCartao = tipoNorm === 'cartão de crédito' || tipoNorm === 'cartao de credito';
+                const ehPatrimonio = tipoNorm === 'patrimônio' || tipoNorm === 'patrimonio' || tipoNorm === 'conta poupança' || tipoNorm === 'conta poupanca' || tipoNorm === 'previdência' || tipoNorm === 'previdencia';
+                const ehInvestimento = tipoNorm === 'investimento' || tipoNorm === 'investimentos' || tipoNorm === 'caixinha';
+
+                if (!ehCartao) {
+                    totalConsolidado += saldoVal;
+                }
+
+                const div = document.createElement('div');
+                div.className = "py-3.5 flex justify-between items-center first:pt-1";
+
                 let formatador = fmtMoeda(saldoVal);
                 let corTextoSaldo = saldoVal >= 0 ? "text-oliva-600 font-semibold" : "text-terracota-600 font-semibold";
-                
                 let icone = "account_balance";
-                if(c.tipo === "Investimentos") icone = "trending_up";
-                else if(c.tipo === "Cartão de Crédito") icone = "credit_card";
+                let corIcone = "text-areia-400";
 
-                if (c.tipo === 'Cartão de Crédito') { 
-                    corTextoSaldo = "text-ocre-600 font-semibold"; 
-                    formatador = "Fatura: " + fmtMoeda(Math.abs(saldoVal)); 
+                if (ehCartao) {
+                    icone = "credit_card";
+                    corIcone = "text-ocre-500";
+                    corTextoSaldo = "text-ocre-600 font-semibold";
+                    formatador = "Fatura: " + fmtMoeda(Math.abs(saldoVal));
+                    subCartoes += Math.abs(saldoVal);
+                } else if (ehPatrimonio) {
+                    icone = "savings";
+                    corIcone = "text-oliva-600";
+                    subPatrimonio += saldoVal;
+                } else if (ehInvestimento) {
+                    icone = "trending_up";
+                    corIcone = "text-terracota-500";
+                    subInvestimentos += saldoVal;
+                } else {
+                    subCorrente += saldoVal;
                 }
                 
-                div.innerHTML = `<div class="flex items-center space-x-3"><span class="material-icons text-areia-400 text-xl">${icone}</span><div><p class="text-xs font-semibold text-areia-800 leading-tight">${c.nome}</p><p class="text-[10px] text-areia-400 font-medium">${c.banco || c.tipo}</p></div></div><p class="font-display text-xs ${corTextoSaldo}">${formatador}</p>`;
+                div.innerHTML = `<div class="flex items-center space-x-3"><span class="material-icons ${corIcone} text-xl">${icone}</span><div><p class="text-xs font-semibold text-areia-800 leading-tight">${c.nome}</p><p class="text-[10px] text-areia-400 font-medium">${c.banco || c.tipo}</p></div></div><p class="font-display text-xs ${corTextoSaldo}">${formatador}</p>`;
                 
-                if(c.tipo === 'Cartão de Crédito') containerCartoes.appendChild(div);
-                else containerContas.appendChild(div);
+                if (ehCartao) {
+                    cCartoes.appendChild(div);
+                } else if (ehPatrimonio && cPatrimonio) {
+                    cPatrimonio.appendChild(div);
+                } else if (ehInvestimento && cInvestimentos) {
+                    cInvestimentos.appendChild(div);
+                } else {
+                    cCorrente.appendChild(div);
+                }
 
                 if(carrossel) {
                     carrossel.innerHTML += `<div class="min-w-[70%] md:min-w-[230px] bg-white p-5 rounded-2xl border border-areia-200/80 flex justify-between items-center snap-center"><div><p class="text-[10px] font-bold text-areia-400 uppercase tracking-wider">${c.nome}</p><h4 class="font-display text-base font-bold mt-1 ${corTextoSaldo}">${formatador}</h4></div><span class="material-icons text-areia-300 text-xl">${icone}</span></div>`;
                 }
             });
 
-            if(containerContas.children.length === 0) containerContas.innerHTML = `<p class="text-center text-xs p-2 text-areia-400 italic">Nenhuma conta registada.</p>`;
-            if(containerCartoes.children.length === 0) containerCartoes.innerHTML = `<p class="text-center text-xs p-2 text-areia-400 italic">Nenhum cartão registado.</p>`;
+            if(cCorrente.children.length === 0) cCorrente.innerHTML = `<p class="text-center text-xs p-2 text-areia-400 italic">Nenhuma conta corrente registada.</p>`;
+            if(cInvestimentos && cInvestimentos.children.length === 0) cInvestimentos.innerHTML = `<p class="text-center text-xs p-2 text-areia-400 italic">Nenhum investimento registado.</p>`;
+            if(cPatrimonio && cPatrimonio.children.length === 0) cPatrimonio.innerHTML = `<p class="text-center text-xs p-2 text-areia-400 italic">Nenhum item de património registado.</p>`;
+            if(cCartoes.children.length === 0) cCartoes.innerHTML = `<p class="text-center text-xs p-2 text-areia-400 italic">Nenhum cartão registado.</p>`;
 
             saldoRealConsolidadoGlobal = totalConsolidado;
             const saldoFormatado = fmtMoeda(totalConsolidado);
             if (document.getElementById('saldoGeralTotal')) document.getElementById('saldoGeralTotal').textContent = saldoFormatado;
             if (document.getElementById('widgetSaldoTotal')) document.getElementById('widgetSaldoTotal').textContent = saldoFormatado;
+            if (document.getElementById('subtotalContaCorrente')) document.getElementById('subtotalContaCorrente').textContent = fmtMoeda(subCorrente);
+            if (document.getElementById('subtotalInvestimentos')) document.getElementById('subtotalInvestimentos').textContent = fmtMoeda(subInvestimentos);
+            if (document.getElementById('subtotalPatrimonio')) document.getElementById('subtotalPatrimonio').textContent = fmtMoeda(subPatrimonio);
+            if (document.getElementById('subtotalCartoes')) document.getElementById('subtotalCartoes').textContent = fmtMoeda(subCartoes);
             
             const mesLetrasChave = document.getElementById('dashMes').textContent.replace(/\s+/g, '').toLowerCase();
-            if(mesLetrasChave && mesLetrasChave !== "a sincronizar..." && totalConsolidado > 0 && navigator.onLine) {
+            if(mesLetrasChave && mesLetrasChave !== "asincronizar..." && totalConsolidado > 0 && navigator.onLine) {
                 if(!historicoPatrimonioNuvem[mesLetrasChave] || historicoPatrimonioNuvem[mesLetrasChave] !== totalConsolidado) {
                     historicoPatrimonioNuvem[mesLetrasChave] = totalConsolidado;
                     scriptRequest({ acao: "registrarPatrimonio", mes: document.getElementById('dashMes').textContent, valor: totalConsolidado });
