@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v10.4</title>
+    <title>Finanças Ianne v10.5</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -149,7 +149,7 @@
 
         <!-- Rodapé Sidebar -->
         <div class="p-3 border-t border-areia-100 text-center">
-            <span class="text-[9px] font-mono text-areia-400">v10.4</span>
+            <span class="text-[9px] font-mono text-areia-400">v10.5</span>
         </div>
     </aside>
 
@@ -196,7 +196,6 @@
 
                 <!-- 4 Cards Superiores (Saldo Atual, Receitas, Despesas, Cartão de Crédito) -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                    <!-- Card 1: Saldo Atual -->
                     <div onclick="selecionarMenu('pagContas', 'Contas')" class="bg-white p-5 rounded-2xl border border-areia-200/80 hover:border-areia-300 cursor-pointer transition flex items-center justify-between group">
                         <div class="flex items-center space-x-3.5">
                             <div class="w-11 h-11 rounded-full bg-areia-100 text-areia-800 flex items-center justify-center shrink-0">
@@ -209,7 +208,6 @@
                         </div>
                     </div>
 
-                    <!-- Card 2: Receitas do Mês -->
                     <div onclick="selecionarMenu('pagExtrato', 'Transações'); filtrarExtrato('Receita');" class="bg-white p-5 rounded-2xl border border-areia-200/80 hover:border-oliva-200 cursor-pointer transition flex items-center justify-between group">
                         <div class="flex items-center space-x-3.5">
                             <div class="w-11 h-11 rounded-full bg-oliva-50 text-oliva-600 flex items-center justify-center shrink-0">
@@ -222,7 +220,6 @@
                         </div>
                     </div>
 
-                    <!-- Card 3: Despesas do Mês -->
                     <div onclick="selecionarMenu('pagExtrato', 'Transações'); filtrarExtrato('Despesa');" class="bg-white p-5 rounded-2xl border border-areia-200/80 hover:border-terracota-200 cursor-pointer transition flex items-center justify-between group">
                         <div class="flex items-center space-x-3.5">
                             <div class="w-11 h-11 rounded-full bg-terracota-50 text-terracota-500 flex items-center justify-center shrink-0">
@@ -235,7 +232,6 @@
                         </div>
                     </div>
 
-                    <!-- Card 4: Cartão de Crédito -->
                     <div onclick="selecionarMenu('pagCartoes', 'Cartões de Crédito')" class="bg-white p-5 rounded-2xl border border-areia-200/80 hover:border-ocre-200 cursor-pointer transition flex items-center justify-between group">
                         <div class="flex items-center space-x-3.5">
                             <div class="w-11 h-11 rounded-full bg-ocre-50 text-ocre-600 flex items-center justify-center shrink-0">
@@ -252,7 +248,7 @@
                 <!-- Grid Principal: Minhas Contas + Objetivos/Patrimônio + Cartões + Fechamento -->
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                     
-                    <!-- Coluna Esquerda (6 cols): Minhas Contas -->
+                    <!-- Coluna Esquerda (6 cols) -->
                     <div class="lg:col-span-6 space-y-5">
                         <div class="bg-white p-6 rounded-2xl border border-areia-200/80 space-y-4">
                             <div class="flex justify-between items-center border-b border-areia-100 pb-3">
@@ -264,7 +260,6 @@
                             </div>
                         </div>
 
-                        <!-- Evoluções Históricas -->
                         <div class="bg-white p-6 rounded-2xl border border-areia-200/80 space-y-5">
                             <div class="space-y-2">
                                 <h4 class="text-[11px] font-bold text-areia-400 uppercase tracking-wider">Evolução de Aportes</h4>
@@ -277,10 +272,8 @@
                         </div>
                     </div>
 
-                    <!-- Coluna Direita (6 cols): Objetivos/Metas + Cartões + Fechamento/Insights -->
+                    <!-- Coluna Direita (6 cols) -->
                     <div class="lg:col-span-6 space-y-5">
-                        
-                        <!-- Card Objetivos & Reservas com Meta -->
                         <div class="bg-white p-6 rounded-2xl border border-areia-200/80 space-y-4">
                             <div class="flex justify-between items-center border-b border-areia-100 pb-3">
                                 <h3 class="font-display text-base font-bold text-areia-900">Objetivos & Reservas</h3>
@@ -291,7 +284,6 @@
                             </div>
                         </div>
 
-                        <!-- Card Resumo Cartões de Crédito -->
                         <div class="bg-white p-6 rounded-2xl border border-areia-200/80 space-y-4">
                             <div class="flex justify-between items-center border-b border-areia-100 pb-3">
                                 <h3 class="font-display text-base font-bold text-areia-900">Cartões de crédito</h3>
@@ -302,7 +294,6 @@
                             </div>
                         </div>
 
-                        <!-- Card Fechamento & Motor de Insights -->
                         <div class="bg-white p-6 rounded-2xl border border-areia-200/80 space-y-4">
                             <div class="flex justify-between items-center">
                                 <div>
@@ -338,7 +329,6 @@
                                 ATUALIZAR DADOS DO SHEETS
                             </button>
                         </div>
-
                     </div>
                 </div>
             </section>
@@ -534,7 +524,6 @@
             <!-- ========================================== -->
             <section id="pagExtrato" class="hidden space-y-5">
                 
-                <!-- Barra Superior: Filtro Tipo + Pesquisa + Refresh -->
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
                     <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
                         <button type="button" onclick="resgatarLimiteEDecorar(); filtrarExtrato('TODOS');" id="f_btn_TODOS" class="px-4 py-2 rounded-full bg-terracota-500 text-white shadow-xs transition">Todas</button>
@@ -555,7 +544,6 @@
                     </div>
                 </div>
 
-                <!-- 4 Cards Superiores (Saldo Atual, Receitas, Despesas, Balanço Mensal) -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                     <div class="bg-white p-4 rounded-2xl border border-areia-200/80 flex items-center space-x-3.5">
                         <div class="w-10 h-10 rounded-full bg-areia-100 text-areia-800 flex items-center justify-center shrink-0">
@@ -598,10 +586,7 @@
                     </div>
                 </div>
 
-                <!-- Card Principal da Tabela de Transações -->
                 <div class="bg-white rounded-2xl border border-areia-200/80 overflow-hidden">
-                    
-                    <!-- Cabeçalho Interno: Seletor de Mês Central + Filtros de Conta e Macro -->
                     <div class="p-4 md:px-6 border-b border-areia-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                         <div class="grid grid-cols-2 gap-2 lg:w-80">
                             <select id="filtroContaExtrato" onchange="resgatarLimiteEDecorar(); filtrarExtrato(ultimoFiltroFluxo);" class="w-full p-2 border border-areia-200 rounded-xl text-[11px] font-semibold bg-areia-50 text-areia-800 focus:outline-none">
@@ -629,7 +614,6 @@
                         </div>
                     </div>
 
-                    <!-- TABELA DESKTOP (ESTILO MOBILLS) -->
                     <div class="hidden md:block overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
@@ -648,7 +632,6 @@
                         </table>
                     </div>
 
-                    <!-- LISTA COMPACTA MOBILE -->
                     <div id="containerExtrato" class="md:hidden p-4 space-y-3 divide-y divide-areia-100"></div>
 
                     <div class="p-4 border-t border-areia-100 bg-areia-50/30">
@@ -662,7 +645,6 @@
             <!-- ========================================== -->
             <section id="pagCartoes" class="hidden space-y-6">
                 
-                <!-- Barra Superior: Seletor de Mês + Botão Novo Lançamento Cartão -->
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div class="inline-flex items-center bg-white border border-areia-200 rounded-full px-2 py-1 shadow-xs space-x-3 self-start">
                         <button type="button" onclick="mudarMesGlobal(-1)" class="w-7 h-7 rounded-full hover:bg-areia-100 flex items-center justify-center text-areia-500 transition">
@@ -680,15 +662,11 @@
                     </button>
                 </div>
 
-                <!-- Grid Principal: Cards dos Cartões (Esquerda) + Resumo Faturas (Direita) -->
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                    
-                    <!-- Coluna Esquerda (8 cols): Cards Individuais -->
                     <div class="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-4" id="gridCardsCartoes">
                         <p class="text-xs text-areia-400">A carregar cartões...</p>
                     </div>
 
-                    <!-- Coluna Direita (4 cols): 3 Cards de Resumo Lateral -->
                     <div class="lg:col-span-4 space-y-4">
                         <div class="bg-white p-5 rounded-2xl border border-areia-200/80 flex justify-between items-center">
                             <div>
@@ -722,7 +700,6 @@
                     </div>
                 </div>
 
-                <!-- Lançamentos do Mês nos Cartões -->
                 <div class="bg-white p-6 rounded-2xl border border-areia-200/80 space-y-3">
                     <div class="flex justify-between items-center border-b border-areia-100 pb-3">
                         <h3 class="font-display text-sm font-bold text-areia-900">Compras & Parcelas na Fatura do Mês</h3>
@@ -735,17 +712,94 @@
             </section>
 
             <!-- ========================================== -->
-            <!-- 6. PÁGINA RELATÓRIOS (PREPARADA ETAPA 5)   -->
+            <!-- 6. PÁGINA RELATÓRIOS (ESTILO MOBILLS)      -->
             <!-- ========================================== -->
             <section id="pagRelatorios" class="hidden space-y-5">
-                <div class="bg-white p-6 rounded-2xl border border-areia-200/80 space-y-4">
-                    <div class="flex justify-between items-center border-b border-areia-100 pb-3">
-                        <h2 class="font-display text-lg font-bold text-areia-900">Despesas por Categorias</h2>
-                        <span class="text-xs text-areia-400 font-medium">Visão Consolidada</span>
+                
+                <!-- Barra Superior: Seletor de Tipo de Gráfico + Filtro Status -->
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div class="inline-flex bg-white p-1 rounded-full border border-areia-200 shadow-xs self-start">
+                        <button type="button" onclick="mudarModoRelatorio('despesas_cat')" id="rel_tab_despesas_cat" class="px-4 py-2 rounded-full text-xs font-semibold bg-terracota-500 text-white transition flex items-center space-x-1.5">
+                            <span class="material-icons text-sm">pie_chart</span>
+                            <span>Despesas</span>
+                        </button>
+                        <button type="button" onclick="mudarModoRelatorio('receitas_cat')" id="rel_tab_receitas_cat" class="px-4 py-2 rounded-full text-xs font-semibold text-areia-500 hover:text-areia-800 transition flex items-center space-x-1.5">
+                            <span class="material-icons text-sm">trending_up</span>
+                            <span>Receitas</span>
+                        </button>
+                        <button type="button" onclick="mudarModoRelatorio('evolucao_6m')" id="rel_tab_evolucao_6m" class="px-4 py-2 rounded-full text-xs font-semibold text-areia-500 hover:text-areia-800 transition flex items-center space-x-1.5">
+                            <span class="material-icons text-sm">bar_chart</span>
+                            <span>Evolução 6M</span>
+                        </button>
                     </div>
-                    <div id="containerRelatoriosCategorias" class="space-y-3">
-                        <p class="text-xs text-areia-400 italic">Preparando gráficos interativos na próxima etapa...</p>
+
+                    <div class="flex items-center space-x-2 self-start md:self-auto">
+                        <select id="filtroStatusRelatorio" onchange="renderTelaRelatorios()" class="px-3.5 py-2 rounded-full bg-white border border-areia-200 text-xs font-semibold text-areia-700 outline-none">
+                            <option value="TODOS">Efetivados + Pendentes</option>
+                            <option value="Efetivado">Somente Efetivados</option>
+                        </select>
                     </div>
+                </div>
+
+                <!-- Card Principal do Relatório -->
+                <div class="bg-white p-6 md:p-8 rounded-2xl border border-areia-200/80 space-y-6">
+                    
+                    <!-- Navegação de Mês Centralizada -->
+                    <div id="wrapperMesRelatorio" class="flex items-center justify-center">
+                        <div class="inline-flex items-center border border-terracota-200 bg-terracota-50/40 rounded-full px-3 py-1.5 space-x-4">
+                            <button type="button" onclick="mudarMesGlobal(-1)" class="w-6 h-6 rounded-full hover:bg-terracota-100 flex items-center justify-center text-terracota-600 transition">
+                                <span class="material-icons text-sm">chevron_left</span>
+                            </button>
+                            <span id="labelMesGlobalRelatorios" class="font-display text-xs font-bold text-terracota-600 min-w-[130px] text-center">Dezembro 2026</span>
+                            <button type="button" onclick="mudarMesGlobal(1)" class="w-6 h-6 rounded-full hover:bg-terracota-100 flex items-center justify-center text-terracota-600 transition">
+                                <span class="material-icons text-sm">chevron_right</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Visão 1 & 2: Donut Chart + Lista Hierárquica (Macro -> Micro) -->
+                    <div id="viewDonutRelatorio" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start pt-2">
+                        
+                        <!-- Coluna Esquerda (5 cols): Donut SVG com Total no Centro -->
+                        <div class="lg:col-span-5 flex flex-col items-center justify-center py-4">
+                            <div class="relative w-64 h-64 flex items-center justify-center">
+                                <svg id="svgDonutChart" viewBox="0 0 220 220" class="w-full h-full -rotate-90 transform"></svg>
+                                <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-6">
+                                    <span id="donutCentroValor" class="font-display text-xl font-bold text-areia-900 tracking-tight">R$ 0,00</span>
+                                    <span class="text-[11px] font-medium text-areia-400 mt-0.5">Total</span>
+                                </div>
+                            </div>
+                            <p id="subtituloDonutRelatorio" class="text-xs text-areia-400 mt-4 text-center">Distribuição por Macro e Micro categorias</p>
+                        </div>
+
+                        <!-- Coluna Direita (7 cols): Breakdown Macro -> Micro estilo Mobills -->
+                        <div class="lg:col-span-7 space-y-4">
+                            <div class="flex justify-between items-center border-b border-areia-100 pb-2.5">
+                                <h3 id="tituloListaRelatorio" class="font-display text-base font-bold text-areia-900">Despesas por categorias</h3>
+                                <span id="qtdCategoriasRelatorio" class="text-[11px] font-semibold text-areia-400">0 grupos</span>
+                            </div>
+                            <div id="listaHierarquicaRelatorio" class="space-y-5 max-h-[540px] overflow-y-auto pr-1">
+                                <p class="text-xs text-areia-400 italic py-6 text-center">A processar lançamentos...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Visão 3: Evolução 6 Meses (Barras Comparativas Receita vs Despesa) -->
+                    <div id="viewBarras6M" class="hidden space-y-6 pt-2">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-areia-100 pb-3">
+                            <div>
+                                <h3 class="font-display text-base font-bold text-areia-900">Evolução Mensal (Receitas vs. Despesas)</h3>
+                                <p class="text-xs text-areia-400">Comparativo dos últimos 6 meses até o mês selecionado</p>
+                            </div>
+                            <div class="flex items-center space-x-4 text-xs font-semibold">
+                                <span class="flex items-center space-x-1.5"><span class="w-3 h-3 rounded-full bg-oliva-600 inline-block"></span><span class="text-areia-700">Receitas</span></span>
+                                <span class="flex items-center space-x-1.5"><span class="w-3 h-3 rounded-full bg-terracota-500 inline-block"></span><span class="text-areia-700">Despesas</span></span>
+                            </div>
+                        </div>
+                        <div id="containerBarras6M" class="grid grid-cols-6 gap-3 md:gap-6 items-end h-64 pt-6 px-2 border-b border-areia-200"></div>
+                        <div id="tabelaResumo6M" class="overflow-x-auto pt-2"></div>
+                    </div>
+
                 </div>
             </section>
 
@@ -822,9 +876,9 @@
                 <span class="material-icons text-xl">format_list_bulleted</span>
                 <span class="text-[9px] font-semibold mt-1">Extrato</span>
             </button>
-            <button onclick="selecionarMenu('pagCartoes', 'Cartões de Crédito')" id="nav_pagCartoes" class="mob-nav-btn flex flex-col items-center justify-center w-14 text-areia-400 transition active:scale-95">
-                <span class="material-icons text-xl">credit_card</span>
-                <span class="text-[9px] font-semibold mt-1">Cartões</span>
+            <button onclick="selecionarMenu('pagRelatorios', 'Relatórios')" id="nav_pagRelatorios" class="mob-nav-btn flex flex-col items-center justify-center w-14 text-areia-400 transition active:scale-95">
+                <span class="material-icons text-xl">pie_chart</span>
+                <span class="text-[9px] font-semibold mt-1">Relatórios</span>
             </button>
         </div>
     </div>
@@ -840,22 +894,25 @@
         }
 
         // ==========================================
-        // 📅 SELETOR DE MÊS GLOBAL (DASHBOARD, TRANSAÇÕES & CARTÕES)
+        // 📅 SELETOR DE MÊS GLOBAL (DASHBOARD, TRANSAÇÕES, CARTÕES & RELATÓRIOS)
         // ==========================================
         const NOMES_MESES_PT = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
         let dataReferenciaGlobal = new Date();
         let mesSelecionadoGlobal = dataReferenciaGlobal.getMonth(); // 0-11
         let anoSelecionadoGlobal = dataReferenciaGlobal.getFullYear();
         let filtrarExtratoPorMesGlobal = true;
+        let modoRelatorioAtual = 'despesas_cat';
 
         function atualizarLabelsMesGlobal() {
             const texto = `${NOMES_MESES_PT[mesSelecionadoGlobal]} ${anoSelecionadoGlobal}`;
             const elDash = document.getElementById('labelMesGlobalDash');
             const elCart = document.getElementById('labelMesGlobalCartoes');
             const elExt = document.getElementById('labelMesGlobalExtrato');
+            const elRel = document.getElementById('labelMesGlobalRelatorios');
             if (elDash) elDash.textContent = texto;
             if (elCart) elCart.textContent = texto;
             if (elExt) elExt.textContent = texto;
+            if (elRel) elRel.textContent = texto;
         }
 
         function mudarMesGlobal(delta) {
@@ -871,6 +928,7 @@
             renderDashboardExecutivo();
             renderTelaCartoes();
             filtrarExtrato(ultimoFiltroFluxo);
+            renderTelaRelatorios();
         }
 
         function alternarEscopoMesExtrato() {
@@ -964,6 +1022,7 @@
             renderTelaSaldos();
             renderDashboardExecutivo();
             renderTelaCartoes();
+            renderTelaRelatorios();
             renderTelaProjecao();
             renderSparklinesPatrimonio();
             renderTelaOrcamentos();
@@ -1161,6 +1220,7 @@
                 renderTelaSaldos(); 
                 renderDashboardExecutivo();
                 renderTelaCartoes(); 
+                renderTelaRelatorios();
                 renderTelaCategorias(); 
                 setFluxo(fluxoAtual); 
                 renderTelaOrcamentos(); 
@@ -1224,7 +1284,7 @@
         }
 
         // ==========================================
-        // 📊 CONSOLIDAÇÃO UNIFICADA DE REGISTROS (EXTRATO + PENDENTES)
+        // 📊 CONSOLIDAÇÃO UNIFICADA DE REGISTROS
         // ==========================================
         function obterTodosRegistrosUnificados() {
             const mapaIds = new Set();
@@ -1270,6 +1330,277 @@
             });
 
             return { receitasMes, despesasMes, faturasPorCartao, totalCartoesMes, lancamentosCartaoMes };
+        }
+
+        // ==========================================
+        // 📈 RENDERIZAÇÃO DA ABA RELATÓRIOS (MOBILLS)
+        // ==========================================
+        const PALETA_RELATORIOS = [
+            '#C2593F', // Terracota
+            '#4A725B', // Oliva
+            '#B87A3D', // Ocre
+            '#292524', // Carvão Areia
+            '#8A3824', // Terracota Escuro
+            '#2F4B3A', // Oliva Profundo
+            '#D99B52', // Âmbar Suave
+            '#78716C', // Pedra
+            '#E07A5F', // Coral Terroso
+            '#6B9080'  // Sálvia
+        ];
+
+        function mudarModoRelatorio(modo) {
+            modoRelatorioAtual = modo;
+            ['despesas_cat', 'receitas_cat', 'evolucao_6m'].forEach(m => {
+                const btn = document.getElementById('rel_tab_' + m);
+                if (!btn) return;
+                if (m === modo) {
+                    btn.className = "px-4 py-2 rounded-full text-xs font-semibold bg-terracota-500 text-white transition flex items-center space-x-1.5";
+                } else {
+                    btn.className = "px-4 py-2 rounded-full text-xs font-semibold text-areia-500 hover:text-areia-800 transition flex items-center space-x-1.5";
+                }
+            });
+            renderTelaRelatorios();
+        }
+
+        function renderTelaRelatorios() {
+            const viewDonut = document.getElementById('viewDonutRelatorio');
+            const viewBarras = document.getElementById('viewBarras6M');
+            const wrapMes = document.getElementById('wrapperMesRelatorio');
+            if (!viewDonut || !viewBarras) return;
+
+            if (modoRelatorioAtual === 'evolucao_6m') {
+                viewDonut.classList.add('hidden');
+                viewBarras.classList.remove('hidden');
+                if (wrapMes) wrapMes.classList.remove('hidden');
+                renderRelatorioEvolucao6M();
+                return;
+            }
+
+            viewDonut.classList.remove('hidden');
+            viewBarras.classList.add('hidden');
+            if (wrapMes) wrapMes.classList.remove('hidden');
+
+            const statusFiltro = document.getElementById('filtroStatusRelatorio') ? document.getElementById('filtroStatusRelatorio').value : 'TODOS';
+            const ehReceita = (modoRelatorioAtual === 'receitas_cat');
+
+            const tituloEl = document.getElementById('tituloListaRelatorio');
+            if (tituloEl) tituloEl.textContent = ehReceita ? 'Receitas por categorias' : 'Despesas por categorias';
+
+            const todosRegistros = obterTodosRegistrosUnificados();
+            let totalGeral = 0;
+            let mapaMacros = {}; // { Macro: { total: 0, micros: { Micro: 0 } } }
+
+            todosRegistros.forEach(item => {
+                if (item.macro === 'TRANSFERÊNCIA' || (item.tipo && item.tipo.startsWith('Ajuste'))) return;
+                if (statusFiltro === 'Efetivado' && item.status === 'Pendente') return;
+
+                if (ehReceita) {
+                    if (item.tipo !== 'Receita') return;
+                } else {
+                    if (item.tipo !== 'Despesa' && item.tipo !== 'Cartão') return;
+                }
+
+                // Para cartão, consideramos o mês da fatura (ou gasto); para conta, dataGasto
+                const dataRef = parseDataBr(item.tipo === 'Cartão' ? (item.dataFatura || item.dataGasto) : item.dataGasto);
+                if (!dataRef || dataRef.getMonth() !== mesSelecionadoGlobal || dataRef.getFullYear() !== anoSelecionadoGlobal) return;
+
+                const val = parseFloat(item.valor) || 0;
+                if (val <= 0) return;
+
+                const macroNome = (item.macro || 'OUTROS').trim();
+                const microNome = (item.micro || 'Geral').trim();
+
+                if (!mapaMacros[macroNome]) {
+                    mapaMacros[macroNome] = { total: 0, micros: {} };
+                }
+                mapaMacros[macroNome].total += val;
+                mapaMacros[macroNome].micros[microNome] = (mapaMacros[macroNome].micros[microNome] || 0) + val;
+                totalGeral += val;
+            });
+
+            // Atualiza Total no Centro do Donut
+            const centroValEl = document.getElementById('donutCentroValor');
+            if (centroValEl) centroValEl.textContent = fmtMoeda(totalGeral);
+
+            // Ordena Macros do maior para o menor
+            const macrosOrdenadas = Object.keys(mapaMacros)
+                .map(nome => ({ nome, ...mapaMacros[nome] }))
+                .sort((a, b) => b.total - a.total);
+
+            const qtdEl = document.getElementById('qtdCategoriasRelatorio');
+            if (qtdEl) qtdEl.textContent = `${macrosOrdenadas.length} ${macrosOrdenadas.length === 1 ? 'categoria' : 'categorias'}`;
+
+            // Renderiza SVG Donut Chart
+            const svg = document.getElementById('svgDonutChart');
+            if (svg) {
+                svg.innerHTML = '';
+                const raio = 82;
+                const circunferencia = 2 * Math.PI * raio;
+
+                if (totalGeral <= 0 || macrosOrdenadas.length === 0) {
+                    svg.innerHTML = `<circle cx="110" cy="110" r="${raio}" fill="transparent" stroke="#E8E2D9" stroke-width="26"></circle>`;
+                } else {
+                    let offsetAcumulado = 0;
+                    macrosOrdenadas.forEach((m, idx) => {
+                        const cor = PALETA_RELATORIOS[idx % PALETA_RELATORIOS.length];
+                        const fracao = m.total / totalGeral;
+                        const dashArray = `${fracao * circunferencia} ${circunferencia}`;
+                        const dashOffset = -offsetAcumulado;
+                        offsetAcumulado += fracao * circunferencia;
+
+                        svg.innerHTML += `<circle cx="110" cy="110" r="${raio}" fill="transparent" stroke="${cor}" stroke-width="26" stroke-dasharray="${dashArray}" stroke-dashoffset="${dashOffset}" class="transition-all duration-300"></circle>`;
+                    });
+                }
+            }
+
+            // Renderiza Lista Hierárquica (Macro -> Micro com setinha ↳)
+            const listaEl = document.getElementById('listaHierarquicaRelatorio');
+            if (!listaEl) return;
+            listaEl.innerHTML = '';
+
+            if (macrosOrdenadas.length === 0) {
+                listaEl.innerHTML = `<p class="text-xs text-areia-400 italic py-8 text-center">Nenhum lançamento encontrado para este período.</p>`;
+                return;
+            }
+
+            const corValor = ehReceita ? 'text-oliva-600' : 'text-terracota-600';
+
+            macrosOrdenadas.forEach((m, idx) => {
+                const cor = PALETA_RELATORIOS[idx % PALETA_RELATORIOS.length];
+                const pctMacro = totalGeral > 0 ? ((m.total / totalGeral) * 100).toFixed(2) : '0.00';
+
+                const microsOrdenadas = Object.keys(m.micros)
+                    .map(mi => ({ nome: mi, valor: m.micros[mi] }))
+                    .sort((a, b) => b.valor - a.valor);
+
+                let microsHtml = '';
+                microsOrdenadas.forEach(mi => {
+                    const pctMicro = totalGeral > 0 ? ((mi.valor / totalGeral) * 100).toFixed(2) : '0.00';
+                    microsHtml += `
+                        <div class="flex items-center justify-between pl-5 py-1.5 text-xs hover:bg-areia-50 rounded-lg transition">
+                            <div class="flex items-center space-x-2 min-w-0">
+                                <span class="text-areia-300 font-bold select-none">↳</span>
+                                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${cor}; opacity: 0.75;"></span>
+                                <span class="font-medium text-areia-800 truncate">${mi.nome}</span>
+                            </div>
+                            <div class="text-right shrink-0 ml-3">
+                                <p class="font-display font-semibold ${corValor}">${fmtMoeda(mi.valor)}</p>
+                                <p class="text-[10px] text-areia-400">${pctMicro}%</p>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                listaEl.innerHTML += `
+                    <div class="border-b border-areia-100 pb-4 last:border-none">
+                        <div class="flex items-center justify-between py-1.5">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-8 h-8 rounded-full flex items-center justify-center text-white shrink-0 shadow-xs" style="background-color: ${cor};">
+                                    <span class="material-icons text-base">${ehReceita ? 'payments' : 'category'}</span>
+                                </div>
+                                <div>
+                                    <h4 class="font-display font-bold text-xs uppercase tracking-wider text-areia-900">${m.nome}</h4>
+                                    <p class="text-[10px] text-areia-400">Porcentagem do total</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="font-display font-bold text-sm ${corValor}">${fmtMoeda(m.total)}</p>
+                                <p class="text-[11px] font-semibold text-areia-500">${pctMacro}%</p>
+                            </div>
+                        </div>
+                        <div class="mt-1 space-y-0.5">
+                            ${microsHtml}
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function renderRelatorioEvolucao6M() {
+            const containerBarras = document.getElementById('containerBarras6M');
+            const tabelaResumo = document.getElementById('tabelaResumo6M');
+            if (!containerBarras || !tabelaResumo) return;
+
+            const statusFiltro = document.getElementById('filtroStatusRelatorio') ? document.getElementById('filtroStatusRelatorio').value : 'TODOS';
+            const todosRegistros = obterTodosRegistrosUnificados();
+
+            // Monta array dos 6 meses terminando no mês selecionado globalmente
+            let mesesJanela = [];
+            for (let i = 5; i >= 0; i--) {
+                const d = new Date(anoSelecionadoGlobal, mesSelecionadoGlobal - i, 1);
+                mesesJanela.push({
+                    mes: d.getMonth(),
+                    ano: d.getFullYear(),
+                    labelCurta: `${NOMES_MESES_PT[d.getMonth()].substring(0, 3)}/${String(d.getFullYear()).slice(-2)}`,
+                    labelCompleta: `${NOMES_MESES_PT[d.getMonth()]} ${d.getFullYear()}`,
+                    receitas: 0,
+                    despesas: 0
+                });
+            }
+
+            todosRegistros.forEach(item => {
+                if (item.macro === 'TRANSFERÊNCIA' || (item.tipo && item.tipo.startsWith('Ajuste'))) return;
+                if (statusFiltro === 'Efetivado' && item.status === 'Pendente') return;
+
+                const dataRef = parseDataBr(item.tipo === 'Cartão' ? (item.dataFatura || item.dataGasto) : item.dataGasto);
+                if (!dataRef) return;
+
+                const alvo = mesesJanela.find(m => m.mes === dataRef.getMonth() && m.ano === dataRef.getFullYear());
+                if (!alvo) return;
+
+                const val = parseFloat(item.valor) || 0;
+                if (item.tipo === 'Receita') alvo.receitas += val;
+                else if (item.tipo === 'Despesa' || item.tipo === 'Cartão') alvo.despesas += val;
+            });
+
+            let maiorValor = 1;
+            mesesJanela.forEach(m => {
+                if (m.receitas > maiorValor) maiorValor = m.receitas;
+                if (m.despesas > maiorValor) maiorValor = m.despesas;
+            });
+
+            containerBarras.innerHTML = '';
+            mesesJanela.forEach(m => {
+                const altRec = Math.max(4, Math.round((m.receitas / maiorValor) * 180));
+                const altDesp = Math.max(4, Math.round((m.despesas / maiorValor) * 180));
+                containerBarras.innerHTML += `
+                    <div class="flex flex-col items-center justify-end h-full space-y-2">
+                        <div class="flex items-end space-x-1.5 h-48">
+                            <div title="Receitas: ${fmtMoeda(m.receitas)}" class="w-3.5 md:w-5 bg-oliva-600 rounded-t-md transition-all" style="height: ${altRec}px"></div>
+                            <div title="Despesas: ${fmtMoeda(m.despesas)}" class="w-3.5 md:w-5 bg-terracota-500 rounded-t-md transition-all" style="height: ${altDesp}px"></div>
+                        </div>
+                        <span class="text-[10px] font-bold uppercase text-areia-500 pb-2">${m.labelCurta}</span>
+                    </div>
+                `;
+            });
+
+            let linhasTabela = '';
+            mesesJanela.slice().reverse().forEach(m => {
+                const saldoM = m.receitas - m.despesas;
+                const corSaldo = saldoM >= 0 ? 'text-oliva-700' : 'text-terracota-600';
+                linhasTabela += `
+                    <tr class="border-b border-areia-100">
+                        <td class="py-2.5 px-3 font-semibold text-areia-800">${m.labelCompleta}</td>
+                        <td class="py-2.5 px-3 text-right font-display font-semibold text-oliva-600">${fmtMoeda(m.receitas)}</td>
+                        <td class="py-2.5 px-3 text-right font-display font-semibold text-terracota-600">${fmtMoeda(m.despesas)}</td>
+                        <td class="py-2.5 px-3 text-right font-display font-bold ${corSaldo}">${fmtMoeda(saldoM)}</td>
+                    </tr>
+                `;
+            });
+
+            tabelaResumo.innerHTML = `
+                <table class="w-full text-left text-xs">
+                    <thead>
+                        <tr class="text-[10px] font-bold uppercase text-areia-400 border-b border-areia-200">
+                            <th class="py-2 px-3">Mês</th>
+                            <th class="py-2 px-3 text-right">Receitas</th>
+                            <th class="py-2 px-3 text-right">Despesas</th>
+                            <th class="py-2 px-3 text-right">Balanço</th>
+                        </tr>
+                    </thead>
+                    <tbody>${linhasTabela}</tbody>
+                </table>
+            `;
         }
 
         function renderDashboardExecutivo() {
@@ -1795,6 +2126,7 @@
             if(id === 'pagOrcamento') renderTelaOrcamentos();
             if(id === 'pagContas') renderTelaSaldos();
             if(id === 'pagCartoes') { renderTelaCartoes(); puxarExtratoReal(); }
+            if(id === 'pagRelatorios') { renderTelaRelatorios(); puxarExtratoReal(); }
             if(id === 'pagCategorias') renderTelaCategorias();
         }
 
@@ -1943,6 +2275,7 @@
                 filtrarExtrato(ultimoFiltroFluxo);
                 renderDashboardExecutivo();
                 renderTelaCartoes();
+                renderTelaRelatorios();
             }
         }
 
@@ -1955,19 +2288,16 @@
             const macroSel = document.getElementById('filtroMacroExtrato') ? document.getElementById('filtroMacroExtrato').value : 'TODAS'; 
             const termo = document.getElementById('buscaExtratoTexto') ? document.getElementById('buscaExtratoTexto').value.toLowerCase().trim() : '';
 
-            // Atualiza botões de filtro rápido no topo
             document.querySelectorAll('#pagExtrato button[id^="f_btn_"]').forEach(b => b.className = "px-4 py-2 rounded-full bg-white text-areia-600 border border-areia-200 hover:bg-areia-100 transition");
             const btnAtivo = document.getElementById('f_btn_' + (tipoFluxo === 'Cartão' ? 'Cartao' : tipoFluxo));
             if (btnAtivo) btnAtivo.className = "px-4 py-2 rounded-full bg-terracota-500 text-white shadow-xs transition";
 
-            // Combina extrato + pendentes futuros para que o mês selecionado mostre tudo
             const baseRegistros = obterTodosRegistrosUnificados().sort((a, b) => {
                 const da = parseDataBr(a.dataGasto) || new Date(0);
                 const db = parseDataBr(b.dataGasto) || new Date(0);
                 return db - da;
             });
 
-            // Calcula os totais dos 4 cards superiores do Extrato (baseados no mês selecionado)
             let recCards = 0;
             let despCards = 0;
             baseRegistros.forEach(item => {
@@ -1990,7 +2320,6 @@
                 elBalanco.className = `font-display text-base font-bold mt-0.5 ${balancoCards >= 0 ? 'text-oliva-700' : 'text-terracota-600'}`;
             }
 
-            // Filtra os registros para a tabela/lista
             const filtrados = baseRegistros.filter(i => {
                 const d = parseDataBr(i.dataGasto);
                 const passaMes = !filtrarExtratoPorMesGlobal || (d && d.getMonth() === mesSelecionadoGlobal && d.getFullYear() === anoSelecionadoGlobal);
@@ -2021,7 +2350,6 @@
                 const ehPendente = (i.status === 'Pendente');
                 const catTexto = i.micro ? `${i.macro} <span class="text-areia-400">· ${i.micro}</span>` : (i.macro || '-');
 
-                // 1. Renderiza Linha na Tabela Desktop
                 if (tbody) {
                     const iconeSituacao = ehPendente
                         ? `<button type="button" onclick="efetivarLinha('${i.id}')" title="Pendente (Clique para efetivar)" class="w-6 h-6 rounded-full bg-terracota-500 text-white inline-flex items-center justify-center hover:bg-oliva-600 transition shadow-xs"><span class="material-icons text-sm">priority_high</span></button>`
@@ -2049,7 +2377,6 @@
                     `;
                 }
 
-                // 2. Renderiza Item na Lista Mobile
                 if (containerMob) {
                     const badgeStatus = ehPendente ? ` · <span class="bg-ocre-100 px-1.5 py-0.5 rounded font-semibold text-ocre-600 text-[9px]">PENDENTE</span>` : '';
                     const botaoEfetivarMob = ehPendente ? `<button type="button" onclick="efetivarLinha('${i.id}')" title="Efetivar Lançamento" class="material-icons text-oliva-500 text-lg hover:text-oliva-700 transition active:scale-90">check_circle</button>` : '';
