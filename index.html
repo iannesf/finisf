@@ -1025,10 +1025,18 @@
         // ==========================================
         function formatarDataExibicao(dataRaw) {
             if (!dataRaw) return "";
+            if (dataRaw instanceof Date && !isNaN(dataRaw.getTime())) {
+                return `${String(dataRaw.getDate()).padStart(2,'0')}/${String(dataRaw.getMonth()+1).padStart(2,'0')}/${dataRaw.getFullYear()}`;
+            }
             const s = dataRaw.toString().trim();
             if (/^\d{2}\/\d{2}\/\d{4}$/.test(s)) return s;
             const isoMatch = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
             if (isoMatch) return `${isoMatch[3]}/${isoMatch[2]}/${isoMatch[1]}`;
+            // Também normaliza datas serializadas pelo JavaScript, como "Thu Dec 03 2026..."
+            const dataJs = new Date(s);
+            if (!isNaN(dataJs.getTime())) {
+                return `${String(dataJs.getDate()).padStart(2,'0')}/${String(dataJs.getMonth()+1).padStart(2,'0')}/${dataJs.getFullYear()}`;
+            }
             return s;
         }
 
@@ -2508,17 +2516,94 @@
         }
         window.posExcluir = function(r) { if(r.result === "success") location.reload(); }
 
-        function efetivarLinha(id) {
-            if(!confirm("Deseja efetivar este lançamento para consolidar o saldo?") || !navigator.onLine) return;
-            const script = document.createElement('script'); script.src = WEB_APP_URL + "?callback=posEfetivar&acao=efetivar&pin=" + meuPin + "&idLinha=" + id;
-            document.body.appendChild(script);
+        function escaparHtmlModal(valor) {
+            return String(valor == null ? '' : valor).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
         }
-        window.posEfetivar = function(r) { 
+
+        function dataParaInputDate(valor) {
+            const br = formatarDataExibicao(valor);
+            const p = br.split('/');
+            return p.length === 3 ? `${p[2]}-${p[1]}-${p[0]}` : '';
+        }
+
+        function efetivarLinha(id) {
+            if (!navigator.onLine) { alert("Você está sem conexão."); return; }
+            const item = listaExtratoGlobal.find(x => String(x.id) === String(id));
+            if (!item) { alert("Não encontrei os dados deste lançamento. Atualize as transações e tente novamente."); return; }
+
+            const contasHtml = bancoContas.map(c => {
+                const nome = c.nome || '';
+                return `<option value="${escaparHtmlModal(nome)}" ${nome === item.conta ? 'selected' : ''}>${escaparHtmlModal(nome)}</option>`;
+            }).join('');
+            const modal = document.createElement('div');
+            modal.id = 'modalEfetivarPendente';
+            modal.className = 'fixed inset-0 z-[100] bg-black/50 flex items-center justify-center p-4';
+            modal.innerHTML = `
+                <div class="bg-white rounded-3xl shadow-2xl w-full max-w-xl p-6 md:p-8" role="dialog" aria-modal="true" aria-labelledby="tituloModalEfetivar">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 id="tituloModalEfetivar" class="text-xl font-semibold text-areia-900">Deseja efetivar esta transação?</h3>
+                        <button type="button" id="fecharModalEfetivar" class="text-areia-400 hover:text-areia-800 text-2xl" aria-label="Fechar">&times;</button>
+                    </div>
+                    <p class="text-sm text-areia-500 mb-6">Confira ou ajuste os dados antes de descontar/adicionar o valor na conta.</p>
+                    <form id="formModalEfetivar" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-areia-400 uppercase mb-1">Descrição</label>
+                            <input id="efetivarDescricao" required value="${escaparHtmlModal(item.descricao)}" class="w-full p-3 border border-areia-200 rounded-xl text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-areia-400 uppercase mb-1">Valor (R$)</label>
+                            <input id="efetivarValor" type="number" min="0.01" step="0.01" required value="${Number(item.valor || 0).toFixed(2)}" class="w-full p-3 border border-areia-200 rounded-xl text-lg text-terracota-500">
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-areia-400 uppercase mb-1">Data</label>
+                                <input id="efetivarData" type="date" required value="${dataParaInputDate(item.dataGasto)}" class="w-full p-3 border border-areia-200 rounded-xl text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-areia-400 uppercase mb-1">Conta</label>
+                                <select id="efetivarConta" required class="w-full p-3 border border-areia-200 rounded-xl text-sm">${contasHtml}</select>
+                            </div>
+                        </div>
+                        <div class="flex gap-3 pt-3">
+                            <button type="button" id="cancelarEfetivar" class="flex-1 py-3 rounded-full border border-terracota-200 text-terracota-500 font-semibold text-sm">Cancelar</button>
+                            <button type="submit" id="confirmarEfetivar" class="flex-1 py-3 rounded-full bg-terracota-500 hover:bg-terracota-600 text-white font-semibold text-sm">EFETIVAR</button>
+                        </div>
+                    </form>
+                </div>`;
+            document.body.appendChild(modal);
+
+            const fechar = () => modal.remove();
+            modal.querySelector('#fecharModalEfetivar').onclick = fechar;
+            modal.querySelector('#cancelarEfetivar').onclick = fechar;
+            modal.addEventListener('click', e => { if (e.target === modal) fechar(); });
+            modal.querySelector('#formModalEfetivar').onsubmit = e => {
+                e.preventDefault();
+                const btn = modal.querySelector('#confirmarEfetivar');
+                btn.disabled = true;
+                btn.textContent = 'SALVANDO...';
+                const params = {
+                    callback: 'posEfetivar', acao: 'atualizarPendente', pin: meuPin, idLinha: id,
+                    descricao: modal.querySelector('#efetivarDescricao').value,
+                    valor: modal.querySelector('#efetivarValor').value,
+                    dataGasto: modal.querySelector('#efetivarData').value,
+                    conta: modal.querySelector('#efetivarConta').value
+                };
+                const script = document.createElement('script');
+                script.src = WEB_APP_URL + '?' + new URLSearchParams(params).toString();
+                document.body.appendChild(script);
+            };
+        }
+
+        window.posEfetivar = function(r) {
+            const modal = document.getElementById('modalEfetivarPendente');
             if(r.result === "success") {
-                alert("Lançamento efetivado com sucesso!");
+                if (modal) modal.remove();
+                alert("Transação atualizada e efetivada com sucesso!");
                 puxarExtratoReal(true);
                 sincronizarConfiguracoesPlanilha();
             } else {
+                const btn = document.getElementById('confirmarEfetivar');
+                if (btn) { btn.disabled = false; btn.textContent = 'EFETIVAR'; }
                 alert("Erro ao efetivar: " + r.message);
             }
         }
