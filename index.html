@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v9.2.0</title>
+    <title>Finanças Ianne v9.3.0</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -257,7 +257,7 @@
         </section>
 
         <!-- PÁGINA CONTAS (4 SEÇÕES) -->
-       <section id="pagContas" class="hidden space-y-5">
+        <section id="pagContas" class="hidden space-y-5">
             
             <div class="max-w-md mx-auto flex bg-areia-100 p-1 rounded-xl border border-areia-200">
                 <button id="btnTabReais" onclick="alternarAbaContas('reais')" class="flex-1 py-2 text-xs font-semibold rounded-lg bg-white text-areia-900 border border-areia-200/60 transition">Saldos Reais</button>
@@ -928,14 +928,68 @@
         }
 
         function selecionarMenu(id, titulo) {
+            const secaoAtual = document.getElementById(id);
+
+            // Se já estiver na página clicada, apenas sobe a barra para o topo suavemente
+            if (secaoAtual && !secaoAtual.classList.contains('hidden')) {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+            }
+
+            // Caso contrário, troca de aba normalmente e garante que comece no topo
             document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
-            document.getElementById(id).classList.remove('hidden'); document.getElementById('tituloPagina').textContent = titulo;
+            secaoAtual.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'instant' });
+
+            document.getElementById('tituloPagina').textContent = titulo;
             document.querySelectorAll('div.fixed button').forEach(b => { b.classList.remove('text-terracota-500'); b.classList.add('text-areia-400'); });
             const bAtivo = document.getElementById('nav_' + id); if(bAtivo && id !== 'pagLancamento') { bAtivo.classList.remove('text-areia-400'); bAtivo.classList.add('text-terracota-500'); }
             if(id === 'pagExtrato') { resgatarLimiteEDecorar(); puxarExtratoReal(); }
             if(id === 'pagDashboard') puxarDashboardReal();
             if(id === 'pagOrcamento') renderTelaOrcamentos();
             if(id === 'pagContas') renderTelaSaldos();
+        }
+
+        // --- GESTURE: PUXAR PARA ATUALIZAR (PULL-TO-REFRESH NO CELULAR) ---
+        let touchStartY = 0;
+
+        document.addEventListener('touchstart', e => {
+            if (window.scrollY === 0) {
+                touchStartY = e.touches[0].clientY;
+            } else {
+                touchStartY = 0;
+            }
+        }, { passive: true });
+
+        document.addEventListener('touchend', e => {
+            if (!touchStartY) return;
+            const distanciaPuxada = e.changedTouches[0].clientY - touchStartY;
+
+            if (window.scrollY === 0 && distanciaPuxada > 110) {
+                atualizarPaginaAtiva();
+            }
+            touchStartY = 0;
+        }, { passive: true });
+
+        function atualizarPaginaAtiva() {
+            const status = document.getElementById('statusApp');
+            if (status) {
+                status.textContent = "SYNC...";
+                status.className = "text-[10px] bg-ocre-100 text-ocre-600 border border-ocre-200 px-2.5 py-0.5 rounded-full font-semibold tracking-wider animate-pulse";
+            }
+
+            if (!document.getElementById('pagContas').classList.contains('hidden')) {
+                sincronizarConfiguracoesPlanilha();
+            } else if (!document.getElementById('pagExtrato').classList.contains('hidden')) {
+                puxarExtratoReal();
+                sincronizarConfiguracoesPlanilha();
+            } else if (!document.getElementById('pagDashboard').classList.contains('hidden')) {
+                puxarDashboardReal();
+            } else if (!document.getElementById('pagOrcamento').classList.contains('hidden')) {
+                sincronizarConfiguracoesPlanilha();
+            } else {
+                sincronizarConfiguracoesPlanilha();
+            }
         }
 
         function lidarAutocomplete(txt) {
@@ -1023,6 +1077,9 @@
 
         window.renderExt = function(r) {
             if(r.result === "success" && r.dados) {
+                const status = document.getElementById('statusApp');
+                if (status) { status.textContent = "ON"; status.className = "text-[10px] bg-oliva-100 text-oliva-700 border border-oliva-200 px-2.5 py-0.5 rounded-full font-semibold tracking-wider"; }
+
                 listaExtratoGlobal = r.dados; localStorage.setItem('cache_extrato', JSON.stringify(r.dados));
                 const localGastos = {};
                 r.dados.forEach(item => {
