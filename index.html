@@ -504,7 +504,11 @@
                         <button type="button" onclick="resgatarLimiteEDecorar(); filtrarExtrato('Receita');" id="f_btn_Receita" class="px-4 py-2 rounded-full bg-white text-areia-600 border border-areia-200 hover:bg-areia-100 transition">Receitas</button>
                         <button type="button" onclick="resgatarLimiteEDecorar(); filtrarExtrato('Despesa');" id="f_btn_Despesa" class="px-4 py-2 rounded-full bg-white text-areia-600 border border-areia-200 hover:bg-areia-100 transition">Despesas</button>
                         <button type="button" onclick="resgatarLimiteEDecorar(); filtrarExtrato('Cartão');" id="f_btn_Cartao" class="px-4 py-2 rounded-full bg-white text-areia-600 border border-areia-200 hover:bg-areia-100 transition">Cartões</button>
-                        <button type="button" onclick="alternarEscopoMesExtrato()" id="btnEscopoMesExtrato" class="px-3.5 py-2 rounded-full bg-areia-800 text-areia-50 text-[10px] uppercase tracking-wider transition ml-1">Só Mês Selecionado</button>
+                        <select id="modoPeriodoExtrato" onchange="alterarModoPeriodoExtrato(this.value)" class="px-3 py-2 rounded-full bg-white border border-areia-200 text-areia-700 text-[10px] font-bold uppercase tracking-wider">
+                            <option value="mes">Mês selecionado</option>
+                            <option value="historico">Todo o histórico</option>
+                            <option value="personalizado">Período personalizado</option>
+                        </select>
                     </div>
 
                     <div class="flex items-center space-x-2">
@@ -562,13 +566,18 @@
 
                 <div class="bg-white rounded-2xl border border-areia-200/80 overflow-hidden">
                     <div class="p-4 md:px-6 border-b border-areia-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                        <div class="grid grid-cols-2 gap-2 lg:w-80">
-                            <select id="filtroContaExtrato" onchange="resgatarLimiteEDecorar(); filtrarExtrato(ultimoFiltroFluxo);" class="w-full p-2 border border-areia-200 rounded-xl text-[11px] font-semibold bg-areia-50 text-areia-800 focus:outline-none">
-                                <option value="TODAS">Todas as Contas</option>
+                        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-2 w-full lg:flex-1">
+                            <select id="filtroContaExtrato" onchange="resgatarLimiteEDecorar(); filtrarExtrato(ultimoFiltroFluxo);" class="w-full min-w-0 p-2 border border-areia-200 rounded-xl text-[11px] font-semibold bg-areia-50 text-areia-800 focus:outline-none">
+                                <option value="TODAS">Todas as contas</option>
                             </select>
-                            <select id="filtroMacroExtrato" onchange="resgatarLimiteEDecorar(); filtrarExtrato(ultimoFiltroFluxo);" class="w-full p-2 border border-areia-200 rounded-xl text-[11px] font-semibold bg-areia-50 text-areia-800 focus:outline-none">
-                                <option value="TODAS">Todas as Macros</option>
+                            <select id="filtroMacroExtrato" onchange="atualizarFiltroMicroExtrato(); resgatarLimiteEDecorar(); filtrarExtrato(ultimoFiltroFluxo);" class="w-full min-w-0 p-2 border border-areia-200 rounded-xl text-[11px] font-semibold bg-areia-50 text-areia-800 focus:outline-none">
+                                <option value="TODAS">Todas as categorias</option>
                             </select>
+                            <select id="filtroMicroExtrato" onchange="resgatarLimiteEDecorar(); filtrarExtrato(ultimoFiltroFluxo);" class="w-full min-w-0 p-2 border border-areia-200 rounded-xl text-[11px] font-semibold bg-areia-50 text-areia-800 focus:outline-none">
+                                <option value="TODAS">Todas as subcategorias</option>
+                            </select>
+                            <label id="wrapDataInicioExtrato" class="hidden min-w-0 text-[9px] font-bold uppercase tracking-wide text-areia-400">De<input id="filtroDataInicioExtrato" type="date" aria-label="Data inicial" title="Data inicial" onchange="resgatarLimiteEDecorar(); filtrarExtrato(ultimoFiltroFluxo);" class="mt-1 w-full min-w-0 p-2 border border-areia-200 rounded-xl text-[11px] font-normal normal-case bg-areia-50 text-areia-800"></label>
+                            <label id="wrapDataFimExtrato" class="hidden min-w-0 text-[9px] font-bold uppercase tracking-wide text-areia-400">Até<input id="filtroDataFimExtrato" type="date" aria-label="Data final" title="Data final" onchange="resgatarLimiteEDecorar(); filtrarExtrato(ultimoFiltroFluxo);" class="mt-1 w-full min-w-0 p-2 border border-areia-200 rounded-xl text-[11px] font-normal normal-case bg-areia-50 text-areia-800"></label>
                         </div>
 
                         <div id="wrapperSeletorMesExtrato" class="flex items-center justify-center">
@@ -893,7 +902,7 @@
         let dataReferenciaGlobal = new Date();
         let mesSelecionadoGlobal = dataReferenciaGlobal.getMonth();
         let anoSelecionadoGlobal = dataReferenciaGlobal.getFullYear();
-        let filtrarExtratoPorMesGlobal = true;
+        let modoPeriodoExtrato = 'mes';
         let modoRelatorioAtual = 'despesas_cat';
 
         function atualizarLabelsMesGlobal() {
@@ -921,21 +930,68 @@
             renderTelaRelatorios();
         }
 
-        function alternarEscopoMesExtrato() {
-            filtrarExtratoPorMesGlobal = !filtrarExtratoPorMesGlobal;
-            const btn = document.getElementById('btnEscopoMesExtrato');
-            const wrap = document.getElementById('wrapperSeletorMesExtrato');
-            if (filtrarExtratoPorMesGlobal) {
-                btn.textContent = "Só Mês Selecionado";
-                btn.className = "px-3.5 py-2 rounded-full bg-areia-800 text-areia-50 text-[10px] uppercase tracking-wider transition ml-1";
-                if (wrap) wrap.classList.remove('opacity-40', 'pointer-events-none');
-            } else {
-                btn.textContent = "Todo o Histórico";
-                btn.className = "px-3.5 py-2 rounded-full bg-white text-areia-600 border border-areia-200 text-[10px] uppercase tracking-wider transition ml-1";
-                if (wrap) wrap.classList.add('opacity-40', 'pointer-events-none');
-            }
+        function alterarModoPeriodoExtrato(modo) {
+            modoPeriodoExtrato = modo || 'mes';
+            const wrapMes = document.getElementById('wrapperSeletorMesExtrato');
+            const wrapIni = document.getElementById('wrapDataInicioExtrato');
+            const wrapFim = document.getElementById('wrapDataFimExtrato');
+            if (wrapMes) wrapMes.classList.toggle('hidden', modoPeriodoExtrato !== 'mes');
+            if (wrapIni) wrapIni.classList.toggle('hidden', modoPeriodoExtrato !== 'personalizado');
+            if (wrapFim) wrapFim.classList.toggle('hidden', modoPeriodoExtrato !== 'personalizado');
             resgatarLimiteEDecorar();
             filtrarExtrato(ultimoFiltroFluxo);
+        }
+
+        function obterMacrosExtrato() {
+            const macros = new Set([
+                ...Object.keys(dadosCategorias || {}),
+                ...Object.keys(dadosCategoriasReceitas || {})
+            ]);
+            obterTodosRegistrosUnificados().forEach(i => { if (i.macro) macros.add(String(i.macro).trim()); });
+            return [...macros].filter(Boolean).sort((a,b) => a.localeCompare(b, 'pt-BR'));
+        }
+
+        function atualizarFiltroMicroExtrato() {
+            const macroSel = document.getElementById('filtroMacroExtrato')?.value || 'TODAS';
+            const select = document.getElementById('filtroMicroExtrato');
+            if (!select) return;
+            const anterior = select.value;
+            const micros = new Set();
+            const adicionar = mapa => {
+                Object.entries(mapa || {}).forEach(([macro, lista]) => {
+                    if (macroSel === 'TODAS' || macro === macroSel) (lista || []).forEach(m => micros.add(String(m).trim()));
+                });
+            };
+            adicionar(dadosCategorias);
+            adicionar(dadosCategoriasReceitas);
+            obterTodosRegistrosUnificados().forEach(i => {
+                if (i.micro && (macroSel === 'TODAS' || i.macro === macroSel)) micros.add(String(i.micro).trim());
+            });
+            select.innerHTML = '<option value="TODAS">Todas as subcategorias</option>';
+            [...micros].filter(Boolean).sort((a,b) => a.localeCompare(b, 'pt-BR')).forEach(m => {
+                select.innerHTML += `<option value="${escaparHtmlModal(m)}">${escaparHtmlModal(m)}</option>`;
+            });
+            if ([...select.options].some(o => o.value === anterior)) select.value = anterior;
+        }
+
+        function atualizarFiltrosExtrato() {
+            const conta = document.getElementById('filtroContaExtrato');
+            if (conta) {
+                const anterior = conta.value;
+                conta.innerHTML = '<option value="TODAS">Todas as contas</option>';
+                const contas = new Set((bancoContas || []).map(c => c.nome).filter(Boolean));
+                obterTodosRegistrosUnificados().forEach(i => { if (i.conta) contas.add(i.conta); if (i.contaDestino) contas.add(i.contaDestino); });
+                [...contas].sort((a,b) => a.localeCompare(b, 'pt-BR')).forEach(c => conta.innerHTML += `<option value="${escaparHtmlModal(c)}">${escaparHtmlModal(c)}</option>`);
+                if ([...conta.options].some(o => o.value === anterior)) conta.value = anterior;
+            }
+            const macro = document.getElementById('filtroMacroExtrato');
+            if (macro) {
+                const anterior = macro.value;
+                macro.innerHTML = '<option value="TODAS">Todas as categorias</option>';
+                obterMacrosExtrato().forEach(m => macro.innerHTML += `<option value="${escaparHtmlModal(m)}">${escaparHtmlModal(m)}</option>`);
+                if ([...macro.options].some(o => o.value === anterior)) macro.value = anterior;
+            }
+            atualizarFiltroMicroExtrato();
         }
 
         // ==========================================
@@ -1230,17 +1286,7 @@
                     Object.keys(dadosCategorias).forEach(m => { selectMacro.innerHTML += `<option value="${m}">${m}</option>`; });
                 }
 
-                const sFiltroExt = document.getElementById('filtroContaExtrato');
-                if (sFiltroExt) {
-                    sFiltroExt.innerHTML = '<option value="TODAS">Todas as Contas</option>';
-                    bancoContas.forEach(c => { sFiltroExt.innerHTML += `<option value="${c.nome}">${c.nome}</option>`; });
-                }
-
-                const sFiltroMacroExt = document.getElementById('filtroMacroExtrato');
-                if(sFiltroMacroExt) {
-                    sFiltroMacroExt.innerHTML = '<option value="TODAS">Todas as Macros</option>';
-                    Object.keys(dadosCategorias).forEach(m => { sFiltroMacroExt.innerHTML += `<option value="${m}">${m}</option>`; });
-                }
+                atualizarFiltrosExtrato();
 
                 renderTelaSaldos(); 
                 renderDashboardExecutivo();
@@ -2372,6 +2418,7 @@
 
                 offsetSheetsExtrato = (r.offset || 0) + r.dados.length;
                 temMaisNoSheets = Boolean(r.temMais);
+                atualizarFiltrosExtrato();
 
                 const localGastos = {};
                 listaExtratoGlobal.forEach(item => {
@@ -2397,10 +2444,24 @@
         function resgatarLimiteEDecorar() { limiteLinhasExibidas = 30; }
         function incrementarPaginaExtrato() { limiteLinhasExibidas += 30; filtrarExtrato(ultimoFiltroFluxo); }
 
+        function registroPassaPeriodoExtrato(item) {
+            const d = parseDataBr(item.dataGasto);
+            if (modoPeriodoExtrato === 'historico') return true;
+            if (modoPeriodoExtrato === 'mes') return !!d && d.getMonth() === mesSelecionadoGlobal && d.getFullYear() === anoSelecionadoGlobal;
+            const ini = document.getElementById('filtroDataInicioExtrato')?.value;
+            const fim = document.getElementById('filtroDataFimExtrato')?.value;
+            if (!d) return false;
+            const chave = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+            if (ini) { const p = ini.split('-').map(Number); if (chave < p[0]*10000+p[1]*100+p[2]) return false; }
+            if (fim) { const p = fim.split('-').map(Number); if (chave > p[0]*10000+p[1]*100+p[2]) return false; }
+            return true;
+        }
+
         function filtrarExtrato(tipoFluxo) {
             ultimoFiltroFluxo = tipoFluxo; 
             const contaSel = document.getElementById('filtroContaExtrato') ? document.getElementById('filtroContaExtrato').value : 'TODAS';
-            const macroSel = document.getElementById('filtroMacroExtrato') ? document.getElementById('filtroMacroExtrato').value : 'TODAS'; 
+            const macroSel = document.getElementById('filtroMacroExtrato') ? document.getElementById('filtroMacroExtrato').value : 'TODAS';
+            const microSel = document.getElementById('filtroMicroExtrato') ? document.getElementById('filtroMicroExtrato').value : 'TODAS';
             const termo = document.getElementById('buscaExtratoTexto') ? document.getElementById('buscaExtratoTexto').value.toLowerCase().trim() : '';
 
             document.querySelectorAll('#pagExtrato button[id^="f_btn_"]').forEach(b => b.className = "px-4 py-2 rounded-full bg-white text-areia-600 border border-areia-200 hover:bg-areia-100 transition");
@@ -2418,7 +2479,7 @@
             baseRegistros.forEach(item => {
                 if (item.macro === 'TRANSFERÊNCIA' || (item.tipo && item.tipo.startsWith('Ajuste'))) return;
                 const d = parseDataBr(item.dataGasto);
-                if (!filtrarExtratoPorMesGlobal || (d && d.getMonth() === mesSelecionadoGlobal && d.getFullYear() === anoSelecionadoGlobal)) {
+                if (registroPassaPeriodoExtrato(item)) {
                     const v = parseFloat(item.valor) || 0;
                     if (item.tipo === 'Receita') recCards += v;
                     else if (item.tipo === 'Despesa' || item.tipo === 'Cartão') despCards += v;
@@ -2437,12 +2498,13 @@
 
             const filtrados = baseRegistros.filter(i => {
                 const d = parseDataBr(i.dataGasto);
-                const passaMes = !filtrarExtratoPorMesGlobal || (d && d.getMonth() === mesSelecionadoGlobal && d.getFullYear() === anoSelecionadoGlobal);
+                const passaMes = registroPassaPeriodoExtrato(i);
                 const passaTipo = (tipoFluxo === 'TODOS' || i.tipo === tipoFluxo);
                 const passaConta = (contaSel === 'TODAS' || i.conta === contaSel || i.contaDestino === contaSel);
                 const passaMacro = (macroSel === 'TODAS' || i.macro === macroSel);
+                const passaMicro = (microSel === 'TODAS' || i.micro === microSel);
                 const passaTermo = (!termo || (i.descricao && i.descricao.toLowerCase().includes(termo)));
-                return passaMes && passaTipo && passaConta && passaMacro && passaTermo;
+                return passaMes && passaTipo && passaConta && passaMacro && passaMicro && passaTermo;
             });
 
             const contItens = document.getElementById('contadorItensExtrato');
@@ -2464,7 +2526,9 @@
                 const sCor = ehTransf ? 'text-areia-800' : (ehPositivo ? 'text-oliva-600' : 'text-terracota-600');
                 const dataFormatada = formatarDataExibicao(i.dataGasto);
                 const ehPendente = (i.status === 'Pendente');
-                const catTexto = i.micro ? `${i.macro} <span class="text-areia-400">· ${i.micro}</span>` : (i.macro || '-');
+                const macroExibida = (i.macro || '').toString().trim();
+                const microExibida = (i.micro || '').toString().trim();
+                const catTexto = macroExibida && microExibida ? `${macroExibida} <span class="text-areia-400">· ${microExibida}</span>` : (microExibida || macroExibida || (i.tipo === 'Receita' ? 'Receita · categoria não informada' : '-'));
                 const contaExibicao = ehTransf && i.contaDestino ? `${i.conta} → ${i.contaDestino}` : i.conta;
 
                 if (tbody) {
@@ -2487,6 +2551,7 @@
                             <td class="py-3.5 px-5 text-center">
                                 <div class="inline-flex items-center space-x-2">
                                     ${btnEfetivarAcao}
+                                    <button type="button" onclick="editarLinha('${i.id}')" title="Editar transação" class="material-icons text-areia-400 text-base hover:text-oliva-600 transition">edit</button>
                                     <button type="button" onclick="excluirLinha('${i.id}')" title="Excluir" class="material-icons text-areia-300 text-base hover:text-terracota-500 transition">delete_outline</button>
                                 </div>
                             </td>
@@ -2497,7 +2562,7 @@
                 if (containerMob) {
                     const badgeStatus = ehPendente ? ` · <span class="bg-ocre-100 px-1.5 py-0.5 rounded font-semibold text-ocre-600 text-[9px]">PENDENTE</span>` : '';
                     const botaoEfetivarMob = ehPendente ? `<button type="button" onclick="efetivarLinha('${i.id}')" title="Efetivar Lançamento" class="material-icons text-oliva-500 text-lg hover:text-oliva-700 transition active:scale-90">check_circle</button>` : '';
-                    containerMob.innerHTML += `<div class="py-3.5 flex justify-between items-center first:pt-1"><div><p class="text-xs font-semibold text-areia-800">${i.descricao}</p><p class="text-[10px] text-areia-400 mt-0.5">${dataFormatada} · <span class="bg-areia-100 px-1.5 py-0.5 rounded font-medium text-areia-800">${contaExibicao}</span> · <span class="text-areia-500">${i.macro}</span>${badgeStatus}</p></div><div class="flex items-center space-x-3"><p class="font-display text-xs font-semibold ${sCor}">${fmtMoeda(i.valor)}</p>${botaoEfetivarMob}<button type="button" onclick="excluirLinha('${i.id}')" class="material-icons text-areia-300 text-lg hover:text-terracota-500 transition">delete_outline</button></div></div>`;
+                    containerMob.innerHTML += `<div class="py-3.5 flex justify-between items-center first:pt-1"><div><p class="text-xs font-semibold text-areia-800">${i.descricao}</p><p class="text-[10px] text-areia-400 mt-0.5">${dataFormatada} · <span class="bg-areia-100 px-1.5 py-0.5 rounded font-medium text-areia-800">${contaExibicao}</span> · <span class="text-areia-500">${i.macro || i.micro || (i.tipo === 'Receita' ? 'Receita · sem categoria' : '-')}</span>${badgeStatus}</p></div><div class="flex items-center space-x-3"><p class="font-display text-xs font-semibold ${sCor}">${fmtMoeda(i.valor)}</p>${botaoEfetivarMob}<button type="button" onclick="editarLinha('${i.id}')" title="Editar" class="material-icons text-areia-400 text-lg hover:text-oliva-600 transition">edit</button><button type="button" onclick="excluirLinha('${i.id}')" class="material-icons text-areia-300 text-lg hover:text-terracota-500 transition">delete_outline</button></div></div>`;
                 }
             });
 
@@ -2514,7 +2579,56 @@
             const script = document.createElement('script'); script.src = WEB_APP_URL + "?callback=posExcluir&acao=excluir&pin=" + meuPin + "&idLinha=" + id;
             document.body.appendChild(script);
         }
-        window.posExcluir = function(r) { if(r.result === "success") location.reload(); }
+        window.posExcluir = function(r) { if(r.result === "success") { puxarExtratoReal(true); sincronizarConfiguracoesPlanilha(); } else alert("Erro ao excluir: " + (r.message || "Tente novamente.")); }
+
+        function editarLinha(id) {
+            const item = listaExtratoGlobal.find(x => String(x.id) === String(id));
+            if (!item) { alert("Não encontrei os dados desta transação. Atualize a lista e tente novamente."); return; }
+            if ((item.macro || '').toString().toUpperCase().includes('TRANSFER')) { alert('Para não desalinhar as duas contas, edite transferências pela área de Contas.'); return; }
+            const macros = obterMacrosExtrato();
+            const optionsMacro = ['<option value="">Sem categoria</option>', ...macros.map(m => `<option value="${escaparHtmlModal(m)}" ${m === item.macro ? 'selected' : ''}>${escaparHtmlModal(m)}</option>`)].join('');
+            const microsDisponiveis = new Set([...(dadosCategorias[item.macro] || []), ...(dadosCategoriasReceitas[item.macro] || []), ...(item.micro ? [item.micro] : [])]);
+            const optionsMicro = ['<option value="">Sem subcategoria</option>', ...[...microsDisponiveis].map(m => `<option value="${escaparHtmlModal(m)}" ${m === item.micro ? 'selected' : ''}>${escaparHtmlModal(m)}</option>`)].join('');
+            const optionsConta = [...new Set([...(bancoContas || []).map(c => c.nome), item.conta].filter(Boolean))].map(c => `<option value="${escaparHtmlModal(c)}" ${c === item.conta ? 'selected' : ''}>${escaparHtmlModal(c)}</option>`).join('');
+            const modal = document.createElement('div');
+            modal.id = 'modalEditarTransacao';
+            modal.className = 'fixed inset-0 z-[100] bg-black/50 flex items-center justify-center p-4';
+            modal.innerHTML = `<div class="bg-white rounded-3xl shadow-2xl w-full max-w-xl p-6 md:p-8" role="dialog" aria-modal="true">
+                <div class="flex items-center justify-between mb-4"><h3 class="text-xl font-semibold text-areia-900">Editar transação</h3><button type="button" id="fecharEditarTransacao" class="text-areia-400 text-2xl" aria-label="Fechar">&times;</button></div>
+                <form id="formEditarTransacao" class="space-y-3">
+                    <div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Descrição</label><input id="editarDescricao" required value="${escaparHtmlModal(item.descricao)}" class="w-full p-3 border border-areia-200 rounded-xl text-sm"></div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Valor (R$)</label><input id="editarValor" type="number" min="0.01" step="0.01" required value="${Number(item.valor || 0).toFixed(2)}" class="w-full p-3 border border-areia-200 rounded-xl text-sm"></div><div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Data</label><input id="editarData" type="date" required value="${dataParaInputDate(item.dataGasto)}" class="w-full p-3 border border-areia-200 rounded-xl text-sm"></div></div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Categoria</label><select id="editarMacro" class="w-full p-3 border border-areia-200 rounded-xl text-sm">${optionsMacro}</select></div><div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Subcategoria</label><select id="editarMicro" class="w-full p-3 border border-areia-200 rounded-xl text-sm">${optionsMicro}</select></div></div>
+                    <div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Conta</label><select id="editarConta" required class="w-full p-3 border border-areia-200 rounded-xl text-sm">${optionsConta}</select></div>
+                    <div class="flex gap-3 pt-3"><button type="button" id="cancelarEditarTransacao" class="flex-1 py-3 rounded-full border border-terracota-200 text-terracota-500 font-semibold text-sm">Cancelar</button><button type="submit" id="salvarEditarTransacao" class="flex-1 py-3 rounded-full bg-terracota-500 text-white font-semibold text-sm">SALVAR ALTERAÇÕES</button></div>
+                </form></div>`;
+            document.body.appendChild(modal);
+            const fechar = () => modal.remove();
+            modal.querySelector('#fecharEditarTransacao').onclick = fechar;
+            modal.querySelector('#cancelarEditarTransacao').onclick = fechar;
+            modal.addEventListener('click', e => { if (e.target === modal) fechar(); });
+            modal.querySelector('#editarMacro').onchange = () => {
+                const macro = modal.querySelector('#editarMacro').value;
+                const micros = [...new Set([...(dadosCategorias[macro] || []), ...(dadosCategoriasReceitas[macro] || [])])];
+                modal.querySelector('#editarMicro').innerHTML = '<option value="">Sem subcategoria</option>' + micros.map(m => `<option value="${escaparHtmlModal(m)}">${escaparHtmlModal(m)}</option>`).join('');
+            };
+            modal.querySelector('#formEditarTransacao').onsubmit = e => {
+                e.preventDefault();
+                if (!navigator.onLine) { alert('Você está sem conexão.'); return; }
+                const btn = modal.querySelector('#salvarEditarTransacao'); btn.disabled = true; btn.textContent = 'SALVANDO...';
+                const params = { callback: 'posEditarTransacao', acao: 'editarLancamento', pin: meuPin, idLinha: id,
+                    descricao: modal.querySelector('#editarDescricao').value, valor: modal.querySelector('#editarValor').value,
+                    dataGasto: modal.querySelector('#editarData').value, conta: modal.querySelector('#editarConta').value,
+                    macro: modal.querySelector('#editarMacro').value, micro: modal.querySelector('#editarMicro').value };
+                const script = document.createElement('script'); script.src = WEB_APP_URL + '?' + new URLSearchParams(params).toString(); document.body.appendChild(script);
+            };
+        }
+
+        window.posEditarTransacao = function(r) {
+            const modal = document.getElementById('modalEditarTransacao');
+            if (r.result === 'success') { if (modal) modal.remove(); puxarExtratoReal(true); sincronizarConfiguracoesPlanilha(); }
+            else { const btn = document.getElementById('salvarEditarTransacao'); if (btn) { btn.disabled = false; btn.textContent = 'SALVAR ALTERAÇÕES'; } alert('Erro ao editar: ' + (r.message || 'Tente novamente.')); }
+        };
 
         function escaparHtmlModal(valor) {
             return String(valor == null ? '' : valor).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
