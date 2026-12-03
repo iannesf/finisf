@@ -3,297 +3,356 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v8.3.0</title>
+    <title>Finanças Ianne v9.0.0</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-    <meta name="apple-mobile-web-app-status-bar-style" content="#5b21b6">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-capable" content="yes">
 
+    <!-- Fontes Contemporâneas: DM Sans & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"DM Sans"', 'sans-serif'],
+                        display: ['"Outfit"', 'sans-serif'],
+                    },
+                    colors: {
+                        areia: {
+                            50: '#FAF8F5',
+                            100: '#F3EFEA',
+                            200: '#E8E2D9',
+                            300: '#D6CEC2',
+                            400: '#A89F91',
+                            500: '#78716C',
+                            800: '#292524',
+                            900: '#1C1917',
+                        },
+                        terracota: {
+                            50: '#FDF6F4',
+                            100: '#FAE8E3',
+                            200: '#F4CFC5',
+                            500: '#C2593F',
+                            600: '#A84730',
+                            700: '#8A3824',
+                        },
+                        oliva: {
+                            50: '#F4F7F5',
+                            100: '#E4ECE7',
+                            200: '#C5D6CC',
+                            500: '#4A725B',
+                            600: '#3F624D',
+                            700: '#2F4B3A',
+                        },
+                        ocre: {
+                            50: '#FCF9F2',
+                            100: '#F7EFE0',
+                            200: '#ECDCBE',
+                            500: '#B87A3D',
+                            600: '#9A632E',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
     <style>
-        .sugestao-item { border-bottom: 1px solid #f3f4f6; }
+        .sugestao-item { border-bottom: 1px solid #F3EFEA; }
         .sugestao-item:last-child { border-bottom: none; }
-        body { padding-bottom: 110px; } 
+        body { padding-bottom: 110px; background-color: #FAF8F5; color: #292524; } 
         .scrollbar-none::-webkit-scrollbar { display: none; }
         .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
-        @keyframes pulse-red {
-            0%, 100% { background-color: #ef4444; opacity: 1; }
-            50% { background-color: #b91c1c; opacity: 0.8; }
+        @keyframes pulse-terracota {
+            0%, 100% { background-color: #C2593F; opacity: 1; }
+            50% { background-color: #8A3824; opacity: 0.85; }
         }
-        .animate-pulse-red { animation: pulse-red 2s infinite; }
+        .animate-pulse-red { animation: pulse-terracota 2s infinite; }
     </style>
 </head>
-<body class="bg-gray-100 font-sans min-h-screen overflow-x-hidden">
+<body class="bg-areia-50 text-areia-800 font-sans min-h-screen overflow-x-hidden antialiased">
 
-    <header class="bg-purple-800 text-white p-4 shadow-md sticky top-0 z-50">
+    <header class="bg-areia-50/90 backdrop-blur-md border-b border-areia-200 text-areia-800 p-4 sticky top-0 z-50">
         <div class="max-w-md mx-auto flex justify-between items-center relative">
-            <div class="flex items-center space-x-2">
-                <span class="material-icons text-purple-300">insights</span>
-                <span id="tituloPagina" class="text-lg font-bold">Insights do Mês</span>
+            <div class="flex items-center space-x-2.5">
+                <span class="material-icons text-terracota-500 text-xl">spa</span>
+                <span id="tituloPagina" class="font-display text-lg font-semibold tracking-tight text-areia-900">Insights do Mês</span>
             </div>
             <div class="flex items-center space-x-2 relative">
-                <span id="contadorFila" class="hidden absolute -left-5 -top-2 text-[10px] bg-red-600 text-white px-1.5 py-0.5 rounded-full font-bold shadow">0</span>
-                <span id="statusApp" class="text-[10px] bg-amber-500 text-white px-2 py-1 rounded-full font-mono font-bold animate-pulse">SYNC</span>
+                <span id="contadorFila" class="hidden absolute -left-5 -top-2 text-[10px] bg-terracota-500 text-white px-1.5 py-0.5 rounded-full font-bold">0</span>
+                <span id="statusApp" class="text-[10px] bg-ocre-100 text-ocre-600 border border-ocre-200 px-2.5 py-0.5 rounded-full font-medium tracking-wider animate-pulse">SYNC</span>
             </div>
         </div>
     </header>
 
     <main class="max-w-md mx-auto p-4">
 
+        <!-- PÁGINA DASHBOARD -->
         <section id="pagDashboard" class="space-y-4">
-            <div id="carrosselSaldos" class="flex space-x-3 overflow-x-auto pb-2 scrollbar-none snap-x snap-mandatory">
-                <div class="min-w-[85%] bg-gradient-to-br from-purple-900 to-purple-950 text-white p-4 rounded-2xl shadow-sm flex justify-between items-center snap-center">
+            <div id="carrosselSaldos" class="flex space-x-3 overflow-x-auto pb-1 scrollbar-none snap-x snap-mandatory">
+                <div class="min-w-[85%] bg-areia-800 text-areia-50 p-5 rounded-2xl border border-areia-800 flex justify-between items-center snap-center">
                     <div>
-                        <p class="text-[10px] font-bold uppercase tracking-wider opacity-60">Saldo Vivo Geral</p>
-                        <h3 id="widgetSaldoTotal" class="text-xl font-black mt-0.5">R$ 0,00</h3>
+                        <p class="text-[10px] font-medium uppercase tracking-widest text-areia-300">Saldo Vivo Geral</p>
+                        <h3 id="widgetSaldoTotal" class="font-display text-2xl font-bold mt-1 tracking-tight">R$ 0,00</h3>
                     </div>
-                    <span class="material-icons opacity-40 text-2xl">account_balance_wallet</span>
+                    <span class="material-icons text-terracota-200/70 text-2xl">account_balance_wallet</span>
                 </div>
             </div>
 
-            <div class="bg-white p-6 rounded-2xl shadow-sm text-center space-y-6">
+            <div class="bg-white p-6 rounded-2xl border border-areia-200/80 text-center space-y-6">
                 <div>
-                    <p id="dashMes" class="text-xs font-bold text-gray-400 uppercase tracking-widest">A Sincronizar...</p>
-                    <h2 class="text-3xl font-black text-gray-800">Fechamento</h2>
+                    <p id="dashMes" class="text-[11px] font-medium text-areia-400 uppercase tracking-widest">A Sincronizar...</p>
+                    <h2 class="font-display text-2xl font-bold text-areia-900 mt-0.5">Fechamento</h2>
                 </div>
                 
                 <div class="grid grid-cols-3 gap-2">
-                    <div class="bg-emerald-50 p-2.5 rounded-xl border border-emerald-100">
-                        <p class="text-[9px] font-bold text-emerald-800 uppercase">Receita</p>
-                        <p id="dashReceita" class="text-xs font-extrabold text-emerald-600 mt-0.5">R$ 0,00</p>
+                    <div class="bg-oliva-50 p-3 rounded-xl border border-oliva-200/70">
+                        <p class="text-[9px] font-bold text-oliva-700 uppercase tracking-wider">Receita</p>
+                        <p id="dashReceita" class="font-display text-xs font-bold text-oliva-600 mt-1">R$ 0,00</p>
                     </div>
-                    <div class="bg-red-50 p-2.5 rounded-xl border border-red-100">
-                        <p class="text-[9px] font-bold text-red-800 uppercase">Gastos Atuais</p>
-                        <p id="dashGastos" class="text-xs font-extrabold text-red-600 mt-0.5">R$ 0,00</p>
+                    <div class="bg-terracota-50 p-3 rounded-xl border border-terracota-200/70">
+                        <p class="text-[9px] font-bold text-terracota-700 uppercase tracking-wider">Gastos</p>
+                        <p id="dashGastos" class="font-display text-xs font-bold text-terracota-600 mt-1">R$ 0,00</p>
                     </div>
-                    <div class="bg-amber-50 p-2.5 rounded-xl border border-amber-100">
-                        <p class="text-[9px] font-bold text-amber-800 uppercase">Comprometido</p>
-                        <p id="dashComprometido" class="text-xs font-extrabold text-amber-600 mt-0.5">R$ 0,00</p>
+                    <div class="bg-ocre-50 p-3 rounded-xl border border-ocre-200/70">
+                        <p class="text-[9px] font-bold text-ocre-600 uppercase tracking-wider">Previsto</p>
+                        <p id="dashComprometido" class="font-display text-xs font-bold text-ocre-600 mt-1">R$ 0,00</p>
                     </div>
                 </div>
                 
-                <div class="p-5 bg-purple-900 rounded-3xl text-white relative overflow-hidden">
+                <div class="p-5 bg-oliva-600 rounded-2xl text-white relative overflow-hidden">
                     <div class="relative z-10">
-                        <p class="text-xs font-bold opacity-70 uppercase mb-1">Taxa de Investimento</p>
-                        <p id="dashTaxa" class="text-4xl font-black">0%</p>
+                        <p class="text-[11px] font-medium text-oliva-100 uppercase tracking-widest mb-1">Taxa de Investimento</p>
+                        <p id="dashTaxa" class="font-display text-4xl font-bold tracking-tight">0%</p>
                     </div>
                 </div>
 
-                <div class="text-left space-y-4 border-t pt-4">
-                    <div class="space-y-1.5">
-                        <h4 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Evolução de Aportes Mês a Mês</h4>
-                        <div id="historicoTaxasLinhas" class="space-y-1.5 text-xs font-bold"></div>
+                <div class="text-left space-y-4 border-t border-areia-100 pt-5">
+                    <div class="space-y-2">
+                        <h4 class="text-[11px] font-bold text-areia-400 uppercase tracking-wider">Evolução de Aportes</h4>
+                        <div id="historicoTaxasLinhas" class="space-y-2 text-xs font-medium"></div>
                     </div>
                     
-                    <div class="space-y-1.5 border-t pt-3">
-                        <h4 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Evolução Patrimonial Líquida (Sheets)</h4>
-                        <div id="historicoPatrimonioLinhas" class="space-y-1.5 text-xs font-bold"></div>
+                    <div class="space-y-2 border-t border-areia-100 pt-4">
+                        <h4 class="text-[11px] font-bold text-areia-400 uppercase tracking-wider">Evolução Patrimonial Líquida</h4>
+                        <div id="historicoPatrimonioLinhas" class="space-y-2 text-xs font-medium"></div>
                     </div>
                 </div>
 
-                <div class="text-left space-y-3">
-                    <h3 class="text-sm font-bold text-gray-800 flex items-center space-x-2">
-                        <span class="material-icons text-purple-600 text-lg">psychology</span><span>Motor de Insights</span>
+                <div class="text-left space-y-3 border-t border-areia-100 pt-4">
+                    <h3 class="font-display text-sm font-semibold text-areia-800 flex items-center space-x-2">
+                        <span class="material-icons text-terracota-500 text-lg">auto_awesome</span><span>Motor de Insights</span>
                     </h3>
                     <div id="containerInsights" class="space-y-2">
-                        <p class="text-xs text-gray-400 italic">Clique abaixo para processar os dados vivos.</p>
+                        <p class="text-xs text-areia-400 italic">Clique abaixo para processar os dados vivos.</p>
                     </div>
                 </div>
                 
-                <button onclick="puxarDashboardReal()" id="btnRecarregarDash" class="w-full bg-purple-50 hover:bg-purple-100 text-purple-800 font-bold py-3 text-xs border border-purple-200 rounded-xl transition active:scale-98">
+                <button onclick="puxarDashboardReal()" id="btnRecarregarDash" class="w-full bg-areia-100 hover:bg-areia-200/70 text-areia-800 font-semibold py-3 text-xs border border-areia-200 rounded-xl transition active:scale-98 tracking-wide">
                     ATUALIZAR DADOS DO SHEETS
                 </button>
             </div>
         </section>
 
+        <!-- PÁGINA NOVO LANÇAMENTO -->
         <section id="pagLancamento" class="hidden space-y-4">
-            <div class="bg-white p-5 rounded-2xl shadow-sm space-y-4">
-                <div class="grid grid-cols-2 gap-1.5">
-                    <button type="button" id="fluxo_despesa" onclick="setFluxo('Despesa')" class="py-2 rounded-lg font-bold text-xs bg-red-500 text-white">Despesa</button>
-                    <button type="button" id="fluxo_receita" onclick="setFluxo('Receita')" class="py-2 rounded-lg font-bold text-xs bg-gray-100 text-gray-600 border">Receita</button>
-                    <button type="button" id="fluxo_cartao" onclick="setFluxo('Cartão')" class="py-2 rounded-lg font-bold text-xs bg-gray-100 text-gray-600 border">Cartão Crédito</button>
-                    <button type="button" id="fluxo_transferencia" onclick="setFluxo('Transferência')" class="py-2 rounded-lg font-bold text-xs bg-gray-100 text-gray-600 border">Transferência</button>
-                    <button type="button" id="fluxo_ajuste" onclick="setFluxo('Ajuste Saldo')" class="col-span-2 py-1.5 rounded-lg font-black text-[10px] uppercase tracking-wider bg-gray-100 text-purple-800 border border-purple-200">🔧 Ajustar / Conciliar Saldo Bancário</button>
+            <div class="bg-white p-5 rounded-2xl border border-areia-200/80 space-y-4">
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" id="fluxo_despesa" onclick="setFluxo('Despesa')" class="py-2.5 rounded-xl font-semibold text-xs bg-terracota-500 text-white transition">Despesa</button>
+                    <button type="button" id="fluxo_receita" onclick="setFluxo('Receita')" class="py-2.5 rounded-xl font-semibold text-xs bg-areia-100 text-areia-500 border border-areia-200 transition">Receita</button>
+                    <button type="button" id="fluxo_cartao" onclick="setFluxo('Cartão')" class="py-2.5 rounded-xl font-semibold text-xs bg-areia-100 text-areia-500 border border-areia-200 transition">Cartão Crédito</button>
+                    <button type="button" id="fluxo_transferencia" onclick="setFluxo('Transferência')" class="py-2.5 rounded-xl font-semibold text-xs bg-areia-100 text-areia-500 border border-areia-200 transition">Transferência</button>
+                    <button type="button" id="fluxo_ajuste" onclick="setFluxo('Ajuste Saldo')" class="col-span-2 py-2 rounded-xl font-semibold text-[11px] uppercase tracking-wider bg-areia-50 text-areia-800 border border-areia-200 transition">Ajustar / Conciliar Saldo Bancário</button>
                 </div>
 
                 <form id="financeForm" class="space-y-4 relative">
                     <div>
-                        <label id="labelValorExibido" class="block text-xs font-bold text-gray-400 uppercase mb-1">Quanto?</label>
-                        <input type="text" id="valorFalsoInput" inputmode="numeric" required placeholder="R$ 0,00" class="w-full p-3 border rounded-xl text-xl font-bold focus:ring-2 focus:ring-purple-500 outline-none" oninput="mascaraMoeda(this)">
+                        <label id="labelValorExibido" class="block text-[11px] font-bold text-areia-400 uppercase tracking-wider mb-1">Quanto?</label>
+                        <input type="text" id="valorFalsoInput" inputmode="numeric" required placeholder="R$ 0,00" class="font-display w-full p-3.5 bg-areia-50 border border-areia-200 rounded-xl text-2xl font-bold text-areia-900 focus:ring-1 focus:ring-terracota-500 focus:border-terracota-500 outline-none" oninput="mascaraMoeda(this)">
                         <input type="hidden" id="valorInput" step="0.01">
                     </div>
 
                     <div class="relative">
-                        <label class="block text-xs font-bold text-gray-400 uppercase mb-1">O quê? (Descrição)</label>
-                        <input type="text" id="descricaoInput" autocomplete="off" required placeholder="Ex: Supermercado" class="w-full p-3 border rounded-xl focus:ring-2 focus:ring-purple-500 outline-none" oninput="lidarAutocomplete(this.value)">
-                        <div id="boxSugestoes" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border shadow-2xl rounded-xl z-50 overflow-hidden"></div>
+                        <label class="block text-[11px] font-bold text-areia-400 uppercase tracking-wider mb-1">O quê? (Descrição)</label>
+                        <input type="text" id="descricaoInput" autocomplete="off" required placeholder="Ex: Supermercado" class="w-full p-3 bg-areia-50 border border-areia-200 rounded-xl text-sm focus:ring-1 focus:ring-terracota-500 outline-none" oninput="lidarAutocomplete(this.value)">
+                        <div id="boxSugestoes" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border border-areia-200 rounded-xl z-50 overflow-hidden shadow-lg"></div>
                     </div>
 
                     <div id="blocoOpcoesAvancadas" class="space-y-2">
                         <div class="grid grid-cols-2 gap-2">
-                            <button type="button" id="btnParcelado" onclick="toggleParcelado()" class="hidden py-2 border rounded-xl text-[10px] font-bold text-gray-500 bg-gray-50 uppercase tracking-wider">PARCELAR COMPRA?</button>
-                            <button type="button" id="btnRecorrente" onclick="toggleRecorrente()" class="hidden py-2 border rounded-xl text-[10px] font-bold text-gray-500 bg-gray-50 uppercase tracking-wider">FIXO MENSAL?</button>
+                            <button type="button" id="btnParcelado" onclick="toggleParcelado()" class="hidden py-2 border border-areia-200 rounded-xl text-[10px] font-bold text-areia-500 bg-areia-50 uppercase tracking-wider">PARCELAR COMPRA?</button>
+                            <button type="button" id="btnRecorrente" onclick="toggleRecorrente()" class="hidden py-2 border border-areia-200 rounded-xl text-[10px] font-bold text-areia-500 bg-areia-50 uppercase tracking-wider">FIXO MENSAL?</button>
                         </div>
                         <div id="wrapperNumeroParcelas" class="hidden">
-                            <select id="numParcelas" class="w-full p-3 border rounded-xl text-xs font-bold bg-purple-50 text-purple-900 focus:outline-none" onchange="calcularPreviaParcela()">
+                            <select id="numParcelas" class="w-full p-3 border border-ocre-200 rounded-xl text-xs font-semibold bg-ocre-50 text-ocre-600 focus:outline-none" onchange="calcularPreviaParcela()">
                                 <option value="2">2x parcelas</option><option value="3">3x parcelas</option><option value="4">4x parcelas</option><option value="5">5x parcelas</option><option value="6">6x parcelas</option><option value="10">10x parcelas</option><option value="12">12x parcelas</option>
                             </select>
                         </div>
                     </div>
-                    <p id="previewParcelamento" class="hidden text-[10px] text-purple-700 font-bold bg-purple-50 p-2 rounded-lg border border-purple-100"></p>
+                    <p id="previewParcelamento" class="hidden text-[11px] text-ocre-600 font-semibold bg-ocre-50 p-2.5 rounded-xl border border-ocre-200"></p>
 
                     <div id="blocoCategorias" class="grid grid-cols-2 gap-2">
-                        <select id="macroCat" class="p-3 border rounded-xl text-xs bg-white" onchange="alwaysUpdateMicros(); checarAlertaOrcamento();">
+                        <select id="macroCat" class="p-3 border border-areia-200 rounded-xl text-xs bg-areia-50 font-medium text-areia-800 outline-none" onchange="alwaysUpdateMicros(); checarAlertaOrcamento();">
                             <option value="">Macro</option>
                         </select>
-                        <select id="microCat" class="p-3 border rounded-xl text-xs bg-gray-50" disabled><option value="">Micro</option></select>
+                        <select id="microCat" class="p-3 border border-areia-200 rounded-xl text-xs bg-areia-100/60 text-areia-500 outline-none" disabled><option value="">Micro</option></select>
                     </div>
-                    <p id="alertaOrcamentoGasto" class="hidden text-[10px] p-2 rounded-lg font-bold"></p>
+                    <p id="alertaOrcamentoGasto" class="hidden text-[11px] p-2.5 rounded-xl font-medium"></p>
 
                     <div class="space-y-3">
                         <div>
-                            <label id="labelContaOrigem" class="block text-xs font-bold text-gray-400 uppercase mb-1">Conta / Forma de Pagamento</label>
-                            <select id="contaOrigem" required class="w-full p-3 border rounded-xl text-xs bg-white" onchange="autoAjustarVencimento()"></select>
+                            <label id="labelContaOrigem" class="block text-[11px] font-bold text-areia-400 uppercase tracking-wider mb-1">Conta / Forma de Pagamento</label>
+                            <select id="contaOrigem" required class="w-full p-3 border border-areia-200 rounded-xl text-xs bg-areia-50 font-medium text-areia-800 outline-none" onchange="autoAjustarVencimento()"></select>
                         </div>
                         <div id="blocoContaDestino" class="hidden">
-                            <label class="block text-xs font-bold text-gray-400 uppercase mb-1">Para onde vai o dinheiro?</label>
-                            <select id="contaDestino" class="w-full p-3 border rounded-xl text-xs bg-white"></select>
+                            <label class="block text-[11px] font-bold text-areia-400 uppercase tracking-wider mb-1">Para onde vai o dinheiro?</label>
+                            <select id="contaDestino" class="w-full p-3 border border-areia-200 rounded-xl text-xs bg-areia-50 font-medium text-areia-800 outline-none"></select>
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-gray-400 uppercase mb-1">Estado da Transação</label>
-                        <select id="statusInput" class="w-full p-3 border rounded-xl text-xs bg-white font-bold text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none">
-                            <option value="Efetivado">✅ Efetivado / Pago</option>
-                            <option value="Pendente">⏳ Pendente / Futuro</option>
+                        <label class="block text-[11px] font-bold text-areia-400 uppercase tracking-wider mb-1">Estado da Transação</label>
+                        <select id="statusInput" class="w-full p-3 border border-areia-200 rounded-xl text-xs bg-areia-50 font-semibold text-areia-800 focus:ring-1 focus:ring-terracota-500 outline-none">
+                            <option value="Efetivado">Efetivado / Pago</option>
+                            <option value="Pendente">Pendente / Futuro</option>
                         </select>
                     </div>
 
                     <div class="grid grid-cols-2 gap-2">
-                        <input type="date" id="dataGasto" class="p-3 border rounded-xl text-xs" onchange="autoAjustarVencimento(); checarAlertaOrcamento();">
-                        <input type="date" id="dataFatura" class="p-3 border rounded-xl text-xs">
+                        <input type="date" id="dataGasto" class="p-3 border border-areia-200 rounded-xl text-xs bg-areia-50 text-areia-800 outline-none" onchange="autoAjustarVencimento(); checarAlertaOrcamento();">
+                        <input type="date" id="dataFatura" class="p-3 border border-areia-200 rounded-xl text-xs bg-areia-50 text-areia-800 outline-none">
                     </div>
 
                     <div class="grid grid-cols-2 gap-2 pt-2">
-                        <button type="button" id="btnSalvarExtrato" onclick="submeterFinanceForm('extrato')" class="bg-purple-800 text-white font-bold py-4 rounded-xl shadow-lg active:scale-95 transition tracking-wide uppercase text-xs text-center">Guardar</button>
-                        <button type="button" id="btnSalvarOutro" onclick="submeterFinanceForm('outro')" class="bg-gray-200 text-purple-900 font-bold py-4 rounded-xl shadow-md active:scale-95 transition tracking-wide uppercase text-xs text-center border border-purple-200">Guardar + Novo</button>
+                        <button type="button" id="btnSalvarExtrato" onclick="submeterFinanceForm('extrato')" class="bg-terracota-500 hover:bg-terracota-600 text-white font-semibold py-3.5 rounded-xl active:scale-95 transition tracking-wide uppercase text-xs text-center">Guardar</button>
+                        <button type="button" id="btnSalvarOutro" onclick="submeterFinanceForm('outro')" class="bg-areia-100 hover:bg-areia-200 text-areia-800 font-semibold py-3.5 rounded-xl active:scale-95 transition tracking-wide uppercase text-xs text-center border border-areia-200">Guardar + Novo</button>
                     </div>
                 </form>
             </div>
         </section>
 
+        <!-- PÁGINA CONTAS -->
         <section id="pagContas" class="hidden space-y-4">
             
-            <div class="flex bg-gray-200 p-1 rounded-xl shadow-inner">
-                <button id="btnTabReais" onclick="alternarAbaContas('reais')" class="flex-1 py-2.5 text-xs font-bold rounded-lg bg-white shadow text-purple-900 transition">Saldos Reais</button>
-                <button id="btnTabProj" onclick="alternarAbaContas('projecao')" class="flex-1 py-2.5 text-xs font-bold rounded-lg text-gray-500 transition">Projeções & Faturas</button>
+            <div class="flex bg-areia-100 p-1 rounded-xl border border-areia-200">
+                <button id="btnTabReais" onclick="alternarAbaContas('reais')" class="flex-1 py-2 text-xs font-semibold rounded-lg bg-white text-areia-900 border border-areia-200/60 transition">Saldos Reais</button>
+                <button id="btnTabProj" onclick="alternarAbaContas('projecao')" class="flex-1 py-2 text-xs font-semibold rounded-lg text-areia-500 transition">Projeções & Faturas</button>
             </div>
 
             <div id="blocoReais" class="space-y-4">
-                <div class="bg-purple-900 text-white p-5 rounded-2xl shadow-md text-center">
-                    <p class="text-xs font-bold uppercase opacity-70 tracking-wider">Saldo Geral Consolidado</p>
-                    <h2 id="saldoGeralTotal" class="text-3xl font-black mt-1">R$ 0,00</h2>
-                    <p class="text-[9px] opacity-50 mt-1">*Não inclui faturas ou pendentes futuros</p>
+                <div class="bg-areia-800 text-areia-50 p-6 rounded-2xl text-center">
+                    <p class="text-[11px] font-medium uppercase text-areia-300 tracking-widest">Saldo Geral Consolidado</p>
+                    <h2 id="saldoGeralTotal" class="font-display text-3xl font-bold mt-1 tracking-tight">R$ 0,00</h2>
+                    <p class="text-[10px] text-areia-400 mt-1.5">*Não inclui faturas ou pendentes futuros</p>
                 </div>
                 
-                <div class="bg-white p-5 rounded-2xl shadow-sm space-y-4">
-                    <div class="flex justify-between items-center border-b pb-2">
-                        <h3 class="font-black text-gray-800 text-xs uppercase tracking-widest text-purple-900 flex items-center space-x-1"><span class="material-icons text-sm">account_balance</span><span>Contas & Carteiras</span></h3>
-                        <button onclick="sincronizarConfiguracoesPlanilha()" class="material-icons text-purple-800 text-lg">refresh</button>
+                <div class="bg-white p-5 rounded-2xl border border-areia-200/80 space-y-4">
+                    <div class="flex justify-between items-center border-b border-areia-100 pb-2.5">
+                        <h3 class="font-display font-semibold text-xs uppercase tracking-widest text-areia-800 flex items-center space-x-1.5"><span class="material-icons text-sm text-oliva-600">account_balance</span><span>Contas & Carteiras</span></h3>
+                        <button onclick="sincronizarConfiguracoesPlanilha()" class="material-icons text-areia-400 hover:text-terracota-500 text-lg transition">refresh</button>
                     </div>
-                    <div id="listaSaldosContasEfetivas" class="space-y-2 divide-y divide-gray-100">
-                        <p class="text-center text-xs p-4 text-gray-400 animate-pulse">A calcular contas...</p>
+                    <div id="listaSaldosContasEfetivas" class="space-y-2 divide-y divide-areia-100">
+                        <p class="text-center text-xs p-4 text-areia-400 animate-pulse">A calcular contas...</p>
                     </div>
                     
-                    <div class="flex justify-between items-center border-b pb-2 pt-4">
-                        <h3 class="font-black text-gray-800 text-xs uppercase tracking-widest text-purple-900 flex items-center space-x-1"><span class="material-icons text-sm">credit_card</span><span>Cartões de Crédito (Faturas)</span></h3>
+                    <div class="flex justify-between items-center border-b border-areia-100 pb-2.5 pt-4">
+                        <h3 class="font-display font-semibold text-xs uppercase tracking-widest text-areia-800 flex items-center space-x-1.5"><span class="material-icons text-sm text-ocre-600">credit_card</span><span>Cartões de Crédito (Faturas)</span></h3>
                     </div>
-                    <div id="listaSaldosCartoes" class="space-y-2 divide-y divide-gray-100">
-                        <p class="text-center text-xs p-4 text-gray-400 animate-pulse">A calcular cartões...</p>
+                    <div id="listaSaldosCartoes" class="space-y-2 divide-y divide-areia-100">
+                        <p class="text-center text-xs p-4 text-areia-400 animate-pulse">A calcular cartões...</p>
                     </div>
                 </div>
             </div>
 
             <div id="blocoProjecao" class="hidden space-y-4">
-                <div class="bg-gradient-to-br from-indigo-800 to-purple-900 text-white p-5 rounded-2xl shadow-md text-center relative">
-                    <p class="text-xs font-bold uppercase opacity-70 tracking-wider">Saldo Projetado</p>
-                    <h2 id="saldoProjetadoTotal" class="text-3xl font-black mt-1">R$ 0,00</h2>
-                    <div class="mt-3 inline-block bg-purple-950/50 p-1.5 rounded-lg border border-purple-700/50">
-                        <select id="mesProjecao" onchange="renderTelaProjecao()" class="bg-transparent text-white text-xs font-bold outline-none cursor-pointer">
+                <div class="bg-oliva-700 text-areia-50 p-6 rounded-2xl text-center relative">
+                    <p class="text-[11px] font-medium uppercase text-oliva-200 tracking-widest">Saldo Projetado</p>
+                    <h2 id="saldoProjetadoTotal" class="font-display text-3xl font-bold mt-1 tracking-tight">R$ 0,00</h2>
+                    <div class="mt-3 inline-block bg-oliva-600/80 px-3 py-1.5 rounded-xl border border-oliva-500">
+                        <select id="mesProjecao" onchange="renderTelaProjecao()" class="bg-transparent text-white text-xs font-semibold outline-none cursor-pointer">
                         </select>
                     </div>
                 </div>
                 
-                <div class="bg-white p-5 rounded-2xl shadow-sm space-y-3">
-                    <h3 class="font-black text-gray-800 text-xs uppercase tracking-widest text-purple-900 flex items-center space-x-1 border-b pb-2"><span class="material-icons text-sm">event_upcoming</span><span>Faturas & Pendentes do Mês</span></h3>
-                    <div id="listaPendentesMes" class="space-y-2 divide-y divide-gray-100">
-                        <p class="text-center text-xs p-4 text-gray-400">Nenhum lançamento futuro...</p>
+                <div class="bg-white p-5 rounded-2xl border border-areia-200/80 space-y-3">
+                    <h3 class="font-display font-semibold text-xs uppercase tracking-widest text-areia-800 flex items-center space-x-1.5 border-b border-areia-100 pb-2.5"><span class="material-icons text-sm text-terracota-500">event_upcoming</span><span>Faturas & Pendentes do Mês</span></h3>
+                    <div id="listaPendentesMes" class="space-y-2 divide-y divide-areia-100">
+                        <p class="text-center text-xs p-4 text-areia-400">Nenhum lançamento futuro...</p>
                     </div>
                 </div>
             </div>
 
         </section>
 
+        <!-- PÁGINA EXTRATO -->
         <section id="pagExtrato" class="hidden space-y-4">
-            <div class="bg-white p-5 rounded-2xl shadow-sm space-y-3">
-                <div class="flex justify-between items-center mb-1">
-                    <h2 class="font-bold text-gray-800">Extrato Recente</h2>
-                    <button onclick="puxarExtratoReal()" class="material-icons text-purple-800">refresh</button>
+            <div class="bg-white p-5 rounded-2xl border border-areia-200/80 space-y-3.5">
+                <div class="flex justify-between items-center">
+                    <h2 class="font-display font-semibold text-areia-900">Extrato Recente</h2>
+                    <button onclick="puxarExtratoReal()" class="material-icons text-areia-400 hover:text-terracota-500 transition">refresh</button>
                 </div>
 
                 <div class="relative flex items-center">
-                    <span class="material-icons absolute left-3 text-gray-400 text-lg">search</span>
-                    <input type="text" id="buscaExtratoTexto" oninput="resgatarLimiteEDecorar(); filtrarExtrato(ultimoFiltroFluxo);" placeholder="Pesquisar por descrição..." class="w-full pl-9 pr-4 py-2.5 border rounded-xl text-xs font-medium focus:ring-2 focus:ring-purple-500 outline-none bg-gray-50">
+                    <span class="material-icons absolute left-3 text-areia-400 text-lg">search</span>
+                    <input type="text" id="buscaExtratoTexto" oninput="resgatarLimiteEDecorar(); filtrarExtrato(ultimoFiltroFluxo);" placeholder="Pesquisar por descrição..." class="w-full pl-9 pr-4 py-2.5 border border-areia-200 rounded-xl text-xs font-medium focus:ring-1 focus:ring-terracota-500 outline-none bg-areia-50">
                 </div>
 
-                <div class="flex space-x-1.5 overflow-x-auto pb-1 scrollbar-none text-[11px] font-bold">
-                    <button type="button" onclick="resgatarLimiteEDecorar(); filtrarExtrato('TODOS');" id="f_btn_TODOS" class="px-3 py-1.5 rounded-full bg-purple-800 text-white shadow-sm">Todos</button>
-                    <button type="button" onclick="resgatarLimiteEDecorar(); filtrarExtrato('Receita');" id="f_btn_Receita" class="px-3 py-1.5 rounded-full bg-gray-100 text-gray-600 border">Receitas</button>
-                    <button type="button" onclick="resgatarLimiteEDecorar(); filtrarExtrato('Despesa');" id="f_btn_Despesa" class="px-3 py-1.5 rounded-full bg-gray-100 text-gray-600 border">Despesas</button>
-                    <button type="button" onclick="resgatarLimiteEDecorar(); filtrarExtrato('Cartão');" id="f_btn_Cartao" class="px-3 py-1.5 rounded-full bg-gray-100 text-gray-600 border">Cartões</button>
+                <div class="flex space-x-1.5 overflow-x-auto pb-1 scrollbar-none text-[11px] font-semibold">
+                    <button type="button" onclick="resgatarLimiteEDecorar(); filtrarExtrato('TODOS');" id="f_btn_TODOS" class="px-3.5 py-1.5 rounded-full bg-areia-800 text-white transition">Todos</button>
+                    <button type="button" onclick="resgatarLimiteEDecorar(); filtrarExtrato('Receita');" id="f_btn_Receita" class="px-3.5 py-1.5 rounded-full bg-areia-100 text-areia-500 border border-areia-200 transition">Receitas</button>
+                    <button type="button" onclick="resgatarLimiteEDecorar(); filtrarExtrato('Despesa');" id="f_btn_Despesa" class="px-3.5 py-1.5 rounded-full bg-areia-100 text-areia-500 border border-areia-200 transition">Despesas</button>
+                    <button type="button" onclick="resgatarLimiteEDecorar(); filtrarExtrato('Cartão');" id="f_btn_Cartao" class="px-3.5 py-1.5 rounded-full bg-areia-100 text-areia-500 border border-areia-200 transition">Cartões</button>
                 </div>
 
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <select id="filtroContaExtrato" onchange="resgatarLimiteEDecorar(); filtrarExtrato(ultimoFiltroFluxo);" class="w-full p-2 border rounded-xl text-[11px] font-bold bg-gray-50 focus:outline-none">
+                        <select id="filtroContaExtrato" onchange="resgatarLimiteEDecorar(); filtrarExtrato(ultimoFiltroFluxo);" class="w-full p-2.5 border border-areia-200 rounded-xl text-[11px] font-semibold bg-areia-50 text-areia-800 focus:outline-none">
                             <option value="TODAS">Todas as Contas</option>
                         </select>
                     </div>
                     <div>
-                        <select id="filtroMacroExtrato" onchange="resgatarLimiteEDecorar(); filtrarExtrato(ultimoFiltroFluxo);" class="w-full p-2 border rounded-xl text-[11px] font-bold bg-gray-50 focus:outline-none">
+                        <select id="filtroMacroExtrato" onchange="resgatarLimiteEDecorar(); filtrarExtrato(ultimoFiltroFluxo);" class="w-full p-2.5 border border-areia-200 rounded-xl text-[11px] font-semibold bg-areia-50 text-areia-800 focus:outline-none">
                             <option value="TODAS">Todas as Macros</option>
                         </select>
                     </div>
                 </div>
 
-                <div id="containerExtrato" class="space-y-3 divide-y divide-gray-50 pt-2"></div>
-                <button type="button" id="btnCarregarMaisExtrato" onclick="incrementarPaginaExtrato()" class="hidden w-full mt-2 py-3 bg-gray-50 hover:bg-gray-100 text-purple-800 border border-dashed border-purple-300 rounded-xl text-xs font-bold transition">CARREGAR MAIS LANÇAMENTOS</button>
+                <div id="containerExtrato" class="space-y-3 divide-y divide-areia-100 pt-1"></div>
+                <button type="button" id="btnCarregarMaisExtrato" onclick="incrementarPaginaExtrato()" class="hidden w-full mt-2 py-3 bg-areia-50 hover:bg-areia-100 text-terracota-600 border border-dashed border-terracota-200 rounded-xl text-xs font-semibold transition">CARREGAR MAIS LANÇAMENTOS</button>
             </div>
         </section>
 
+        <!-- PÁGINA ORÇAMENTO / METAS -->
         <section id="pagOrcamento" class="hidden space-y-4">
-            <div class="bg-gradient-to-br from-purple-800 to-purple-900 p-4 rounded-2xl shadow-md text-white space-y-3">
+            <div class="bg-areia-800 p-5 rounded-2xl text-areia-50 space-y-4">
                 <div class="flex justify-between items-center">
-                    <label class="text-[11px] font-bold uppercase tracking-wider opacity-80">Selecione o Mês</label>
-                    <select id="filtroMesOrcamento" class="p-1.5 border border-purple-500 rounded-xl text-xs font-bold bg-purple-950 text-white focus:outline-none" onchange="renderTelaOrcamentos()"></select>
+                    <label class="text-[11px] font-medium uppercase tracking-widest text-areia-300">Selecione o Mês</label>
+                    <select id="filtroMesOrcamento" class="px-3 py-1.5 border border-areia-500/40 rounded-xl text-xs font-semibold bg-areia-900 text-areia-50 focus:outline-none" onchange="renderTelaOrcamentos()"></select>
                 </div>
-                <div class="grid grid-cols-3 gap-2 pt-1 text-center">
-                    <div class="bg-purple-950/40 p-2 rounded-xl border border-purple-700/30">
-                        <p class="text-[9px] font-bold tracking-wider opacity-60 uppercase">Receita</p>
-                        <div class="flex items-center justify-center text-sm font-black text-emerald-300 mt-0.5">
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="bg-areia-900/60 p-2.5 rounded-xl border border-areia-500/20">
+                        <p class="text-[9px] font-medium tracking-wider text-areia-300 uppercase">Receita</p>
+                        <div class="font-display flex items-center justify-center text-sm font-bold text-oliva-200 mt-1">
                             <span class="mr-0.5">R$</span>
-                            <input type="text" id="inputReceitaManual" inputmode="numeric" pattern="[0-9]*" placeholder="0" class="w-16 bg-transparent text-left outline-none font-black text-emerald-300 placeholder-purple-400" onchange="atualizarMetaEEnviarSheets('RECEITA_MESTRE', this.value)">
+                            <input type="text" id="inputReceitaManual" inputmode="numeric" pattern="[0-9]*" placeholder="0" class="w-16 bg-transparent text-left outline-none font-bold text-oliva-200 placeholder-areia-500" onchange="atualizarMetaEEnviarSheets('RECEITA_MESTRE', this.value)">
                         </div>
                     </div>
-                    <div class="bg-purple-950/40 p-2 rounded-xl border border-purple-700/30 flex flex-col justify-center">
-                        <p class="text-[9px] font-bold tracking-wider opacity-60 uppercase">Planeado</p>
-                        <p id="txtTotalPlanejado" class="font-black text-sm text-purple-200 mt-0.5">R$ 0,00</p>
+                    <div class="bg-areia-900/60 p-2.5 rounded-xl border border-areia-500/20 flex flex-col justify-center">
+                        <p class="text-[9px] font-medium tracking-wider text-areia-300 uppercase">Planeado</p>
+                        <p id="txtTotalPlanejado" class="font-display font-bold text-sm text-ocre-200 mt-1">R$ 0,00</p>
                     </div>
-                    <div class="bg-purple-950/40 p-2 rounded-xl border border-purple-700/30 flex flex-col justify-center">
-                        <p class="text-[9px] font-bold tracking-wider opacity-60 uppercase">Saldo Livre</p>
-                        <p id="txtSaldoLivreOBZ" class="font-black text-sm mt-0.5 text-white">R$ 0,00</p>
+                    <div class="bg-areia-900/60 p-2.5 rounded-xl border border-areia-500/20 flex flex-col justify-center">
+                        <p class="text-[9px] font-medium tracking-wider text-areia-300 uppercase">Saldo Livre</p>
+                        <p id="txtSaldoLivreOBZ" class="font-display font-bold text-sm mt-1 text-white">R$ 0,00</p>
                     </div>
                 </div>
             </div>
@@ -302,15 +361,30 @@
 
     </main>
 
-    <div class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-2xl z-50">
+    <!-- MENU INFERIOR MINIMALISTA -->
+    <div class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-areia-200 z-50">
         <div class="max-w-md mx-auto flex justify-between items-center px-5 pb-2 relative h-20">
-            <button onclick="selecionarMenu('pagContas', 'Minhas Contas')" id="nav_pagContas" class="flex flex-col items-center justify-center w-14 text-gray-400 transition active:scale-95"><span class="material-icons text-2xl">account_balance_wallet</span><span class="text-[10px] font-bold mt-1">Contas</span></button>
-            <button onclick="selecionarMenu('pagExtrato', 'Histórico Recente')" id="nav_pagExtrato" class="flex flex-col items-center justify-center w-14 text-gray-400 pr-3 transition active:scale-95"><span class="material-icons text-2xl">history</span><span class="text-[10px] font-bold mt-1">Extrato</span></button>
+            <button onclick="selecionarMenu('pagContas', 'Minhas Contas')" id="nav_pagContas" class="flex flex-col items-center justify-center w-14 text-areia-400 transition active:scale-95">
+                <span class="material-icons text-2xl">account_balance_wallet</span>
+                <span class="text-[10px] font-semibold mt-1">Contas</span>
+            </button>
+            <button onclick="selecionarMenu('pagExtrato', 'Histórico Recente')" id="nav_pagExtrato" class="flex flex-col items-center justify-center w-14 text-areia-400 pr-3 transition active:scale-95">
+                <span class="material-icons text-2xl">receipt_long</span>
+                <span class="text-[10px] font-semibold mt-1">Extrato</span>
+            </button>
             <div class="absolute left-1/2 -translate-x-1/2 -top-6">
-                <button onclick="selecionarMenu('pagLancamento', 'Novo Lançamento')" id="nav_pagLancamento" class="w-16 h-16 bg-purple-700 hover:bg-purple-800 text-white rounded-full flex items-center justify-center shadow-xl border-4 border-gray-100 active:scale-90 transition"><span class="material-icons text-4xl font-bold">add</span></button>
+                <button onclick="selecionarMenu('pagLancamento', 'Novo Lançamento')" id="nav_pagLancamento" class="w-15 h-15 p-3.5 bg-terracota-500 hover:bg-terracota-600 text-white rounded-full flex items-center justify-center shadow-lg border-4 border-areia-50 active:scale-90 transition">
+                    <span class="material-icons text-3xl">add</span>
+                </button>
             </div>
-            <button onclick="selecionarMenu('pagDashboard', 'Fechamento & Insights')" id="nav_pagDashboard" class="flex flex-col items-center justify-center w-14 text-purple-700 transition active:scale-95"><span class="material-icons text-2xl">auto_awesome</span><span class="text-[10px] font-bold mt-1">Insights</span></button>
-            <button onclick="selecionarMenu('pagOrcamento', 'Metas vs Realizado')" id="nav_pagOrcamento" class="flex flex-col items-center justify-center w-14 text-gray-400 transition active:scale-95"><span class="material-icons text-2xl">track_changes</span><span class="text-[10px] font-bold mt-1">Metas</span></button>
+            <button onclick="selecionarMenu('pagDashboard', 'Fechamento & Insights')" id="nav_pagDashboard" class="flex flex-col items-center justify-center w-14 text-terracota-500 transition active:scale-95">
+                <span class="material-icons text-2xl">spa</span>
+                <span class="text-[10px] font-semibold mt-1">Insights</span>
+            </button>
+            <button onclick="selecionarMenu('pagOrcamento', 'Metas vs Realizado')" id="nav_pagOrcamento" class="flex flex-col items-center justify-center w-14 text-areia-400 transition active:scale-95">
+                <span class="material-icons text-2xl">track_changes</span>
+                <span class="text-[10px] font-semibold mt-1">Metas</span>
+            </button>
         </div>
     </div>
 
@@ -404,7 +478,7 @@
             if(r.result === "error" && r.message.includes("PIN")) { localStorage.clear(); alert("PIN Incorreto!"); location.reload(); return; }
             if(r.result === "success") {
                 const status = document.getElementById('statusApp');
-                if (status) { status.textContent = "ON"; status.className = "text-[10px] bg-emerald-500 text-white px-2 py-1 rounded-full font-mono font-bold"; }
+                if (status) { status.textContent = "ON"; status.className = "text-[10px] bg-oliva-100 text-oliva-700 border border-oliva-200 px-2.5 py-0.5 rounded-full font-semibold tracking-wider"; }
 
                 if(r.contas.length > 0) {
                     bancoContas = r.contas.map(c => ({ nome: c.Nome, tipo: c.Tipo, banco: c.Banco }));
@@ -523,10 +597,10 @@
             if(planejado === 0) { alerta.classList.add('hidden'); return; }
             alerta.classList.remove('hidden');
             if(valor > restante) {
-                alerta.className = "text-[10px] p-2 rounded-lg font-bold bg-red-100 text-red-800 border border-red-200 animate-bounce";
-                alerta.textContent = `Aviso: Lançamento ultrapassa a meta de ${macro}! (Restante: R$ ${restante.toFixed(2)})`;
+                alerta.className = "text-[11px] p-2.5 rounded-xl font-medium bg-terracota-50 text-terracota-700 border border-terracota-200";
+                alerta.textContent = `Aviso: Lançamento ultrapassa a meta de ${macro} (Restante: R$ ${restante.toFixed(2)}).`;
             } else {
-                alerta.className = "text-[10px] p-2 rounded-lg font-bold bg-purple-50 text-purple-800 border border-purple-100";
+                alerta.className = "text-[11px] p-2.5 rounded-xl font-medium bg-oliva-50 text-oliva-700 border border-oliva-200";
                 alerta.textContent = `Meta sob controlo. Ficará R$ ${(restante - valor).toFixed(2)} disponível em ${macro}.`;
             }
         }
@@ -543,36 +617,36 @@
             
             containerContas.innerHTML = ''; containerCartoes.innerHTML = ''; 
             const carrossel = document.getElementById('carrosselSaldos');
-            if(carrossel) carrossel.innerHTML = `<div class="min-w-[85%] bg-gradient-to-br from-purple-900 to-purple-950 text-white p-4 rounded-2xl shadow-sm flex justify-between items-center snap-center"><div><p class="text-[10px] font-bold uppercase tracking-wider opacity-60">Saldo Vivo Geral</p><h3 id="widgetSaldoTotal" class="text-xl font-black mt-0.5">R$ 0,00</h3></div><span class="material-icons opacity-40 text-2xl">account_balance_wallet</span></div>`;
+            if(carrossel) carrossel.innerHTML = `<div class="min-w-[85%] bg-areia-800 text-areia-50 p-5 rounded-2xl border border-areia-800 flex justify-between items-center snap-center"><div><p class="text-[10px] font-medium uppercase tracking-widest text-areia-300">Saldo Vivo Geral</p><h3 id="widgetSaldoTotal" class="font-display text-2xl font-bold mt-1 tracking-tight">R$ 0,00</h3></div><span class="material-icons text-terracota-200/70 text-2xl">account_balance_wallet</span></div>`;
             
             let totalConsolidado = 0;
             bancoContas.forEach(c => {
                 const saldoVal = saldosVivosContas[c.nome] || 0; if(c.tipo !== 'Cartão de Crédito') totalConsolidado += saldoVal;
                 const div = document.createElement('div'); div.className = "py-3.5 flex justify-between items-center first:pt-1";
                 let formatador = "R$ " + saldoVal.toLocaleString('pt-BR', { minimumFractionDigits: 2 });
-                let corTextoSaldo = saldoVal >= 0 ? "text-emerald-600 font-bold" : "text-red-600 font-bold";
+                let corTextoSaldo = saldoVal >= 0 ? "text-oliva-600 font-semibold" : "text-terracota-600 font-semibold";
                 
                 let icone = "account_balance";
                 if(c.tipo === "Investimentos") icone = "trending_up";
                 else if(c.tipo === "Cartão de Crédito") icone = "credit_card";
 
                 if (c.tipo === 'Cartão de Crédito') { 
-                    corTextoSaldo = "text-purple-700 font-bold"; 
+                    corTextoSaldo = "text-ocre-600 font-semibold"; 
                     formatador = "Fatura: R$ " + Math.abs(saldoVal).toLocaleString('pt-BR', { minimumFractionDigits: 2 }); 
                 }
                 
-                div.innerHTML = `<div class="flex items-center space-x-3"><span class="material-icons text-gray-400 text-xl">${icone}</span><div><p class="text-xs font-bold text-gray-800 leading-tight">${c.nome}</p><p class="text-[9px] text-gray-400 font-medium">${c.banco || c.tipo}</p></div></div><p class="text-xs ${corTextoSaldo}">${formatador}</p>`;
+                div.innerHTML = `<div class="flex items-center space-x-3"><span class="material-icons text-areia-400 text-xl">${icone}</span><div><p class="text-xs font-semibold text-areia-800 leading-tight">${c.nome}</p><p class="text-[10px] text-areia-400 font-medium">${c.banco || c.tipo}</p></div></div><p class="font-display text-xs ${corTextoSaldo}">${formatador}</p>`;
                 
                 if(c.tipo === 'Cartão de Crédito') containerCartoes.appendChild(div);
                 else containerContas.appendChild(div);
 
                 if(carrossel) {
-                    carrossel.innerHTML += `<div class="min-w-[70%] bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex justify-between items-center snap-center"><div><p class="text-[9px] font-bold text-gray-400 uppercase tracking-wider">${c.nome}</p><h4 class="text-sm font-black mt-0.5 ${corTextoSaldo}">${formatador}</h4></div><span class="material-icons text-gray-300 text-xl">${icone}</span></div>`;
+                    carrossel.innerHTML += `<div class="min-w-[70%] bg-white p-5 rounded-2xl border border-areia-200/80 flex justify-between items-center snap-center"><div><p class="text-[10px] font-bold text-areia-400 uppercase tracking-wider">${c.nome}</p><h4 class="font-display text-base font-bold mt-1 ${corTextoSaldo}">${formatador}</h4></div><span class="material-icons text-areia-300 text-xl">${icone}</span></div>`;
                 }
             });
 
-            if(containerContas.children.length === 0) containerContas.innerHTML = `<p class="text-center text-xs p-2 text-gray-400 italic">Nenhuma conta registada.</p>`;
-            if(containerCartoes.children.length === 0) containerCartoes.innerHTML = `<p class="text-center text-xs p-2 text-gray-400 italic">Nenhum cartão registado.</p>`;
+            if(containerContas.children.length === 0) containerContas.innerHTML = `<p class="text-center text-xs p-2 text-areia-400 italic">Nenhuma conta registada.</p>`;
+            if(containerCartoes.children.length === 0) containerCartoes.innerHTML = `<p class="text-center text-xs p-2 text-areia-400 italic">Nenhum cartão registado.</p>`;
 
             saldoRealConsolidadoGlobal = totalConsolidado;
             const saldoFormatado = "R$ " + totalConsolidado.toLocaleString('pt-BR', { minimumFractionDigits: 2 });
@@ -588,20 +662,17 @@
             }
         }
 
-        // ==========================================
-        // NOVA LÓGICA DE ABAS E PROJEÇÕES
-        // ==========================================
         function alternarAbaContas(aba) {
             if(aba === 'reais') {
                 document.getElementById('blocoReais').classList.remove('hidden');
                 document.getElementById('blocoProjecao').classList.add('hidden');
-                document.getElementById('btnTabReais').className = "flex-1 py-2.5 text-xs font-bold rounded-lg bg-white shadow text-purple-900 transition";
-                document.getElementById('btnTabProj').className = "flex-1 py-2.5 text-xs font-bold rounded-lg text-gray-500 transition";
+                document.getElementById('btnTabReais').className = "flex-1 py-2 text-xs font-semibold rounded-lg bg-white text-areia-900 border border-areia-200/60 transition";
+                document.getElementById('btnTabProj').className = "flex-1 py-2 text-xs font-semibold rounded-lg text-areia-500 transition";
             } else {
                 document.getElementById('blocoReais').classList.add('hidden');
                 document.getElementById('blocoProjecao').classList.remove('hidden');
-                document.getElementById('btnTabProj').className = "flex-1 py-2.5 text-xs font-bold rounded-lg bg-white shadow text-purple-900 transition";
-                document.getElementById('btnTabReais').className = "flex-1 py-2.5 text-xs font-bold rounded-lg text-gray-500 transition";
+                document.getElementById('btnTabProj').className = "flex-1 py-2 text-xs font-semibold rounded-lg bg-white text-areia-900 border border-areia-200/60 transition";
+                document.getElementById('btnTabReais').className = "flex-1 py-2 text-xs font-semibold rounded-lg text-areia-500 transition";
                 renderTelaProjecao();
             }
         }
@@ -627,7 +698,7 @@
             let partes = valSel.split('-');
             let anoSel = parseInt(partes[0]);
             let mesSel = parseInt(partes[1]);
-            let limiteData = new Date(anoSel, mesSel, 0, 23, 59, 59); // último dia do mês selecionado
+            let limiteData = new Date(anoSel, mesSel, 0, 23, 59, 59);
 
             let htmlLista = "";
             let temItem = false;
@@ -651,16 +722,16 @@
 
                 if (d.getFullYear() === anoSel && (d.getMonth() + 1) === mesSel) {
                     temItem = true;
-                    let sCor = (p.tipo === 'Receita' || p.tipo === 'Ajuste +') ? 'text-emerald-600' : 'text-red-600';
-                    let iconeFatura = p.tipo === 'Cartão' ? '<span class="material-icons text-[10px] text-purple-500 mr-0.5">credit_card</span>' : '';
-                    htmlLista += `<div class="py-2.5 flex justify-between items-center first:pt-1">
+                    let sCor = (p.tipo === 'Receita' || p.tipo === 'Ajuste +') ? 'text-oliva-600' : 'text-terracota-600';
+                    let iconeFatura = p.tipo === 'Cartão' ? '<span class="material-icons text-[11px] text-ocre-600 mr-0.5">credit_card</span>' : '';
+                    htmlLista += `<div class="py-3 flex justify-between items-center first:pt-1">
                         <div>
-                            <p class="text-xs font-bold text-gray-800">${p.descricao}</p>
-                            <p class="text-[9px] text-gray-400 flex items-center mt-0.5">${iconeFatura}${dataUsar} · <span class="bg-purple-50 px-1 rounded font-bold text-purple-800 ml-1 mr-1">${p.conta}</span></p>
+                            <p class="text-xs font-semibold text-areia-800">${p.descricao}</p>
+                            <p class="text-[10px] text-areia-400 flex items-center mt-0.5">${iconeFatura}${dataUsar} · <span class="bg-areia-100 px-1.5 py-0.5 rounded font-medium text-areia-800 ml-1 mr-1">${p.conta}</span></p>
                         </div>
                         <div class="flex items-center space-x-3">
-                            <p class="text-xs font-bold ${sCor}">R$ ${parseFloat(p.valor).toFixed(2)}</p>
-                            <button type="button" onclick="efetivarLinha('${p.id}')" title="Efetivar Lançamento" class="material-icons text-amber-500 text-lg hover:text-amber-600 transition active:scale-90">check_circle</button>
+                            <p class="font-display text-xs font-semibold ${sCor}">R$ ${parseFloat(p.valor).toFixed(2)}</p>
+                            <button type="button" onclick="efetivarLinha('${p.id}')" title="Efetivar Lançamento" class="material-icons text-oliva-500 text-lg hover:text-oliva-700 transition active:scale-90">check_circle</button>
                         </div>
                     </div>`;
                 }
@@ -670,15 +741,14 @@
             
             const cont = document.getElementById('listaPendentesMes');
             if(temItem) cont.innerHTML = htmlLista;
-            else cont.innerHTML = `<p class="text-center text-xs p-4 text-gray-400 italic">Sem transações futuras registadas neste mês.</p>`;
+            else cont.innerHTML = `<p class="text-center text-xs p-4 text-areia-400 italic">Sem transações futuras registadas neste mês.</p>`;
         }
-
 
         function selecionarMenu(id, titulo) {
             document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
             document.getElementById(id).classList.remove('hidden'); document.getElementById('tituloPagina').textContent = titulo;
-            document.querySelectorAll('div.fixed button').forEach(b => { b.classList.remove('text-purple-700'); b.classList.add('text-gray-400'); });
-            const bAtivo = document.getElementById('nav_' + id); if(bAtivo && id !== 'pagLancamento') { bAtivo.classList.remove('text-gray-400'); bAtivo.classList.add('text-purple-700'); }
+            document.querySelectorAll('div.fixed button').forEach(b => { b.classList.remove('text-terracota-500'); b.classList.add('text-areia-400'); });
+            const bAtivo = document.getElementById('nav_' + id); if(bAtivo && id !== 'pagLancamento') { bAtivo.classList.remove('text-areia-400'); bAtivo.classList.add('text-terracota-500'); }
             if(id === 'pagExtrato') { resgatarLimiteEDecorar(); puxarExtratoReal(); }
             if(id === 'pagDashboard') puxarDashboardReal();
             if(id === 'pagOrcamento') renderTelaOrcamentos();
@@ -691,8 +761,8 @@
             const matches = memoria.filter(m => m.desc.toLowerCase().includes(txt.toLowerCase())).slice(0, 3);
             if(matches.length === 0) { box.classList.add('hidden'); return; } box.classList.remove('hidden');
             matches.forEach(m => {
-                const div = document.createElement('div'); div.className = "p-3 text-xs font-bold text-gray-600 hover:bg-purple-50 cursor-pointer flex justify-between";
-                div.innerHTML = `<span>${m.desc}</span><span class="text-[9px] opacity-50">${m.macro}</span>`;
+                const div = document.createElement('div'); div.className = "p-3 text-xs font-medium text-areia-800 hover:bg-areia-50 cursor-pointer flex justify-between sugestao-item";
+                div.innerHTML = `<span>${m.desc}</span><span class="text-[10px] text-areia-400">${m.macro}</span>`;
                 div.onclick = () => {
                     document.getElementById('descricaoInput').value = m.desc; setFluxo(m.tipo);
                     document.getElementById('macroCat').value = m.macro; alwaysUpdateMicros();
@@ -724,8 +794,8 @@
                 sincronizarConfiguracoesPlanilha(); renderSparklinesTaxas(); renderSparklinesPatrimonio();
                 
                 const container = document.getElementById('containerInsights'); container.innerHTML = '';
-                if(d.comprometidoAinda > 0) criarCaixaInsight(container, `Atenção: Tens R$ ${d.comprometidoAinda.toFixed(2)} já comprometidos com as metas e contas fixas planeadas para este mês. Monitoriza o teu saldo líquido!`, "border-amber-500", "bg-amber-50", "text-amber-800");
-                else criarCaixaInsight(container, `Todas as tuas metas planeadas para o mês já foram pagas ou cobertas! O saldo restante está 100% livre.`, "border-emerald-500", "bg-emerald-50", "text-emerald-800");
+                if(d.comprometidoAinda > 0) criarCaixaInsight(container, `Tens R$ ${d.comprometidoAinda.toFixed(2)} previstos nas metas planeadas para este mês. Acompanha o teu saldo livre.`, "border-ocre-500", "bg-ocre-50", "text-ocre-600");
+                else criarCaixaInsight(container, `Todas as metas planeadas para este mês já foram cobertas. O saldo restante está livre.`, "border-oliva-500", "bg-oliva-50", "text-oliva-700");
             }
         }
 
@@ -736,9 +806,9 @@
             const chaves = Object.keys(chavesLimpas).sort().slice(-4);
             chaves.forEach(mes => {
                 const taxa = chavesLimpas[mes] || 0;
-                let colBarra = taxa >= 20 ? "bg-emerald-500" : (taxa <= 0 ? "bg-red-500" : "bg-purple-600");
+                let colBarra = taxa >= 20 ? "bg-oliva-500" : (taxa <= 0 ? "bg-terracota-500" : "bg-ocre-500");
                 let nomeMesExibicao = mes.split('/')[0];
-                container.innerHTML += `<div class="flex items-center space-x-2"><span class="w-16 text-gray-500 text-[10px] truncate uppercase font-bold">${nomeMesExibicao}</span><div class="flex-1 bg-gray-100 rounded-full h-2"><div class="h-2 rounded-full ${colBarra}" style="width: ${Math.max(0, Math.min(100, taxa))}%"></div></div><span class="w-10 text-right text-[10px] text-gray-700">${taxa.toFixed(0)}%</span></div>`;
+                container.innerHTML += `<div class="flex items-center space-x-2"><span class="w-16 text-areia-500 text-[10px] truncate uppercase font-semibold">${nomeMesExibicao}</span><div class="flex-1 bg-areia-100 rounded-full h-1.5"><div class="h-1.5 rounded-full ${colBarra}" style="width: ${Math.max(0, Math.min(100, taxa))}%"></div></div><span class="w-10 text-right text-[10px] text-areia-800 font-display font-semibold">${taxa.toFixed(0)}%</span></div>`;
             });
         }
 
@@ -752,12 +822,12 @@
             chaves.forEach(mes => {
                 const totalS = chavesLimpas[mes] || 0;
                 let nomeMesExibicao = mes.split('/')[0];
-                container.innerHTML += `<div class="flex items-center space-x-2"><span class="w-16 text-gray-500 text-[10px] truncate uppercase font-bold">${nomeMesExibicao}</span><div class="flex-1 bg-gray-100 rounded-full h-2"><div class="h-2 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500" style="width: ${(totalS / valMaximo) * 100}%"></div></div><span class="w-20 text-right text-[10px] text-gray-700 font-mono">R$ ${totalS.toLocaleString('pt-BR', {maximumFractionDigits: 0})}</span></div>`;
+                container.innerHTML += `<div class="flex items-center space-x-2"><span class="w-16 text-areia-500 text-[10px] truncate uppercase font-semibold">${nomeMesExibicao}</span><div class="flex-1 bg-areia-100 rounded-full h-1.5"><div class="h-1.5 rounded-full bg-oliva-600" style="width: ${(totalS / valMaximo) * 100}%"></div></div><span class="w-20 text-right text-[10px] text-areia-800 font-display font-semibold">R$ ${totalS.toLocaleString('pt-BR', {maximumFractionDigits: 0})}</span></div>`;
             });
         }
 
         function criarCaixaInsight(container, texto, borda, fundo, textCor) {
-            container.innerHTML += `<div class="p-3.5 border-l-4 ${borda} ${fundo} ${textCor} rounded-xl text-xs font-medium leading-relaxed shadow-sm">${texto}</div>`;
+            container.innerHTML += `<div class="p-3.5 border-l-2 ${borda} ${fundo} ${textCor} rounded-xl text-xs font-medium leading-relaxed">${texto}</div>`;
         }
 
         function puxarExtratoReal() {
@@ -791,23 +861,23 @@
         function filtrarExtrato(tipoFluxo) {
             ultimoFiltroFluxo = tipoFluxo; const contaSel = document.getElementById('filtroContaExtrato').value;
             const macroSel = document.getElementById('filtroMacroExtrato').value; const termo = document.getElementById('buscaExtratoTexto').value.toLowerCase().trim();
-            document.querySelectorAll('#pagExtrato button[id^="f_btn_"]').forEach(b => b.className = "px-3 py-1.5 rounded-full bg-gray-100 text-gray-600 border");
-            if (document.getElementById('f_btn_' + tipoFluxo)) document.getElementById('f_btn_' + tipoFluxo).className = "px-3 py-1.5 rounded-full bg-purple-800 text-white shadow-sm";
+            document.querySelectorAll('#pagExtrato button[id^="f_btn_"]').forEach(b => b.className = "px-3.5 py-1.5 rounded-full bg-areia-100 text-areia-500 border border-areia-200 transition");
+            if (document.getElementById('f_btn_' + tipoFluxo)) document.getElementById('f_btn_' + tipoFluxo).className = "px-3.5 py-1.5 rounded-full bg-areia-800 text-white transition";
             const container = document.getElementById('containerExtrato'); if (!container) return; container.innerHTML = '';
             const filtrados = listaExtratoGlobal.filter(i => {
                 return (tipoFluxo === 'TODOS' || i.tipo === tipoFluxo) && (contaSel === 'TODAS' || i.conta === contaSel) && (macroSel === 'TODAS' || i.macro === macroSel) && (!termo || i.descricao.toLowerCase().includes(termo));
             });
             filtrados.slice(0, limiteLinhasExibidas).forEach(i => {
-                let sCor = (i.tipo==='Receita' || i.tipo==='Ajuste +')?'text-emerald-600':'text-red-600';
+                let sCor = (i.tipo==='Receita' || i.tipo==='Ajuste +')?'text-oliva-600':'text-terracota-600';
                 let badgeStatus = '';
                 let botaoEfetivar = '';
                 
                 if (i.status === 'Pendente') {
-                    badgeStatus = ` · <span class="bg-amber-100 px-1 rounded font-bold text-amber-800 text-[9px]">⏳ PENDENTE</span>`;
-                    botaoEfetivar = `<button type="button" onclick="efetivarLinha('${i.id}')" title="Efetivar Lançamento" class="material-icons text-amber-500 text-lg hover:text-amber-700 transition active:scale-90">check_circle</button>`;
+                    badgeStatus = ` · <span class="bg-ocre-100 px-1.5 py-0.5 rounded font-semibold text-ocre-600 text-[9px]">PENDENTE</span>`;
+                    botaoEfetivar = `<button type="button" onclick="efetivarLinha('${i.id}')" title="Efetivar Lançamento" class="material-icons text-oliva-500 text-lg hover:text-oliva-700 transition active:scale-90">check_circle</button>`;
                 }
 
-                container.innerHTML += `<div class="py-3 flex justify-between items-center"><div><p class="text-xs font-bold text-gray-800">${i.descricao}</p><p class="text-[9px] text-gray-400">${i.dataGasto} · <span class="bg-purple-50 px-1 rounded font-bold text-purple-800">${i.conta}</span> · <span class="text-gray-500 italic">${i.macro}</span>${badgeStatus}</p></div><div class="flex items-center space-x-3"><p class="text-xs font-bold ${sCor}">R$ ${parseFloat(i.valor).toFixed(2)}</p>${botaoEfetivar}<button type="button" onclick="excluirLinha('${i.id}')" class="material-icons text-gray-300 text-lg hover:text-red-500 transition">delete</button></div></div>`;
+                container.innerHTML += `<div class="py-3.5 flex justify-between items-center first:pt-1"><div><p class="text-xs font-semibold text-areia-800">${i.descricao}</p><p class="text-[10px] text-areia-400 mt-0.5">${i.dataGasto} · <span class="bg-areia-100 px-1.5 py-0.5 rounded font-medium text-areia-800">${i.conta}</span> · <span class="text-areia-500">${i.macro}</span>${badgeStatus}</p></div><div class="flex items-center space-x-3"><p class="font-display text-xs font-semibold ${sCor}">R$ ${parseFloat(i.valor).toFixed(2)}</p>${botaoEfetivar}<button type="button" onclick="excluirLinha('${i.id}')" class="material-icons text-areia-300 text-lg hover:text-terracota-500 transition">delete_outline</button></div></div>`;
             });
             if(document.getElementById('btnCarregarMaisExtrato')) document.getElementById('btnCarregarMaisExtrato').classList.toggle('hidden', filtrados.length <= limiteLinhasExibidas);
         }
@@ -828,7 +898,7 @@
             if(r.result === "success") {
                 alert("Lançamento efetivado com sucesso!");
                 puxarExtratoReal();
-                sincronizarConfiguracoesPlanilha(); // Atualiza aba de projeções
+                sincronizarConfiguracoesPlanilha();
             } else {
                 alert("Erro ao efetivar: " + r.message);
             }
@@ -838,22 +908,22 @@
             fluxoAtual = t; isParcelado = false; isRecorrente = false;
             document.getElementById('wrapperNumeroParcelas').classList.add('hidden');
             document.getElementById('previewParcelamento').classList.add('hidden');
-            document.querySelectorAll('#pagLancamento button').forEach(b => b.className = "py-2 rounded-lg font-bold text-xs bg-gray-100 text-gray-600 border");
+            document.querySelectorAll('#pagLancamento button').forEach(b => b.className = "py-2.5 rounded-xl font-semibold text-xs bg-areia-100 text-areia-500 border border-areia-200 transition");
             
             if(t === 'Ajuste Saldo') {
                 document.getElementById('labelValorExibido').textContent = "Qual o Saldo REAL no teu Banco agora?";
                 document.getElementById('descricaoInput').value = "Conciliação / Ajuste de Saldo";
                 document.getElementById('blocoCategorias').classList.add('hidden');
                 document.getElementById('blocoContaDestino').classList.add('hidden');
-                document.getElementById('fluxo_ajuste').className = "col-span-2 py-1.5 rounded-lg font-black text-[10px] uppercase tracking-wider bg-purple-800 text-white";
+                document.getElementById('fluxo_ajuste').className = "col-span-2 py-2 rounded-xl font-semibold text-[11px] uppercase tracking-wider bg-areia-800 text-white transition";
             } else {
                 document.getElementById('labelValorExibido').textContent = "Quanto?";
                 document.getElementById('descricaoInput').value = "";
                 document.getElementById('blocoCategorias').classList.toggle('hidden', t === 'Transferência');
                 document.getElementById('blocoContaDestino').classList.toggle('hidden', t !== 'Transferência');
                 const map = { 'Despesa': 'fluxo_despesa', 'Receita': 'fluxo_receita', 'Cartão': 'fluxo_cartao', 'Transferência': 'fluxo_transferencia' };
-                const cor = { 'Despesa': 'bg-red-500', 'Receita': 'bg-emerald-500', 'Cartão': 'bg-purple-600', 'Transferência': 'bg-blue-500' };
-                if(document.getElementById(map[t])) document.getElementById(map[t]).className = `py-2 rounded-lg font-bold text-xs ${cor[t]} text-white`;
+                const cor = { 'Despesa': 'bg-terracota-500', 'Receita': 'bg-oliva-600', 'Cartão': 'bg-ocre-600', 'Transferência': 'bg-areia-800' };
+                if(document.getElementById(map[t])) document.getElementById(map[t]).className = `py-2.5 rounded-xl font-semibold text-xs ${cor[t]} text-white transition`;
             }
 
             document.getElementById('btnParcelado').classList.toggle('hidden', t !== 'Cartão');
@@ -876,10 +946,10 @@
         }
 
         function toggleParcelado() {
-            isParcelado = !isParcelado; document.getElementById('btnParcelado').className = isParcelado ? "py-2 border border-purple-300 rounded-xl text-[10px] font-bold text-purple-800 bg-purple-50 uppercase" : "py-2 border rounded-xl text-[10px] font-bold text-gray-500 bg-gray-50 uppercase";
+            isParcelado = !isParcelado; document.getElementById('btnParcelado').className = isParcelado ? "py-2 border border-ocre-200 rounded-xl text-[10px] font-bold text-ocre-600 bg-ocre-50 uppercase tracking-wider" : "py-2 border border-areia-200 rounded-xl text-[10px] font-bold text-areia-500 bg-areia-50 uppercase tracking-wider";
             document.getElementById('wrapperNumeroParcelas').classList.toggle('hidden', !isParcelado); calcularPreviaParcela();
         }
-        function toggleRecorrente() { isRecorrente = !isRecorrente; document.getElementById('btnRecorrente').className = isRecorrente ? "py-2 border border-emerald-300 rounded-xl text-[10px] font-bold text-emerald-800 bg-emerald-50 uppercase" : "py-2 border rounded-xl text-[10px] font-bold text-gray-500 bg-gray-50 uppercase"; }
+        function toggleRecorrente() { isRecorrente = !isRecorrente; document.getElementById('btnRecorrente').className = isRecorrente ? "py-2 border border-oliva-200 rounded-xl text-[10px] font-bold text-oliva-700 bg-oliva-50 uppercase tracking-wider" : "py-2 border border-areia-200 rounded-xl text-[10px] font-bold text-areia-500 bg-areia-50 uppercase tracking-wider"; }
         function calcularPreviaParcela() {
             const v = parseFloat(document.getElementById('valorInput').value) || 0; const n = parseInt(document.getElementById('numParcelas').value);
             if(isParcelado && v > 0) { document.getElementById('previewParcelamento').textContent = `${n}x de R$ ${(v/n).toFixed(2)}`; document.getElementById('previewParcelamento').classList.remove('hidden'); }
@@ -888,8 +958,8 @@
 
         function alwaysUpdateMicros() {
             const m = document.getElementById('macroCat').value; const s = document.getElementById('microCat'); if (!s) return; s.innerHTML = '';
-            if(m && dadosCategorias[m]) { s.disabled = false; s.className = "p-3 border rounded-xl text-xs bg-white"; dadosCategorias[m].forEach(mi => { s.innerHTML += `<option value="${mi}">${mi}</option>`; }); }
-            else { s.disabled = true; s.className = "p-3 border rounded-xl text-xs bg-gray-50"; }
+            if(m && dadosCategorias[m]) { s.disabled = false; s.className = "p-3 border border-areia-200 rounded-xl text-xs bg-areia-50 font-medium text-areia-800 outline-none"; dadosCategorias[m].forEach(mi => { s.innerHTML += `<option value="${mi}">${mi}</option>`; }); }
+            else { s.disabled = true; s.className = "p-3 border border-areia-200 rounded-xl text-xs bg-areia-100/60 text-areia-500 outline-none"; }
         }
 
         function submeterFinanceForm(destino) {
@@ -990,28 +1060,32 @@
             const saldoLivreOBZ = receiverDoMes - somaTotalPlanejado;
             document.getElementById('txtSaldoLivreOBZ').textContent = "R$ " + saldoLivreOBZ.toLocaleString('pt-BR', { minimumFractionDigits: 2 });
             
-            const blocosInstanciados = { 'Custo de Vida': { titulo: '🏠 Custo de Vida', itens: [], macroCor: 'border-blue-400 text-blue-800' }, 'Bem-Estar': { titulo: '✨ Bem-Estar', itens: [], macroCor: 'border-pink-400 text-pink-800' }, 'Reserva': { titulo: '💰 Reserva', itens: [], macroCor: 'border-emerald-400 text-emerald-800' } };
+            const blocosInstanciados = { 
+                'Custo de Vida': { titulo: 'Custo de Vida', itens: [], macroCor: 'border-areia-200 text-areia-800' }, 
+                'Bem-Estar': { titulo: 'Bem-Estar', itens: [], macroCor: 'border-terracota-200 text-terracota-700' }, 
+                'Reserva': { titulo: 'Reserva & Futuro', itens: [], macroCor: 'border-oliva-200 text-oliva-700' } 
+            };
             Object.keys(orcamentosBase).forEach(m => { const conf = MAPA_BLOCOS_VIDA[m] || { bloco: 'Custo de Vida' }; if(blocosInstanciados[conf.bloco]) blocosInstanciados[conf.bloco].itens.push(m); });
 
             Object.keys(blocosInstanciados).forEach(nomeB => {
                 const bInfo = blocosInstanciados[nomeB]; if(bInfo.itens.length === 0) return;
-                container.innerHTML += `<div class="space-y-3"><div class="flex justify-between items-center px-1 border-b pb-1.5 ${bInfo.macroCor}"><h3 class="text-xs font-black tracking-widest uppercase">${bInfo.titulo}</h3></div><div class="space-y-3" id="sub_b_${nomeB.replace(/\s+/g, '')}"></div></div>`;
+                container.innerHTML += `<div class="space-y-3"><div class="flex justify-between items-center px-1 border-b pb-1.5 ${bInfo.macroCor}"><h3 class="font-display text-xs font-semibold tracking-widest uppercase">${bInfo.titulo}</h3></div><div class="space-y-2.5" id="sub_b_${nomeB.replace(/\s+/g, '')}"></div></div>`;
                 const subC = document.getElementById(`sub_b_${nomeB.replace(/\s+/g, '')}`);
 
                 bInfo.itens.forEach(m => {
                     const vPlan = orcamentos[mesChaveLimpa][m] || 0; const vReal = (gastosAgrupadosMesMacro[mesChaveLimpa] && gastosAgrupadosMesMacro[mesChaveLimpa][m]) || 0;
                     const vRest = vPlan - vReal; let pctG = vPlan > 0 ? (vReal / vPlan) * 100 : 0;
-                    let colBarra = pctG >= 100 ? "animate-pulse-red bg-red-600" : (pctG >= 70 ? "bg-amber-500" : "bg-purple-600");
-                    let corT = pctG >= 100 ? "text-red-600 font-black animate-pulse" : "text-emerald-600";
+                    let colBarra = pctG >= 100 ? "animate-pulse-red bg-terracota-500" : (pctG >= 70 ? "bg-ocre-500" : "bg-oliva-600");
+                    let corT = pctG >= 100 ? "text-terracota-600 font-bold" : "text-oliva-600 font-semibold";
 
-                    subC.innerHTML += `<div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm space-y-3"><div class="grid grid-cols-3 items-center text-xs font-bold"><span class="truncate text-gray-800">${m}</span><div class="text-center"><input type="text" inputmode="numeric" pattern="[0-9]*" value="${vPlan || ''}" placeholder="0" class="w-20 p-1 border rounded text-center bg-gray-50 text-purple-900 font-bold focus:ring-1 focus:ring-purple-400 outline-none" onchange="atualizarMetaEEnviarSheets('${m}', this.value)"></div><span class="text-right ${corT}">${vRest >= 0 ? 'R$ ' + vRest.toFixed(2) : 'Estourou R$ ' + Math.abs(vRest).toFixed(2)}</span></div><div class="space-y-1"><div class="w-full bg-gray-100 rounded-full h-2 relative overflow-hidden"><div class="h-full rounded-full ${colBarra}" style="width: ${Math.min(100, pctG)}%"></div></div><div class="flex justify-between text-[9px] text-gray-400 font-medium px-0.5"><span>Gasto: R$ ${vReal.toFixed(2)}</span><span>${pctG.toFixed(0)}%</span></div></div></div>`;
+                    subC.innerHTML += `<div class="bg-white p-4 rounded-2xl border border-areia-200/80 space-y-3"><div class="grid grid-cols-3 items-center text-xs"><span class="truncate font-semibold text-areia-800">${m}</span><div class="text-center"><input type="text" inputmode="numeric" pattern="[0-9]*" value="${vPlan || ''}" placeholder="0" class="font-display w-20 p-1.5 border border-areia-200 rounded-lg text-center bg-areia-50 text-areia-900 font-semibold focus:ring-1 focus:ring-terracota-500 outline-none" onchange="atualizarMetaEEnviarSheets('${m}', this.value)"></div><span class="font-display text-right ${corT}">${vRest >= 0 ? 'R$ ' + vRest.toFixed(2) : 'Estourou R$ ' + Math.abs(vRest).toFixed(2)}</span></div><div class="space-y-1.5"><div class="w-full bg-areia-100 rounded-full h-1.5 relative overflow-hidden"><div class="h-full rounded-full ${colBarra}" style="width: ${Math.min(100, pctG)}%"></div></div><div class="flex justify-between text-[10px] text-areia-400 font-medium px-0.5"><span>Gasto: R$ ${vReal.toFixed(2)}</span><span>${pctG.toFixed(0)}%</span></div></div></div>`;
                 });
             });
         }
 
         document.getElementById('dataGasto').value = new Date().toISOString().split('T')[0];
         initMonths(); 
-        initMesesProjecao(); // Inicia a lista de meses para projeção
+        initMesesProjecao();
         sincronizarConfiguracoesPlanilha();
 
         setTimeout(() => { document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden')); document.getElementById('pagDashboard').classList.remove('hidden'); setTimeout(() => { puxarDashboardReal(); }, 800); }, 300);
