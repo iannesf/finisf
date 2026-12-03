@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v10.5</title>
+    <title>Finanças Ianne v10.6</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -85,16 +85,14 @@
 <body class="bg-areia-50 text-areia-800 font-sans min-h-screen overflow-x-hidden antialiased flex">
 
     <!-- ========================================== -->
-    <!-- SIDEBAR ESQUERDA (DESKTOP - ESTILO MOBILLS) -->
+    <!-- SIDEBAR ESQUERDA (DESKTOP)                 -->
     <!-- ========================================== -->
     <aside id="sidebarDesktop" class="hidden md:flex flex-col fixed inset-y-0 left-0 w-20 bg-white border-r border-areia-200 z-50 transition-all duration-200 select-none">
         
-        <!-- Botão Expandir / Recolher na borda -->
         <button type="button" onclick="toggleSidebarDesktop()" id="btnToggleSidebar" title="Expandir / Recolher Menu" class="absolute -right-3 top-16 w-6 h-6 bg-white border border-areia-200 rounded-full shadow-sm flex items-center justify-center text-areia-500 hover:text-terracota-500 transition z-50">
             <span id="iconeToggleSidebar" class="material-icons text-sm">chevron_right</span>
         </button>
 
-        <!-- Logo + Botão Novo Lançamento (+) -->
         <div class="flex flex-col items-center pt-5 pb-4 px-3 border-b border-areia-100 space-y-4">
             <div class="flex items-center space-x-2.5 w-full justify-center" id="sidebarBrand">
                 <div class="w-9 h-9 rounded-xl bg-terracota-50 border border-terracota-200/70 flex items-center justify-center shrink-0">
@@ -109,7 +107,6 @@
             </button>
         </div>
 
-        <!-- Links de Navegação -->
         <nav class="flex-1 py-4 px-2.5 space-y-1.5 overflow-y-auto scrollbar-none">
             <button type="button" onclick="selecionarMenu('pagDashboard', 'Dashboard')" id="side_pagDashboard" title="Dashboard" class="side-nav-btn w-full flex items-center justify-center px-3 py-3 rounded-xl text-terracota-500 bg-terracota-50/80 transition">
                 <span class="material-icons text-xl shrink-0">home</span>
@@ -147,9 +144,8 @@
             </button>
         </nav>
 
-        <!-- Rodapé Sidebar -->
         <div class="p-3 border-t border-areia-100 text-center">
-            <span class="text-[9px] font-mono text-areia-400">v10.5</span>
+            <span class="text-[9px] font-mono text-areia-400">v10.6</span>
         </div>
     </aside>
 
@@ -161,7 +157,10 @@
         <header class="bg-areia-50/90 backdrop-blur-md border-b border-areia-200 text-areia-800 px-4 py-3.5 md:px-8 sticky top-0 z-40">
             <div class="max-w-7xl mx-auto flex justify-between items-center">
                 <div class="flex items-center space-x-2.5">
-                    <span class="material-icons text-terracota-500 text-xl md:hidden">spa</span>
+                    <button type="button" id="btnVoltarPagina" onclick="voltarPaginaAnterior()" title="Voltar para a página anterior" class="hidden w-8 h-8 rounded-full bg-white border border-areia-200 hover:bg-areia-100 text-areia-700 flex items-center justify-center transition active:scale-95">
+                        <span class="material-icons text-base">arrow_back</span>
+                    </button>
+                    <span id="iconeHeaderMobile" class="material-icons text-terracota-500 text-xl md:hidden">spa</span>
                     <h1 id="tituloPagina" class="font-display text-xl md:text-2xl font-bold tracking-tight text-areia-900">Dashboard</h1>
                 </div>
                 <div class="flex items-center space-x-2.5">
@@ -177,7 +176,7 @@
         <main class="max-w-7xl w-full mx-auto p-4 md:p-8 flex-1">
 
             <!-- ========================================== -->
-            <!-- 1. PÁGINA DASHBOARD (ESTILO MOBILLS)       -->
+            <!-- 1. PÁGINA DASHBOARD                        -->
             <!-- ========================================== -->
             <section id="pagDashboard" class="space-y-6">
                 
@@ -194,7 +193,7 @@
                     </div>
                 </div>
 
-                <!-- 4 Cards Superiores (Saldo Atual, Receitas, Despesas, Cartão de Crédito) -->
+                <!-- 4 Cards Superiores -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                     <div onclick="selecionarMenu('pagContas', 'Contas')" class="bg-white p-5 rounded-2xl border border-areia-200/80 hover:border-areia-300 cursor-pointer transition flex items-center justify-between group">
                         <div class="flex items-center space-x-3.5">
@@ -245,7 +244,7 @@
                     </div>
                 </div>
 
-                <!-- Grid Principal: Minhas Contas + Objetivos/Patrimônio + Cartões + Fechamento -->
+                <!-- Grid Principal -->
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                     
                     <!-- Coluna Esquerda (6 cols) -->
@@ -261,11 +260,15 @@
                         </div>
 
                         <div class="bg-white p-6 rounded-2xl border border-areia-200/80 space-y-5">
-                            <div class="space-y-2">
-                                <h4 class="text-[11px] font-bold text-areia-400 uppercase tracking-wider">Evolução de Aportes</h4>
-                                <div id="historicoTaxasLinhas" class="space-y-2.5 text-xs font-medium"></div>
+                            <div class="space-y-2.5">
+                                <div class="flex justify-between items-center">
+                                    <h4 class="text-[11px] font-bold text-areia-400 uppercase tracking-wider">Taxa de Patrimônio</h4>
+                                    <span id="badgeTaxaPatrimonioAtual" class="text-[11px] font-display font-bold text-oliva-700 bg-oliva-50 border border-oliva-200 px-2 py-0.5 rounded-full">0%</span>
+                                </div>
+                                <p id="detalheTaxaPatrimonioAtual" class="text-[11px] text-areia-500">Aporte em patrimônio sobre receitas do mês</p>
+                                <div id="historicoTaxasLinhas" class="space-y-2.5 text-xs font-medium pt-1"></div>
                             </div>
-                            <div class="space-y-2 border-t border-areia-100 pt-4">
+                            <div class="space-y-2.5 border-t border-areia-100 pt-4">
                                 <h4 class="text-[11px] font-bold text-areia-400 uppercase tracking-wider">Evolução Patrimonial Líquida</h4>
                                 <div id="historicoPatrimonioLinhas" class="space-y-2.5 text-xs font-medium"></div>
                             </div>
@@ -293,43 +296,14 @@
                                 <p class="text-xs text-areia-400 py-2 text-center">A carregar faturas...</p>
                             </div>
                         </div>
-
-                        <div class="bg-white p-6 rounded-2xl border border-areia-200/80 space-y-4">
-                            <div class="flex justify-between items-center">
-                                <div>
-                                    <p id="dashMes" class="text-[10px] font-bold text-areia-400 uppercase tracking-widest">A Sincronizar...</p>
-                                    <h3 class="font-display text-base font-bold text-areia-900">Fechamento & Insights</h3>
-                                </div>
-                                <div class="bg-oliva-600 text-white px-3.5 py-1.5 rounded-xl text-right">
-                                    <p class="text-[9px] uppercase tracking-wider text-oliva-100">Taxa Invest.</p>
-                                    <p id="dashTaxa" class="font-display text-base font-bold">0%</p>
-                                </div>
-                            </div>
-
-                            <div class="grid grid-cols-3 gap-2 text-center">
-                                <div class="bg-oliva-50 p-2.5 rounded-xl border border-oliva-200/70">
-                                    <p class="text-[9px] font-bold text-oliva-700 uppercase">Receita</p>
-                                    <p id="dashReceita" class="font-display text-xs font-bold text-oliva-600 mt-0.5">R$ 0,00</p>
-                                </div>
-                                <div class="bg-terracota-50 p-2.5 rounded-xl border border-terracota-200/70">
-                                    <p class="text-[9px] font-bold text-terracota-700 uppercase">Gastos</p>
-                                    <p id="dashGastos" class="font-display text-xs font-bold text-terracota-600 mt-0.5">R$ 0,00</p>
-                                </div>
-                                <div class="bg-ocre-50 p-2.5 rounded-xl border border-ocre-200/70">
-                                    <p class="text-[9px] font-bold text-ocre-600 uppercase">Previsto</p>
-                                    <p id="dashComprometido" class="font-display text-xs font-bold text-ocre-600 mt-0.5">R$ 0,00</p>
-                                </div>
-                            </div>
-
-                            <div id="containerInsights" class="space-y-2">
-                                <p class="text-xs text-areia-400 italic">Clique em atualizar para processar os dados vivos.</p>
-                            </div>
-
-                            <button onclick="puxarDashboardReal()" id="btnRecarregarDash" class="w-full bg-areia-100 hover:bg-areia-200/70 text-areia-800 font-semibold py-2.5 text-xs border border-areia-200 rounded-xl transition active:scale-98 tracking-wide">
-                                ATUALIZAR DADOS DO SHEETS
-                            </button>
-                        </div>
                     </div>
+                </div>
+
+                <!-- Botão Atualizar Discreto no Fim da Página -->
+                <div class="pt-1">
+                    <button onclick="forcarAtualizacaoGeral()" id="btnRecarregarDash" class="w-full bg-white hover:bg-areia-100 text-areia-700 font-semibold py-3 text-xs border border-areia-200 rounded-2xl transition active:scale-98 tracking-wide uppercase">
+                        Atualizar
+                    </button>
                 </div>
             </section>
 
@@ -364,7 +338,7 @@
                         <div id="blocoOpcoesAvancadas" class="space-y-2">
                             <div class="grid grid-cols-2 gap-2">
                                 <button type="button" id="btnParcelado" onclick="toggleParcelado()" class="hidden py-2 border border-areia-200 rounded-xl text-[10px] font-bold text-areia-500 bg-areia-50 uppercase tracking-wider">PARCELAR COMPRA?</button>
-                                <button type="button" id="btnRecorrente" onclick="toggleRecorrente()" class="hidden py-2 border border-areia-200 rounded-xl text-[10px] font-bold text-areia-500 bg-areia-50 uppercase tracking-wider">FIXO MENSAL?</button>
+                                <button type="button" id="btnRecorrente" onclick="toggleRecorrente()" class="hidden py-2 border border-areia-200 rounded-xl text-[10px] font-bold text-areia-500 bg-areia-50 uppercase tracking-wider">FIXO MENSAL (12M)?</button>
                             </div>
                             <div id="wrapperNumeroParcelas" class="hidden">
                                 <select id="numParcelas" class="w-full p-3 border border-ocre-200 rounded-xl text-xs font-semibold bg-ocre-50 text-ocre-600 focus:outline-none" onchange="calcularPreviaParcela()">
@@ -520,7 +494,7 @@
             </section>
 
             <!-- ========================================== -->
-            <!-- 4. PÁGINA TRANSAÇÕES (ESTILO MOBILLS)      -->
+            <!-- 4. PÁGINA TRANSAÇÕES                       -->
             <!-- ========================================== -->
             <section id="pagExtrato" class="hidden space-y-5">
                 
@@ -538,7 +512,7 @@
                             <span class="material-icons absolute left-3 top-2 text-areia-400 text-base">search</span>
                             <input type="text" id="buscaExtratoTexto" oninput="resgatarLimiteEDecorar(); filtrarExtrato(ultimoFiltroFluxo);" placeholder="Buscar transação..." class="w-full pl-9 pr-3 py-1.5 border border-areia-200 rounded-full text-xs font-medium focus:ring-1 focus:ring-terracota-500 outline-none bg-white">
                         </div>
-                        <button onclick="puxarExtratoReal()" title="Atualizar Extrato" class="w-8 h-8 rounded-full bg-white border border-areia-200 flex items-center justify-center text-areia-500 hover:text-terracota-500 transition shrink-0">
+                        <button onclick="puxarExtratoReal(true)" title="Atualizar Extrato" class="w-8 h-8 rounded-full bg-white border border-areia-200 flex items-center justify-center text-areia-500 hover:text-terracota-500 transition shrink-0">
                             <span class="material-icons text-base">refresh</span>
                         </button>
                     </div>
@@ -634,14 +608,15 @@
 
                     <div id="containerExtrato" class="md:hidden p-4 space-y-3 divide-y divide-areia-100"></div>
 
-                    <div class="p-4 border-t border-areia-100 bg-areia-50/30">
-                        <button type="button" id="btnCarregarMaisExtrato" onclick="incrementarPaginaExtrato()" class="hidden w-full py-2.5 bg-white hover:bg-areia-100 text-terracota-600 border border-dashed border-terracota-200 rounded-xl text-xs font-semibold transition">CARREGAR MAIS LANÇAMENTOS</button>
+                    <div class="p-4 border-t border-areia-100 bg-areia-50/30 space-y-2">
+                        <button type="button" id="btnCarregarMaisExtrato" onclick="incrementarPaginaExtrato()" class="hidden w-full py-2.5 bg-white hover:bg-areia-100 text-terracota-600 border border-dashed border-terracota-200 rounded-xl text-xs font-semibold transition">CARREGAR MAIS LANÇAMENTOS LOCAIS</button>
+                        <button type="button" id="btnCarregarMaisSheets" onclick="carregarProximoLoteSheets()" class="hidden w-full py-2.5 bg-areia-800 hover:bg-areia-900 text-areia-50 rounded-xl text-xs font-semibold transition">BUSCAR MAIS 150 LANÇAMENTOS ANTIGOS DO SHEETS</button>
                     </div>
                 </div>
             </section>
 
             <!-- ========================================== -->
-            <!-- 5. PÁGINA CARTÕES DE CRÉDITO (MOBILLS)     -->
+            <!-- 5. PÁGINA CARTÕES DE CRÉDITO               -->
             <!-- ========================================== -->
             <section id="pagCartoes" class="hidden space-y-6">
                 
@@ -712,11 +687,10 @@
             </section>
 
             <!-- ========================================== -->
-            <!-- 6. PÁGINA RELATÓRIOS (ESTILO MOBILLS)      -->
+            <!-- 6. PÁGINA RELATÓRIOS                       -->
             <!-- ========================================== -->
             <section id="pagRelatorios" class="hidden space-y-5">
                 
-                <!-- Barra Superior: Seletor de Tipo de Gráfico + Filtro Status -->
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
                     <div class="inline-flex bg-white p-1 rounded-full border border-areia-200 shadow-xs self-start">
                         <button type="button" onclick="mudarModoRelatorio('despesas_cat')" id="rel_tab_despesas_cat" class="px-4 py-2 rounded-full text-xs font-semibold bg-terracota-500 text-white transition flex items-center space-x-1.5">
@@ -741,10 +715,8 @@
                     </div>
                 </div>
 
-                <!-- Card Principal do Relatório -->
                 <div class="bg-white p-6 md:p-8 rounded-2xl border border-areia-200/80 space-y-6">
                     
-                    <!-- Navegação de Mês Centralizada -->
                     <div id="wrapperMesRelatorio" class="flex items-center justify-center">
                         <div class="inline-flex items-center border border-terracota-200 bg-terracota-50/40 rounded-full px-3 py-1.5 space-x-4">
                             <button type="button" onclick="mudarMesGlobal(-1)" class="w-6 h-6 rounded-full hover:bg-terracota-100 flex items-center justify-center text-terracota-600 transition">
@@ -757,10 +729,7 @@
                         </div>
                     </div>
 
-                    <!-- Visão 1 & 2: Donut Chart + Lista Hierárquica (Macro -> Micro) -->
                     <div id="viewDonutRelatorio" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start pt-2">
-                        
-                        <!-- Coluna Esquerda (5 cols): Donut SVG com Total no Centro -->
                         <div class="lg:col-span-5 flex flex-col items-center justify-center py-4">
                             <div class="relative w-64 h-64 flex items-center justify-center">
                                 <svg id="svgDonutChart" viewBox="0 0 220 220" class="w-full h-full -rotate-90 transform"></svg>
@@ -772,7 +741,6 @@
                             <p id="subtituloDonutRelatorio" class="text-xs text-areia-400 mt-4 text-center">Distribuição por Macro e Micro categorias</p>
                         </div>
 
-                        <!-- Coluna Direita (7 cols): Breakdown Macro -> Micro estilo Mobills -->
                         <div class="lg:col-span-7 space-y-4">
                             <div class="flex justify-between items-center border-b border-areia-100 pb-2.5">
                                 <h3 id="tituloListaRelatorio" class="font-display text-base font-bold text-areia-900">Despesas por categorias</h3>
@@ -784,7 +752,6 @@
                         </div>
                     </div>
 
-                    <!-- Visão 3: Evolução 6 Meses (Barras Comparativas Receita vs Despesa) -->
                     <div id="viewBarras6M" class="hidden space-y-6 pt-2">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-areia-100 pb-3">
                             <div>
@@ -894,25 +861,47 @@
         }
 
         // ==========================================
-        // 📅 SELETOR DE MÊS GLOBAL (DASHBOARD, TRANSAÇÕES, CARTÕES & RELATÓRIOS)
+        // 🔙 HISTÓRICO DE NAVEGAÇÃO (BOTÃO VOLTAR)
+        // ==========================================
+        let paginaAtualObj = { id: 'pagDashboard', titulo: 'Dashboard' };
+        let historicoPaginas = [];
+
+        function atualizarBotaoVoltar() {
+            const btn = document.getElementById('btnVoltarPagina');
+            const iconeMob = document.getElementById('iconeHeaderMobile');
+            if (!btn) return;
+            if (historicoPaginas.length > 0) {
+                btn.classList.remove('hidden');
+                if (iconeMob) iconeMob.classList.add('hidden');
+            } else {
+                btn.classList.add('hidden');
+                if (iconeMob) iconeMob.classList.remove('hidden');
+            }
+        }
+
+        function voltarPaginaAnterior() {
+            if (historicoPaginas.length === 0) return;
+            const anterior = historicoPaginas.pop();
+            selecionarMenu(anterior.id, anterior.titulo, true);
+        }
+
+        // ==========================================
+        // 📅 SELETOR DE MÊS GLOBAL
         // ==========================================
         const NOMES_MESES_PT = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+        const NOMES_MESES_LOWER = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
         let dataReferenciaGlobal = new Date();
-        let mesSelecionadoGlobal = dataReferenciaGlobal.getMonth(); // 0-11
+        let mesSelecionadoGlobal = dataReferenciaGlobal.getMonth();
         let anoSelecionadoGlobal = dataReferenciaGlobal.getFullYear();
         let filtrarExtratoPorMesGlobal = true;
         let modoRelatorioAtual = 'despesas_cat';
 
         function atualizarLabelsMesGlobal() {
             const texto = `${NOMES_MESES_PT[mesSelecionadoGlobal]} ${anoSelecionadoGlobal}`;
-            const elDash = document.getElementById('labelMesGlobalDash');
-            const elCart = document.getElementById('labelMesGlobalCartoes');
-            const elExt = document.getElementById('labelMesGlobalExtrato');
-            const elRel = document.getElementById('labelMesGlobalRelatorios');
-            if (elDash) elDash.textContent = texto;
-            if (elCart) elCart.textContent = texto;
-            if (elExt) elExt.textContent = texto;
-            if (elRel) elRel.textContent = texto;
+            ['labelMesGlobalDash', 'labelMesGlobalCartoes', 'labelMesGlobalExtrato', 'labelMesGlobalRelatorios'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = texto;
+            });
         }
 
         function mudarMesGlobal(delta) {
@@ -926,6 +915,7 @@
             }
             atualizarLabelsMesGlobal();
             renderDashboardExecutivo();
+            renderSparklinesTaxaPatrimonio();
             renderTelaCartoes();
             filtrarExtrato(ultimoFiltroFluxo);
             renderTelaRelatorios();
@@ -1021,26 +1011,13 @@
         function aplicarMascaraPrivacidadeTelas() {
             renderTelaSaldos();
             renderDashboardExecutivo();
+            renderSparklinesTaxaPatrimonio();
+            renderSparklinesPatrimonio();
             renderTelaCartoes();
             renderTelaRelatorios();
             renderTelaProjecao();
-            renderSparklinesPatrimonio();
             renderTelaOrcamentos();
             filtrarExtrato(ultimoFiltroFluxo);
-            if (ultimoDashDados) {
-                document.getElementById('dashReceita').textContent = fmtMoeda(ultimoDashDados.receita);
-                document.getElementById('dashGastos').textContent = fmtMoeda(ultimoDashDados.gastos);
-                document.getElementById('dashComprometido').textContent = fmtMoeda(ultimoDashDados.comprometidoAinda);
-                const container = document.getElementById('containerInsights');
-                if (container) {
-                    container.innerHTML = '';
-                    if (ultimoDashDados.comprometidoAinda > 0) {
-                        criarCaixaInsight(container, `Tens ${fmtMoeda(ultimoDashDados.comprometidoAinda)} previstos nas metas planeadas para este mês. Acompanha o teu saldo livre.`, "border-ocre-500", "bg-ocre-50", "text-ocre-600");
-                    } else {
-                        criarCaixaInsight(container, `Todas as metas planeadas para este mês já foram cobertas. O saldo restante está livre.`, "border-oliva-500", "bg-oliva-50", "text-oliva-700");
-                    }
-                }
-            }
         }
 
         // ==========================================
@@ -1063,6 +1040,23 @@
             return new Date(parseInt(p[2]), parseInt(p[1])-1, parseInt(p[0]));
         }
 
+        function chaveMesParaOrdenacao(chave) {
+            if (!chave || !chave.includes('/')) return 0;
+            const [mesNome, anoStr] = chave.toLowerCase().trim().split('/');
+            const mIdx = NOMES_MESES_LOWER.indexOf(mesNome);
+            const ano = parseInt(anoStr) || 0;
+            if (mIdx === -1 || ano === 0) return 0;
+            return ano * 100 + mIdx;
+        }
+
+        function formatarLabelMesCurta(chave) {
+            if (!chave || !chave.includes('/')) return chave;
+            const [mesNome, anoStr] = chave.toLowerCase().trim().split('/');
+            const mIdx = NOMES_MESES_LOWER.indexOf(mesNome);
+            if (mIdx === -1) return mesNome;
+            return `${NOMES_MESES_PT[mIdx].substring(0, 3)}/${String(anoStr).slice(-2)}`;
+        }
+
         let bancoContas = JSON.parse(localStorage.getItem('cache_contas')) || []; 
         let dadosCategorias = JSON.parse(localStorage.getItem('cache_cats')) || {}; 
         let orcamentosBase = JSON.parse(localStorage.getItem('cache_base_orc')) || {}; 
@@ -1071,12 +1065,12 @@
         let ultimoFiltroFluxo = 'TODOS'; 
         let gastosAgrupadosMesMacro = {}; 
         let limiteLinhasExibidas = 30;
-        let ultimoDashDados = null;
+        let offsetSheetsExtrato = 0;
+        let temMaisNoSheets = false;
 
         let memoria = JSON.parse(localStorage.getItem('mem_ianne')) || [];
         let orcamentos = JSON.parse(localStorage.getItem('orc_ianne_v2')) || {};
         let receitasMensaisMestres = JSON.parse(localStorage.getItem('rec_mensais_ianne')) || {};
-        let historicoTaxasLocal = JSON.parse(localStorage.getItem('hist_taxas_ianne')) || {};
         let historicoPatrimonioNuvem = {}; 
         let pendentesGlobais = JSON.parse(localStorage.getItem('cache_pendentes')) || [];
         
@@ -1132,6 +1126,16 @@
 
         window.addEventListener('online', () => { processarFilaOffline(); });
 
+        function forcarAtualizacaoGeral() {
+            const btn = document.getElementById('btnRecarregarDash');
+            if (btn) { btn.disabled = true; btn.textContent = "A ATUALIZAR..."; }
+            sincronizarConfiguracoesPlanilha();
+            puxarExtratoReal(true);
+            setTimeout(() => {
+                if (btn) { btn.disabled = false; btn.textContent = "Atualizar"; }
+            }, 1500);
+        }
+
         function sincronizarConfiguracoesPlanilha() {
             if(!navigator.onLine) { window.processarConfiguracoes({ result: "success", contas: [], categorias: [], saldos: {} }); return; }
             const script = document.createElement('script');
@@ -1155,7 +1159,9 @@
                     saldosVivosContas = JSON.parse(localStorage.getItem('cache_saldos')) || {};
                 }
                 
-                if(r.historicoPatrimonial) historicoPatrimonioNuvem = r.historicoPatrimonial;
+                if(r.historicoPatrimonial) {
+                    historicoPatrimonioNuvem = r.historicoPatrimonial;
+                }
                 if(r.pendentesFuturos) {
                     pendentesGlobais = r.pendentesFuturos;
                     localStorage.setItem('cache_pendentes', JSON.stringify(pendentesGlobais));
@@ -1219,6 +1225,8 @@
 
                 renderTelaSaldos(); 
                 renderDashboardExecutivo();
+                renderSparklinesTaxaPatrimonio();
+                renderSparklinesPatrimonio();
                 renderTelaCartoes(); 
                 renderTelaRelatorios();
                 renderTelaCategorias(); 
@@ -1279,12 +1287,11 @@
         }
 
         function dataGastoToKey(dataStr) {
-            const names = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
-            const p = dataStr.split('-'); return `${names[parseInt(p[1]) - 1]}/${p[0]}`.replace(/\s+/g, '').toLowerCase();
+            const p = dataStr.split('-'); return `${NOMES_MESES_LOWER[parseInt(p[1]) - 1]}/${p[0]}`.replace(/\s+/g, '').toLowerCase();
         }
 
         // ==========================================
-        // 📊 CONSOLIDAÇÃO UNIFICADA DE REGISTROS
+        // 📊 CONSOLIDAÇÃO UNIFICADA E TAXA PATRIMÔNIO
         // ==========================================
         function obterTodosRegistrosUnificados() {
             const mapaIds = new Set();
@@ -1298,6 +1305,132 @@
                 }
             });
             return todos;
+        }
+
+        function ehContaDePatrimonioOuInvestimento(nomeConta) {
+            if (!nomeConta) return false;
+            const c = bancoContas.find(x => x.nome === nomeConta);
+            if (!c) return false;
+            const t = (c.tipo || '').trim().toLowerCase();
+            return t === 'patrimônio' || t === 'patrimonio' || t === 'investimento' || t === 'investimentos' || t === 'caixinha' || t === 'conta poupança' || t === 'conta poupanca' || t === 'previdência' || t === 'previdencia';
+        }
+
+        function calcularTaxaPatrimonioMes(mesIdx, anoNum) {
+            let receitasMes = 0;
+            let aportesPatrimonio = 0;
+
+            const todosRegistros = obterTodosRegistrosUnificados();
+
+            todosRegistros.forEach(item => {
+                if (item.status === 'Pendente') return;
+                if (item.tipo && item.tipo.startsWith('Ajuste')) return;
+
+                const dataRef = parseDataBr(item.dataGasto);
+                if (!dataRef || dataRef.getMonth() !== mesIdx || dataRef.getFullYear() !== anoNum) return;
+
+                const val = parseFloat(item.valor) || 0;
+                if (val <= 0) return;
+
+                // Soma todas as receitas efetivadas (Salário + Devoluções + Aluguel + demais receitas)
+                if (item.tipo === 'Receita') {
+                    receitasMes += val;
+                }
+
+                // Soma aportes líquidos para contas de Patrimônio / Investimentos
+                if (item.tipo === 'Transferência') {
+                    const origPat = ehContaDePatrimonioOuInvestimento(item.conta);
+                    const destPat = ehContaDePatrimonioOuInvestimento(item.contaDestino);
+                    if (!origPat && destPat) {
+                        aportesPatrimonio += val;
+                    } else if (origPat && !destPat) {
+                        aportesPatrimonio -= val;
+                    }
+                } else if (item.tipo === 'Despesa' || item.tipo === 'Cartão') {
+                    const macroUp = (item.macro || '').trim().toUpperCase();
+                    if (macroUp === 'RESERVA' || macroUp === 'INVESTIMENTO' || macroUp === 'INVESTIMENTOS' || macroUp === 'PATRIMÔNIO' || macroUp === 'PATRIMONIO') {
+                        aportesPatrimonio += val;
+                    }
+                }
+            });
+
+            const taxaPct = receitasMes > 0 ? (aportesPatrimonio / receitasMes) * 100 : 0;
+            return { receitasMes, aportesPatrimonio, taxaPct };
+        }
+
+        function renderSparklinesTaxaPatrimonio() {
+            const container = document.getElementById('historicoTaxasLinhas');
+            const badgeAtual = document.getElementById('badgeTaxaPatrimonioAtual');
+            const detalheAtual = document.getElementById('detalheTaxaPatrimonioAtual');
+            if (!container) return;
+
+            const atual = calcularTaxaPatrimonioMes(mesSelecionadoGlobal, anoSelecionadoGlobal);
+            if (badgeAtual) badgeAtual.textContent = `${atual.taxaPct.toFixed(1)}%`;
+            if (detalheAtual) {
+                detalheAtual.textContent = `Aporte de ${fmtMoeda(atual.aportesPatrimonio)} sobre ${fmtMoeda(atual.receitasMes)} de receitas`;
+            }
+
+            container.innerHTML = '';
+            // Últimos 4 meses terminando no mês selecionado globalmente
+            for (let i = 3; i >= 0; i--) {
+                const d = new Date(anoSelecionadoGlobal, mesSelecionadoGlobal - i, 1);
+                const mIdx = d.getMonth();
+                const anoN = d.getFullYear();
+                const met = calcularTaxaPatrimonioMes(mIdx, anoN);
+                const labelCurta = `${NOMES_MESES_PT[mIdx].substring(0, 3)}/${String(anoN).slice(-2)}`;
+                const colBarra = met.taxaPct >= 15 ? "bg-oliva-600" : (met.taxaPct <= 0 ? "bg-terracota-500" : "bg-ocre-500");
+
+                container.innerHTML += `
+                    <div class="flex items-center space-x-2">
+                        <span class="w-16 text-areia-500 text-[10px] truncate uppercase font-semibold">${labelCurta}</span>
+                        <div class="flex-1 bg-areia-100 rounded-full h-1.5">
+                            <div class="h-1.5 rounded-full ${colBarra}" style="width: ${Math.max(0, Math.min(100, met.taxaPct))}%"></div>
+                        </div>
+                        <span class="w-12 text-right text-[10px] text-areia-800 font-display font-semibold">${met.taxaPct.toFixed(1)}%</span>
+                    </div>
+                `;
+            }
+        }
+
+        function renderSparklinesPatrimonio() {
+            const container = document.getElementById('historicoPatrimonioLinhas');
+            if (!container) return;
+            container.innerHTML = '';
+
+            let chavesLimpas = {};
+            Object.keys(historicoPatrimonioNuvem).forEach(k => {
+                const kNorm = k.replace(/\s+/g, '').toLowerCase();
+                if (chaveMesParaOrdenacao(kNorm) > 0) {
+                    chavesLimpas[kNorm] = historicoPatrimonioNuvem[k];
+                }
+            });
+
+            // Ordena cronologicamente (ano * 100 + mes) e pega os últimos 4 meses válidos
+            const chaves = Object.keys(chavesLimpas)
+                .sort((a, b) => chaveMesParaOrdenacao(a) - chaveMesParaOrdenacao(b))
+                .slice(-4);
+
+            if (chaves.length === 0) {
+                container.innerHTML = `<p class="text-[11px] text-areia-400 italic">Sem histórico consolidado ainda.</p>`;
+                return;
+            }
+
+            let valMaximo = 0;
+            chaves.forEach(mes => { if (chavesLimpas[mes] > valMaximo) valMaximo = chavesLimpas[mes]; });
+            if (valMaximo <= 0) valMaximo = 1;
+
+            chaves.forEach(mes => {
+                const totalS = chavesLimpas[mes] || 0;
+                const nomeMesExibicao = formatarLabelMesCurta(mes);
+                container.innerHTML += `
+                    <div class="flex items-center space-x-2">
+                        <span class="w-16 text-areia-500 text-[10px] truncate uppercase font-semibold">${nomeMesExibicao}</span>
+                        <div class="flex-1 bg-areia-100 rounded-full h-1.5">
+                            <div class="h-1.5 rounded-full bg-oliva-600" style="width: ${Math.max(0, (totalS / valMaximo) * 100)}%"></div>
+                        </div>
+                        <span class="w-24 text-right text-[10px] text-areia-800 font-display font-semibold">${fmtMoedaInt(totalS)}</span>
+                    </div>
+                `;
+            });
         }
 
         function calcularMetricasMes(mesIdx, anoNum) {
@@ -1333,19 +1466,11 @@
         }
 
         // ==========================================
-        // 📈 RENDERIZAÇÃO DA ABA RELATÓRIOS (MOBILLS)
+        // 📈 RENDERIZAÇÃO DA ABA RELATÓRIOS
         // ==========================================
         const PALETA_RELATORIOS = [
-            '#C2593F', // Terracota
-            '#4A725B', // Oliva
-            '#B87A3D', // Ocre
-            '#292524', // Carvão Areia
-            '#8A3824', // Terracota Escuro
-            '#2F4B3A', // Oliva Profundo
-            '#D99B52', // Âmbar Suave
-            '#78716C', // Pedra
-            '#E07A5F', // Coral Terroso
-            '#6B9080'  // Sálvia
+            '#C2593F', '#4A725B', '#B87A3D', '#292524', '#8A3824',
+            '#2F4B3A', '#D99B52', '#78716C', '#E07A5F', '#6B9080'
         ];
 
         function mudarModoRelatorio(modo) {
@@ -1388,7 +1513,7 @@
 
             const todosRegistros = obterTodosRegistrosUnificados();
             let totalGeral = 0;
-            let mapaMacros = {}; // { Macro: { total: 0, micros: { Micro: 0 } } }
+            let mapaMacros = {};
 
             todosRegistros.forEach(item => {
                 if (item.macro === 'TRANSFERÊNCIA' || (item.tipo && item.tipo.startsWith('Ajuste'))) return;
@@ -1400,7 +1525,6 @@
                     if (item.tipo !== 'Despesa' && item.tipo !== 'Cartão') return;
                 }
 
-                // Para cartão, consideramos o mês da fatura (ou gasto); para conta, dataGasto
                 const dataRef = parseDataBr(item.tipo === 'Cartão' ? (item.dataFatura || item.dataGasto) : item.dataGasto);
                 if (!dataRef || dataRef.getMonth() !== mesSelecionadoGlobal || dataRef.getFullYear() !== anoSelecionadoGlobal) return;
 
@@ -1418,11 +1542,9 @@
                 totalGeral += val;
             });
 
-            // Atualiza Total no Centro do Donut
             const centroValEl = document.getElementById('donutCentroValor');
             if (centroValEl) centroValEl.textContent = fmtMoeda(totalGeral);
 
-            // Ordena Macros do maior para o menor
             const macrosOrdenadas = Object.keys(mapaMacros)
                 .map(nome => ({ nome, ...mapaMacros[nome] }))
                 .sort((a, b) => b.total - a.total);
@@ -1430,7 +1552,6 @@
             const qtdEl = document.getElementById('qtdCategoriasRelatorio');
             if (qtdEl) qtdEl.textContent = `${macrosOrdenadas.length} ${macrosOrdenadas.length === 1 ? 'categoria' : 'categorias'}`;
 
-            // Renderiza SVG Donut Chart
             const svg = document.getElementById('svgDonutChart');
             if (svg) {
                 svg.innerHTML = '';
@@ -1453,7 +1574,6 @@
                 }
             }
 
-            // Renderiza Lista Hierárquica (Macro -> Micro com setinha ↳)
             const listaEl = document.getElementById('listaHierarquicaRelatorio');
             if (!listaEl) return;
             listaEl.innerHTML = '';
@@ -1524,7 +1644,6 @@
             const statusFiltro = document.getElementById('filtroStatusRelatorio') ? document.getElementById('filtroStatusRelatorio').value : 'TODOS';
             const todosRegistros = obterTodosRegistrosUnificados();
 
-            // Monta array dos 6 meses terminando no mês selecionado globalmente
             let mesesJanela = [];
             for (let i = 5; i >= 0; i--) {
                 const d = new Date(anoSelecionadoGlobal, mesSelecionadoGlobal - i, 1);
@@ -1820,11 +1939,14 @@
             if (document.getElementById('subtotalPatrimonio')) document.getElementById('subtotalPatrimonio').textContent = fmtMoeda(subPatrimonio);
             if (document.getElementById('subtotalCartoes')) document.getElementById('subtotalCartoes').textContent = fmtMoeda(subCartoes);
             
-            const mesLetrasChave = document.getElementById('dashMes').textContent.replace(/\s+/g, '').toLowerCase();
-            if(mesLetrasChave && mesLetrasChave !== "asincronizar..." && totalConsolidado > 0 && navigator.onLine) {
-                if(!historicoPatrimonioNuvem[mesLetrasChave] || historicoPatrimonioNuvem[mesLetrasChave] !== totalConsolidado) {
-                    historicoPatrimonioNuvem[mesLetrasChave] = totalConsolidado;
-                    scriptRequest({ acao: "registrarPatrimonio", mes: document.getElementById('dashMes').textContent, valor: totalConsolidado });
+            // Registra patrimônio consolidado do mês atual real de forma limpa
+            const hoje = new Date();
+            const mesRealChave = `${NOMES_MESES_LOWER[hoje.getMonth()]}/${hoje.getFullYear()}`;
+            if(totalConsolidado > 0 && navigator.onLine) {
+                if(!historicoPatrimonioNuvem[mesRealChave] || historicoPatrimonioNuvem[mesRealChave] !== totalConsolidado) {
+                    historicoPatrimonioNuvem[mesRealChave] = totalConsolidado;
+                    renderSparklinesPatrimonio();
+                    scriptRequest({ acao: "registrarPatrimonio", mes: mesRealChave, valor: totalConsolidado });
                 }
             }
         }
@@ -2088,13 +2210,20 @@
             else cont.innerHTML = `<p class="text-center text-xs p-4 text-areia-400 italic">Sem transações futuras registadas neste mês.</p>`;
         }
 
-        function selecionarMenu(id, titulo) {
+        function selecionarMenu(id, titulo, ehVoltar = false) {
             const secaoAtual = document.getElementById(id);
 
             if (secaoAtual && !secaoAtual.classList.contains('hidden')) {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
                 return;
             }
+
+            if (!ehVoltar && paginaAtualObj && paginaAtualObj.id !== id) {
+                historicoPaginas.push({ ...paginaAtualObj });
+                if (historicoPaginas.length > 15) historicoPaginas.shift();
+            }
+            paginaAtualObj = { id, titulo };
+            atualizarBotaoVoltar();
 
             document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
             secaoAtual.classList.remove('hidden');
@@ -2121,12 +2250,12 @@
                 bSide.classList.add('text-terracota-500', 'bg-terracota-50/80');
             }
 
-            if(id === 'pagExtrato') { resgatarLimiteEDecorar(); filtrarExtrato(ultimoFiltroFluxo); puxarExtratoReal(); }
-            if(id === 'pagDashboard') { puxarDashboardReal(); puxarExtratoReal(); }
+            if(id === 'pagExtrato') { resgatarLimiteEDecorar(); filtrarExtrato(ultimoFiltroFluxo); puxarExtratoReal(true); }
+            if(id === 'pagDashboard') { sincronizarConfiguracoesPlanilha(); puxarExtratoReal(true); }
             if(id === 'pagOrcamento') renderTelaOrcamentos();
             if(id === 'pagContas') renderTelaSaldos();
-            if(id === 'pagCartoes') { renderTelaCartoes(); puxarExtratoReal(); }
-            if(id === 'pagRelatorios') { renderTelaRelatorios(); puxarExtratoReal(); }
+            if(id === 'pagCartoes') { renderTelaCartoes(); puxarExtratoReal(true); }
+            if(id === 'pagRelatorios') { renderTelaRelatorios(); puxarExtratoReal(true); }
             if(id === 'pagCategorias') renderTelaCategorias();
         }
 
@@ -2157,16 +2286,8 @@
                 status.textContent = "SYNC...";
                 status.className = "text-[10px] bg-ocre-100 text-ocre-600 border border-ocre-200 px-2.5 py-0.5 rounded-full font-semibold tracking-wider animate-pulse";
             }
-
-            if (!document.getElementById('pagExtrato').classList.contains('hidden')) {
-                puxarExtratoReal();
-                sincronizarConfiguracoesPlanilha();
-            } else if (!document.getElementById('pagDashboard').classList.contains('hidden')) {
-                puxarDashboardReal();
-                puxarExtratoReal();
-            } else {
-                sincronizarConfiguracoesPlanilha();
-            }
+            puxarExtratoReal(true);
+            sincronizarConfiguracoesPlanilha();
         }
 
         function lidarAutocomplete(txt) {
@@ -2187,85 +2308,59 @@
             });
         }
 
-        function puxarDashboardReal() {
-            if (!navigator.onLine) return;
-            const script = document.createElement('script'); script.src = WEB_APP_URL + "?callback=renderDash&acao=puxarDashboard&pin=" + meuPin + "&t=" + Date.now();
-            document.body.appendChild(script);
-        }
+        // ==========================================
+        // 📥 EXTRATO PAGINADO (150 EM 150 DO SHEETS)
+        // ==========================================
+        let modoAppendExtrato = false;
 
-        window.renderDash = function(r) {
-            if(r.result === "success") {
-                const d = r.dados; 
-                ultimoDashDados = d;
-                document.getElementById('dashMes').textContent = d.mes;
-                document.getElementById('dashReceita').textContent = fmtMoeda(d.receita);
-                document.getElementById('dashGastos').textContent = fmtMoeda(d.gastos);
-                document.getElementById('dashComprometido').textContent = fmtMoeda(d.comprometidoAinda);
-                
-                const pctInv = d.taxaInv * 100; document.getElementById('dashTaxa').textContent = pctInv.toFixed(1) + "%";
-                
-                let chaveM = d.mes.replace(/\s+/g, '').toLowerCase();
-                historicoTaxasLocal[chaveM] = pctInv; localStorage.setItem('hist_taxas_ianne', JSON.stringify(historicoTaxasLocal));
-                
-                sincronizarConfiguracoesPlanilha(); renderSparklinesTaxas(); renderSparklinesPatrimonio();
-                
-                const container = document.getElementById('containerInsights'); container.innerHTML = '';
-                if(d.comprometidoAinda > 0) criarCaixaInsight(container, `Tens ${fmtMoeda(d.comprometidoAinda)} previstos nas metas planeadas para este mês. Acompanha o teu saldo livre.`, "border-ocre-500", "bg-ocre-50", "text-ocre-600");
-                else criarCaixaInsight(container, `Todas as metas planeadas para este mês já foram cobertas. O saldo restante está livre.`, "border-oliva-500", "bg-oliva-50", "text-oliva-700");
-            }
-        }
-
-        function renderSparklinesTaxas() {
-            const container = document.getElementById('historicoTaxasLinhas'); if(!container) return; container.innerHTML = '';
-            let chavesLimpas = {};
-            Object.keys(historicoTaxasLocal).forEach(k => { chavesLimpas[k.replace(/\s+/g, '').toLowerCase()] = historicoTaxasLocal[k]; });
-            const chaves = Object.keys(chavesLimpas).sort().slice(-4);
-            chaves.forEach(mes => {
-                const taxa = chavesLimpas[mes] || 0;
-                let colBarra = taxa >= 20 ? "bg-oliva-500" : (taxa <= 0 ? "bg-terracota-500" : "bg-ocre-500");
-                let nomeMesExibicao = mes.split('/')[0];
-                container.innerHTML += `<div class="flex items-center space-x-2"><span class="w-16 text-areia-500 text-[10px] truncate uppercase font-semibold">${nomeMesExibicao}</span><div class="flex-1 bg-areia-100 rounded-full h-1.5"><div class="h-1.5 rounded-full ${colBarra}" style="width: ${Math.max(0, Math.min(100, taxa))}%"></div></div><span class="w-10 text-right text-[10px] text-areia-800 font-display font-semibold">${taxa.toFixed(0)}%</span></div>`;
-            });
-        }
-
-        function renderSparklinesPatrimonio() {
-            const container = document.getElementById('historicoPatrimonioLinhas'); if(!container) return; container.innerHTML = '';
-            let chavesLimpas = {};
-            Object.keys(historicoPatrimonioNuvem).forEach(k => { chavesLimpas[k.replace(/\s+/g, '').toLowerCase()] = historicoPatrimonioNuvem[k]; });
-            const chaves = Object.keys(chavesLimpas).sort().slice(-4);
-            let valMaximo = 0; chaves.forEach(mes => { if(chavesLimpas[mes] > valMaximo) valMaximo = chavesLimpas[mes]; });
-            if(valMaximo <= 0) valMaximo = 1;
-            chaves.forEach(mes => {
-                const totalS = chavesLimpas[mes] || 0;
-                let nomeMesExibicao = mes.split('/')[0];
-                container.innerHTML += `<div class="flex items-center space-x-2"><span class="w-16 text-areia-500 text-[10px] truncate uppercase font-semibold">${nomeMesExibicao}</span><div class="flex-1 bg-areia-100 rounded-full h-1.5"><div class="h-1.5 rounded-full bg-oliva-600" style="width: ${(totalS / valMaximo) * 100}%"></div></div><span class="w-24 text-right text-[10px] text-areia-800 font-display font-semibold">${fmtMoedaInt(totalS)}</span></div>`;
-            });
-        }
-
-        function criarCaixaInsight(container, texto, borda, fundo, textCor) {
-            container.innerHTML += `<div class="p-3.5 border-l-2 ${borda} ${fundo} ${textCor} rounded-xl text-xs font-medium leading-relaxed">${texto}</div>`;
-        }
-
-        function puxarExtratoReal() {
+        function puxarExtratoReal(resetar = true) {
             if(!navigator.onLine) return;
-            const script = document.createElement('script'); script.src = WEB_APP_URL + "?callback=renderExt&acao=puxarExtrato&pin=" + meuPin + "&t=" + Date.now();
+            if (resetar) {
+                offsetSheetsExtrato = 0;
+                modoAppendExtrato = false;
+            } else {
+                modoAppendExtrato = true;
+            }
+            const script = document.createElement('script');
+            script.src = `${WEB_APP_URL}?callback=renderExt&acao=puxarExtrato&offset=${offsetSheetsExtrato}&limite=150&pin=${meuPin}&t=${Date.now()}`;
             document.body.appendChild(script);
+        }
+
+        function carregarProximoLoteSheets() {
+            const btn = document.getElementById('btnCarregarMaisSheets');
+            if (btn) { btn.disabled = true; btn.textContent = "A BUSCAR MAIS 150 DO SHEETS..."; }
+            puxarExtratoReal(false);
         }
 
         window.renderExt = function(r) {
+            const btnSheets = document.getElementById('btnCarregarMaisSheets');
+            if (btnSheets) { btnSheets.disabled = false; btnSheets.textContent = "BUSCAR MAIS 150 LANÇAMENTOS ANTIGOS DO SHEETS"; }
+
             if(r.result === "success" && r.dados) {
                 const status = document.getElementById('statusApp');
                 if (status) { status.textContent = "ON"; status.className = "text-[10px] bg-oliva-100 text-oliva-700 border border-oliva-200 px-2.5 py-0.5 rounded-full font-semibold tracking-wider"; }
 
-                listaExtratoGlobal = r.dados; localStorage.setItem('cache_extrato', JSON.stringify(r.dados));
+                if (modoAppendExtrato) {
+                    const idsExistentes = new Set(listaExtratoGlobal.map(x => x.id));
+                    r.dados.forEach(item => {
+                        if (!idsExistentes.has(item.id)) listaExtratoGlobal.push(item);
+                    });
+                    limiteLinhasExibidas += 150;
+                } else {
+                    listaExtratoGlobal = r.dados;
+                    localStorage.setItem('cache_extrato', JSON.stringify(r.dados));
+                }
+
+                offsetSheetsExtrato = (r.offset || 0) + r.dados.length;
+                temMaisNoSheets = Boolean(r.temMais);
+
                 const localGastos = {};
-                r.dados.forEach(item => {
+                listaExtratoGlobal.forEach(item => {
                     if(item.tipo !== 'Receita' && !item.tipo.startsWith('Ajuste') && item.macro !== 'TRANSFERÊNCIA' && item.status !== 'Pendente') {
                         const dataLimpa = formatarDataExibicao(item.dataGasto);
                         const partes = dataLimpa.split('/');
                         if(partes.length === 3) {
-                            const names = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
-                            const txtM = `${names[parseInt(partes[1]) - 1]}/${partes[2]}`.replace(/\s+/g, '').toLowerCase();
+                            const txtM = `${NOMES_MESES_LOWER[parseInt(partes[1]) - 1]}/${partes[2]}`.replace(/\s+/g, '').toLowerCase();
                             if(!localGastos[txtM]) localGastos[txtM] = {}; if(!localGastos[txtM][item.macro]) localGastos[txtM][item.macro] = 0;
                             localGastos[txtM][item.macro] += parseFloat(item.valor) || 0;
                         }
@@ -2274,6 +2369,7 @@
                 gastosAgrupadosMesMacro = localGastos; 
                 filtrarExtrato(ultimoFiltroFluxo);
                 renderDashboardExecutivo();
+                renderSparklinesTaxaPatrimonio();
                 renderTelaCartoes();
                 renderTelaRelatorios();
             }
@@ -2324,7 +2420,7 @@
                 const d = parseDataBr(i.dataGasto);
                 const passaMes = !filtrarExtratoPorMesGlobal || (d && d.getMonth() === mesSelecionadoGlobal && d.getFullYear() === anoSelecionadoGlobal);
                 const passaTipo = (tipoFluxo === 'TODOS' || i.tipo === tipoFluxo);
-                const passaConta = (contaSel === 'TODAS' || i.conta === contaSel);
+                const passaConta = (contaSel === 'TODAS' || i.conta === contaSel || i.contaDestino === contaSel);
                 const passaMacro = (macroSel === 'TODAS' || i.macro === macroSel);
                 const passaTermo = (!termo || (i.descricao && i.descricao.toLowerCase().includes(termo)));
                 return passaMes && passaTipo && passaConta && passaMacro && passaTermo;
@@ -2344,11 +2440,13 @@
             }
 
             filtrados.slice(0, limiteLinhasExibidas).forEach(i => {
+                const ehTransf = (i.tipo === 'Transferência');
                 const ehPositivo = (i.tipo === 'Receita' || i.tipo === 'Ajuste +');
-                const sCor = ehPositivo ? 'text-oliva-600' : 'text-terracota-600';
+                const sCor = ehTransf ? 'text-areia-800' : (ehPositivo ? 'text-oliva-600' : 'text-terracota-600');
                 const dataFormatada = formatarDataExibicao(i.dataGasto);
                 const ehPendente = (i.status === 'Pendente');
                 const catTexto = i.micro ? `${i.macro} <span class="text-areia-400">· ${i.micro}</span>` : (i.macro || '-');
+                const contaExibicao = ehTransf && i.contaDestino ? `${i.conta} → ${i.contaDestino}` : i.conta;
 
                 if (tbody) {
                     const iconeSituacao = ehPendente
@@ -2365,7 +2463,7 @@
                             <td class="py-3.5 px-4 text-areia-600 font-medium whitespace-nowrap">${dataFormatada}</td>
                             <td class="py-3.5 px-4 font-semibold text-areia-900">${i.descricao}</td>
                             <td class="py-3.5 px-4 text-areia-700">${catTexto}</td>
-                            <td class="py-3.5 px-4"><span class="bg-areia-100 text-areia-800 px-2 py-0.5 rounded-md font-medium text-[11px]">${i.conta}</span></td>
+                            <td class="py-3.5 px-4"><span class="bg-areia-100 text-areia-800 px-2 py-0.5 rounded-md font-medium text-[11px]">${contaExibicao}</span></td>
                             <td class="py-3.5 px-4 text-right font-display font-bold ${sCor} whitespace-nowrap">${fmtMoeda(i.valor)}</td>
                             <td class="py-3.5 px-5 text-center">
                                 <div class="inline-flex items-center space-x-2">
@@ -2380,12 +2478,15 @@
                 if (containerMob) {
                     const badgeStatus = ehPendente ? ` · <span class="bg-ocre-100 px-1.5 py-0.5 rounded font-semibold text-ocre-600 text-[9px]">PENDENTE</span>` : '';
                     const botaoEfetivarMob = ehPendente ? `<button type="button" onclick="efetivarLinha('${i.id}')" title="Efetivar Lançamento" class="material-icons text-oliva-500 text-lg hover:text-oliva-700 transition active:scale-90">check_circle</button>` : '';
-                    containerMob.innerHTML += `<div class="py-3.5 flex justify-between items-center first:pt-1"><div><p class="text-xs font-semibold text-areia-800">${i.descricao}</p><p class="text-[10px] text-areia-400 mt-0.5">${dataFormatada} · <span class="bg-areia-100 px-1.5 py-0.5 rounded font-medium text-areia-800">${i.conta}</span> · <span class="text-areia-500">${i.macro}</span>${badgeStatus}</p></div><div class="flex items-center space-x-3"><p class="font-display text-xs font-semibold ${sCor}">${fmtMoeda(i.valor)}</p>${botaoEfetivarMob}<button type="button" onclick="excluirLinha('${i.id}')" class="material-icons text-areia-300 text-lg hover:text-terracota-500 transition">delete_outline</button></div></div>`;
+                    containerMob.innerHTML += `<div class="py-3.5 flex justify-between items-center first:pt-1"><div><p class="text-xs font-semibold text-areia-800">${i.descricao}</p><p class="text-[10px] text-areia-400 mt-0.5">${dataFormatada} · <span class="bg-areia-100 px-1.5 py-0.5 rounded font-medium text-areia-800">${contaExibicao}</span> · <span class="text-areia-500">${i.macro}</span>${badgeStatus}</p></div><div class="flex items-center space-x-3"><p class="font-display text-xs font-semibold ${sCor}">${fmtMoeda(i.valor)}</p>${botaoEfetivarMob}<button type="button" onclick="excluirLinha('${i.id}')" class="material-icons text-areia-300 text-lg hover:text-terracota-500 transition">delete_outline</button></div></div>`;
                 }
             });
 
             if(document.getElementById('btnCarregarMaisExtrato')) {
                 document.getElementById('btnCarregarMaisExtrato').classList.toggle('hidden', filtrados.length <= limiteLinhasExibidas);
+            }
+            if(document.getElementById('btnCarregarMaisSheets')) {
+                document.getElementById('btnCarregarMaisSheets').classList.toggle('hidden', !temMaisNoSheets);
             }
         }
 
@@ -2404,7 +2505,7 @@
         window.posEfetivar = function(r) { 
             if(r.result === "success") {
                 alert("Lançamento efetivado com sucesso!");
-                puxarExtratoReal();
+                puxarExtratoReal(true);
                 sincronizarConfiguracoesPlanilha();
             } else {
                 alert("Erro ao efetivar: " + r.message);
@@ -2437,7 +2538,7 @@
             }
 
             document.getElementById('btnParcelado').classList.toggle('hidden', t !== 'Cartão');
-            document.getElementById('btnRecorrente').classList.toggle('hidden', t === 'Cartão' || t === 'Transferência' || t.startsWith('Ajuste'));
+            document.getElementById('btnRecorrente').classList.toggle('hidden', t === 'Cartão' || t.startsWith('Ajuste'));
             
             const sOrigem = document.getElementById('contaOrigem');
             if (sOrigem) {
@@ -2546,11 +2647,10 @@
 
         function initMonths() {
             const f = document.getElementById('filtroMesOrcamento'); f.innerHTML = '';
-            const names = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
             const now = new Date();
             for(let i=0; i<6; i++) {
                 let d = new Date(now.getFullYear(), now.getMonth()+i, 1);
-                f.innerHTML += `<option value="${names[d.getMonth()]}/${d.getFullYear()}">${names[d.getMonth()].charAt(0).toUpperCase()+names[d.getMonth()].slice(1)} / ${d.getFullYear()}</option>`;
+                f.innerHTML += `<option value="${NOMES_MESES_LOWER[d.getMonth()]}/${d.getFullYear()}">${NOMES_MESES_PT[d.getMonth()]} / ${d.getFullYear()}</option>`;
             }
         }
 
@@ -2611,8 +2711,7 @@
             document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden')); 
             document.getElementById('pagDashboard').classList.remove('hidden'); 
             setTimeout(() => { 
-                puxarDashboardReal(); 
-                puxarExtratoReal();
+                puxarExtratoReal(true);
             }, 600); 
         }, 300);
     </script>
