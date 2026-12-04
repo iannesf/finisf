@@ -377,7 +377,7 @@
                         <div class="grid grid-cols-2 gap-3">
                             <div>
                                 <label class="block text-[10px] font-bold text-areia-400 uppercase tracking-wider mb-1">Data do Gasto</label>
-                                <input type="date" id="dataGasto" class="w-full p-3 border border-areia-200 rounded-xl text-xs bg-areia-50 text-areia-800 outline-none" onchange="autoAjustarVencimento(); checarAlertaOrcamento();">
+                                <input type="date" id="dataGasto" class="w-full p-3 border border-areia-200 rounded-xl text-xs bg-areia-50 text-areia-800 outline-none" onchange="atualizarStatusPorData(); autoAjustarVencimento(); checarAlertaOrcamento();">
                             </div>
                             <div>
                                 <label class="block text-[10px] font-bold text-areia-400 uppercase tracking-wider mb-1">Vencimento / Fatura</label>
@@ -386,8 +386,8 @@
                         </div>
 
                         <div class="grid grid-cols-2 gap-3 pt-2">
-                            <button type="button" id="btnSalvarExtrato" onclick="submeterFinanceForm('extrato')" class="bg-terracota-500 hover:bg-terracota-600 text-white font-semibold py-3.5 rounded-xl active:scale-95 transition tracking-wide uppercase text-xs text-center">Guardar</button>
-                            <button type="button" id="btnSalvarOutro" onclick="submeterFinanceForm('outro')" class="bg-areia-100 hover:bg-areia-200 text-areia-800 font-semibold py-3.5 rounded-xl active:scale-95 transition tracking-wide uppercase text-xs text-center border border-areia-200">Guardar + Novo</button>
+                            <button type="button" id="btnSalvarExtrato" onclick="submeterFinanceForm('extrato')" class="bg-terracota-500 hover:bg-terracota-600 text-white font-semibold py-3.5 rounded-xl active:scale-95 transition tracking-wide uppercase text-xs text-center">Salvar</button>
+                            <button type="button" id="btnSalvarOutro" onclick="submeterFinanceForm('outro')" class="bg-areia-100 hover:bg-areia-200 text-areia-800 font-semibold py-3.5 rounded-xl active:scale-95 transition tracking-wide uppercase text-xs text-center border border-areia-200">Salvar + Novo</button>
                         </div>
                     </form>
                 </div>
@@ -1113,7 +1113,6 @@
             if (/^\d{2}\/\d{2}\/\d{4}$/.test(s)) return s;
             const isoMatch = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
             if (isoMatch) return `${isoMatch[3]}/${isoMatch[2]}/${isoMatch[1]}`;
-            // Também normaliza datas serializadas pelo JavaScript, como "Thu Dec 03 2026..."
             const dataJs = new Date(s);
             if (!isNaN(dataJs.getTime())) {
                 return `${String(dataJs.getDate()).padStart(2,'0')}/${String(dataJs.getMonth()+1).padStart(2,'0')}/${dataJs.getFullYear()}`;
@@ -1287,7 +1286,6 @@
                     orcamentosBase = {};
 
                     r.categorias.forEach(cat => {
-                        // Aceita os nomes de coluna mais comuns, independentemente de maiúsculas/minúsculas.
                         const chaves = Object.keys(cat || {});
                         const macroKey = chaves.find(k => k.toLowerCase().trim() === 'macro');
                         const macroRaw = cat.Macro ?? cat.MACRO ?? cat.macro ?? (macroKey ? cat[macroKey] : '');
@@ -1353,6 +1351,26 @@
             document.body.appendChild(script);
         }
         window.posSincMetaInvisivel = function(r) {};
+
+        // ==========================================
+        // 🕒 ATUALIZA ESTADO AUTOMATICAMENTE POR DATA
+        // ==========================================
+        function obterDataHojeIsoLocal() {
+            const agora = new Date();
+            const ano = agora.getFullYear();
+            const mes = String(agora.getMonth() + 1).padStart(2, '0');
+            const dia = String(agora.getDate()).padStart(2, '0');
+            return `${ano}-${mes}-${dia}`;
+        }
+
+        function atualizarStatusPorData() {
+            const campoData = document.getElementById('dataGasto');
+            const campoStatus = document.getElementById('statusInput');
+            if (!campoData || !campoStatus || !campoData.value) return;
+
+            const hojeIso = obterDataHojeIsoLocal();
+            campoStatus.value = campoData.value > hojeIso ? 'Pendente' : 'Efetivado';
+        }
 
         function autoAjustarVencimento() {
             const d = document.getElementById('dataGasto').value; if(!d) return;
@@ -1426,12 +1444,10 @@
                 const val = parseFloat(item.valor) || 0;
                 if (val <= 0) return;
 
-                // Soma todas as receitas efetivadas (Salário + Devoluções + Aluguel + demais receitas)
                 if (item.tipo === 'Receita') {
                     receitasMes += val;
                 }
 
-                // Soma aportes líquidos para contas de Patrimônio / Investimentos
                 if (item.tipo === 'Transferência') {
                     const origPat = ehContaDePatrimonioOuInvestimento(item.conta);
                     const destPat = ehContaDePatrimonioOuInvestimento(item.contaDestino);
@@ -1465,7 +1481,6 @@
             }
 
             container.innerHTML = '';
-            // Últimos 4 meses terminando no mês selecionado globalmente
             for (let i = 3; i >= 0; i--) {
                 const d = new Date(anoSelecionadoGlobal, mesSelecionadoGlobal - i, 1);
                 const mIdx = d.getMonth();
@@ -1499,7 +1514,6 @@
                 }
             });
 
-            // Ordena cronologicamente (ano * 100 + mes) e pega os últimos 4 meses válidos
             const chaves = Object.keys(chavesLimpas)
                 .sort((a, b) => chaveMesParaOrdenacao(a) - chaveMesParaOrdenacao(b))
                 .slice(-4);
@@ -2034,7 +2048,6 @@
             if (document.getElementById('subtotalPatrimonio')) document.getElementById('subtotalPatrimonio').textContent = fmtMoeda(subPatrimonio);
             if (document.getElementById('subtotalCartoes')) document.getElementById('subtotalCartoes').textContent = fmtMoeda(subCartoes);
             
-            // Registra patrimônio consolidado do mês atual real de forma limpa
             const hoje = new Date();
             const mesRealChave = `${NOMES_MESES_LOWER[hoje.getMonth()]}/${hoje.getFullYear()}`;
             if(totalConsolidado > 0 && navigator.onLine) {
@@ -2508,7 +2521,6 @@
             let despCards = 0;
             baseRegistros.forEach(item => {
                 if (item.macro === 'TRANSFERÊNCIA' || (item.tipo && item.tipo.startsWith('Ajuste'))) return;
-                const d = parseDataBr(item.dataGasto);
                 if (registroPassaPeriodoExtrato(item)) {
                     const v = parseFloat(item.valor) || 0;
                     if (item.tipo === 'Receita') recCards += v;
@@ -2527,7 +2539,6 @@
             }
 
             const filtrados = baseRegistros.filter(i => {
-                const d = parseDataBr(i.dataGasto);
                 const passaMes = registroPassaPeriodoExtrato(i);
                 const passaTipo = (tipoFluxo === 'TODOS' || i.tipo === tipoFluxo);
                 const passaConta = (contaSel === 'TODAS' || i.conta === contaSel || i.contaDestino === contaSel);
@@ -2761,7 +2772,6 @@
         function setFluxo(t) {
             fluxoAtual = t; isParcelado = false; isRecorrente = false;
 
-            // Mantém as categorias de receitas separadas das categorias de despesas.
             const categoriasAtivas = t === 'Receita' ? dadosCategoriasReceitas : dadosCategorias;
             const selectMacro = document.getElementById('macroCat');
             const selectMicro = document.getElementById('microCat');
@@ -2816,6 +2826,7 @@
                 document.getElementById('contaDestino').innerHTML = '';
                 bancoContas.forEach(c => { if(c.tipo !== 'Cartão de Crédito') document.getElementById('contaDestino').innerHTML += `<option value="${c.nome}">${c.nome}</option>`; });
             }
+            atualizarStatusPorData();
             autoAjustarVencimento();
         }
 
@@ -2857,8 +2868,8 @@
 
             const btnExtrato = document.getElementById('btnSalvarExtrato');
             const btnOutro = document.getElementById('btnSalvarOutro');
-            if(btnExtrato) { btnExtrato.disabled = true; btnExtrato.textContent = "A GUARDAR..."; }
-            if(btnOutro) { btnOutro.disabled = true; btnOutro.textContent = "A GUARDAR..."; }
+            if(btnExtrato) { btnExtrato.disabled = true; btnExtrato.textContent = "A SALVAR..."; }
+            if(btnOutro) { btnOutro.disabled = true; btnOutro.textContent = "A SALVAR..."; }
             
             let tipoEnvio = fluxoAtual;
             let valorEnvio = document.getElementById('valorInput').value;
@@ -2898,13 +2909,13 @@
                 document.getElementById('financeForm').reset();
                 document.getElementById('valorInput').value = '';
                 document.getElementById('valorFalsoInput').value = '';
-                document.getElementById('dataGasto').value = new Date().toISOString().split('T')[0];
+                document.getElementById('dataGasto').value = obterDataHojeIsoLocal();
                 document.getElementById('statusInput').value = 'Efetivado';
 
                 const btnExtrato = document.getElementById('btnSalvarExtrato');
                 const btnOutro = document.getElementById('btnSalvarOutro');
-                if(btnExtrato) { btnExtrato.disabled = false; btnExtrato.textContent = "Guardar"; }
-                if(btnOutro) { btnOutro.disabled = false; btnOutro.textContent = "Guardar + Novo"; }
+                if(btnExtrato) { btnExtrato.disabled = false; btnExtrato.textContent = "Salvar"; }
+                if(btnOutro) { btnOutro.disabled = false; btnOutro.textContent = "Salvar + Novo"; }
 
                 if (destinoPosSalvar === 'extrato') {
                     selecionarMenu('pagExtrato', 'Transações');
@@ -2914,11 +2925,11 @@
                 }
                 sincronizarConfiguracoesPlanilha();
             } else {
-                alert("Erro ao guardar: " + r.message);
+                alert("Erro ao salvar: " + r.message);
                 const btnExtrato = document.getElementById('btnSalvarExtrato');
                 const btnOutro = document.getElementById('btnSalvarOutro');
-                if(btnExtrato) { btnExtrato.disabled = false; btnExtrato.textContent = "Guardar"; }
-                if(btnOutro) { btnOutro.disabled = false; btnOutro.textContent = "Guardar + Novo"; }
+                if(btnExtrato) { btnExtrato.disabled = false; btnExtrato.textContent = "Salvar"; }
+                if(btnOutro) { btnOutro.disabled = false; btnOutro.textContent = "Salvar + Novo"; }
             }
         };
 
@@ -2979,7 +2990,8 @@
 
         atualizarIconePrivacidade();
         atualizarLabelsMesGlobal();
-        document.getElementById('dataGasto').value = new Date().toISOString().split('T')[0];
+        document.getElementById('dataGasto').value = obterDataHojeIsoLocal();
+        atualizarStatusPorData();
         initMonths(); 
         initMesesProjecao();
         sincronizarConfiguracoesPlanilha();
