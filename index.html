@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v10.6</title>
+    <title>Finanças Ianne v10.7</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -145,7 +145,7 @@
         </nav>
 
         <div class="p-3 border-t border-areia-100 text-center">
-            <span class="text-[9px] font-mono text-areia-400">v10.6</span>
+            <span class="text-[9px] font-mono text-areia-400">v10.7</span>
         </div>
     </aside>
 
@@ -2625,7 +2625,7 @@
         function editarLinha(id) {
             const item = listaExtratoGlobal.find(x => String(x.id) === String(id));
             if (!item) { alert("Não encontrei os dados desta transação. Atualize a lista e tente novamente."); return; }
-            if ((item.macro || '').toString().toUpperCase().includes('TRANSFER')) { alert('Para não desalinhar as duas contas, edite transferências pela área de Contas.'); return; }
+            if ((item.macro || '').toString().toUpperCase().includes('TRANSFER')) { alert('Para não desalinhar as duas contas, exclua a transferência e lance novamente.'); return; }
             const macros = obterMacrosExtrato();
             const macroReceita = obterMacroReceitaConfigurada();
             const macroInicial = (item.tipo === 'Receita' && !item.macro) ? macroReceita : (item.macro || '');
@@ -2689,7 +2689,7 @@
 
         function efetivarLinha(id) {
             if (!navigator.onLine) { alert("Você está sem conexão."); return; }
-            const item = listaExtratoGlobal.find(x => String(x.id) === String(id));
+            const item = obterTodosRegistrosUnificados().find(x => String(x.id) === String(id));
             if (!item) { alert("Não encontrei os dados deste lançamento. Atualize as transações e tente novamente."); return; }
 
             const contasHtml = bancoContas.map(c => {
@@ -2882,7 +2882,12 @@
                 const saldoRealInformado = parseFloat(valorEnvio) || 0;
                 const diferenca = saldoRealInformado - saldoAtualApp;
                 
-                if(diferenca === 0) { alert("Os saldos já batem perfeitamente!"); location.reload(); return; }
+                if(Math.abs(diferenca) < 0.005) {
+                    alert("Os saldos já batem perfeitamente! Nenhuma alteração foi necessária.");
+                    if(btnExtrato) { btnExtrato.disabled = false; btnExtrato.textContent = "Salvar"; }
+                    if(btnOutro) { btnOutro.disabled = false; btnOutro.textContent = "Salvar + Novo"; }
+                    return;
+                }
                 tipoEnvio = diferenca > 0 ? 'Ajuste +' : 'Ajuste -';
                 valorEnvio = Math.abs(diferenca).toFixed(2);
                 macroEnvio = 'CONCILIAÇÃO'; microEnvio = 'AJUSTE';
