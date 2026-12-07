@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v10.8</title>
+    <title>Finanças Ianne v10.9</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -145,7 +145,7 @@
         </nav>
 
         <div class="p-3 border-t border-areia-100 text-center">
-            <span class="text-[9px] font-mono text-areia-400">v10.8</span>
+            <span class="text-[9px] font-mono text-areia-400">v10.9</span>
         </div>
     </aside>
 
@@ -793,9 +793,26 @@
             <!-- ========================================== -->
             <section id="pagOrcamento" class="hidden space-y-5">
                 <div class="bg-areia-800 p-5 md:p-6 rounded-2xl text-areia-50 space-y-4">
-                    <div class="flex justify-between items-center">
-                        <label class="text-[11px] font-medium uppercase tracking-widest text-areia-300">Selecione o Mês</label>
-                        <select id="filtroMesOrcamento" class="px-3 py-1.5 border border-areia-500/40 rounded-xl text-xs font-semibold bg-areia-900 text-areia-50 focus:outline-none" onchange="renderTelaOrcamentos()"></select>
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center space-x-2">
+                            <div class="inline-flex items-center bg-areia-900 border border-areia-500/40 rounded-full px-2 py-1 space-x-2">
+                                <button type="button" onclick="mudarMesGlobal(-1)" title="Mês anterior" class="w-7 h-7 rounded-full hover:bg-areia-800 flex items-center justify-center text-areia-200 transition">
+                                    <span class="material-icons text-base">chevron_left</span>
+                                </button>
+                                <span id="labelMesGlobalOrcamento" class="font-display text-xs font-bold uppercase tracking-wider text-areia-50 min-w-[130px] text-center">Dezembro 2026</span>
+                                <button type="button" onclick="mudarMesGlobal(1)" title="Próximo mês" class="w-7 h-7 rounded-full hover:bg-areia-800 flex items-center justify-center text-areia-200 transition">
+                                    <span class="material-icons text-base">chevron_right</span>
+                                </button>
+                            </div>
+                            <button type="button" id="btnVoltarMesAtualOrc" onclick="irParaMesAtualOrcamento()" class="hidden px-3 py-1.5 rounded-full bg-areia-900/80 hover:bg-areia-900 border border-areia-500/40 text-[10px] font-bold uppercase tracking-wider text-areia-200 transition">
+                                Hoje
+                            </button>
+                        </div>
+
+                        <button type="button" id="btnCopiarMesAnteriorOrc" onclick="copiarPlanejamentoMesAnterior()" class="inline-flex items-center justify-center space-x-1.5 px-3.5 py-2 rounded-full bg-terracota-500 hover:bg-terracota-600 text-white text-[11px] font-semibold tracking-wide transition shadow-xs active:scale-95">
+                            <span class="material-icons text-sm">content_copy</span>
+                            <span>Copiar do mês anterior</span>
+                        </button>
                     </div>
                     <div class="grid grid-cols-3 gap-3 text-center">
                         <div class="bg-areia-900/60 p-3 rounded-xl border border-areia-500/20">
@@ -938,12 +955,35 @@
         let ordemDataExtrato = localStorage.getItem('ordem_data_extrato') || 'desc';
         let modoRelatorioAtual = 'despesas_cat';
 
+        function obterChaveMesOrcamento(mesIdx, anoNum) {
+            return `${NOMES_MESES_LOWER[mesIdx]}/${anoNum}`;
+        }
+
         function atualizarLabelsMesGlobal() {
             const texto = `${NOMES_MESES_PT[mesSelecionadoGlobal]} ${anoSelecionadoGlobal}`;
-            ['labelMesGlobalDash', 'labelMesGlobalCartoes', 'labelMesGlobalExtrato', 'labelMesGlobalRelatorios'].forEach(id => {
+            ['labelMesGlobalDash', 'labelMesGlobalCartoes', 'labelMesGlobalExtrato', 'labelMesGlobalRelatorios', 'labelMesGlobalOrcamento'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.textContent = texto;
             });
+            const btnHoje = document.getElementById('btnVoltarMesAtualOrc');
+            if (btnHoje) {
+                const hoje = new Date();
+                const ehMesAtual = (mesSelecionadoGlobal === hoje.getMonth() && anoSelecionadoGlobal === hoje.getFullYear());
+                btnHoje.classList.toggle('hidden', ehMesAtual);
+            }
+        }
+
+        function irParaMesAtualOrcamento() {
+            const hoje = new Date();
+            mesSelecionadoGlobal = hoje.getMonth();
+            anoSelecionadoGlobal = hoje.getFullYear();
+            atualizarLabelsMesGlobal();
+            renderDashboardExecutivo();
+            renderSparklinesTaxaPatrimonio();
+            renderTelaCartoes();
+            filtrarExtrato(ultimoFiltroFluxo);
+            renderTelaRelatorios();
+            renderTelaOrcamentos();
         }
 
         function mudarMesGlobal(delta) {
@@ -961,6 +1001,7 @@
             renderTelaCartoes();
             filtrarExtrato(ultimoFiltroFluxo);
             renderTelaRelatorios();
+            renderTelaOrcamentos();
         }
 
         function alterarModoPeriodoExtrato(modo) {
@@ -1367,6 +1408,7 @@
                 }
 
                 atualizarFiltrosExtrato();
+                recalcularGastosAgrupadosOrcamento();
 
                 renderTelaSaldos(); 
                 renderDashboardExecutivo();
@@ -1383,18 +1425,102 @@
         }
 
         function atualizarMetaEEnviarSheets(catOuMestre, valorStr) {
-            const selectMes = document.getElementById('filtroMesOrcamento'); if(!selectMes || !selectMes.value) return;
-            const mesStr = selectMes.value.replace(/\s+/g, '').toLowerCase(); 
-            const valNum = parseFloat(valorStr) || 0;
-            const chaveComposta = `${selectMes.value}-${catOuMestre}`; 
+            const mesNomeChave = obterChaveMesOrcamento(mesSelecionadoGlobal, anoSelecionadoGlobal);
+            const mesKey = mesNomeChave.replace(/\s+/g, '').toLowerCase();
+            const valNum = parseFloat(String(valorStr).replace(',', '.')) || 0;
+            const chaveComposta = `${mesNomeChave}-${catOuMestre}`;
 
-            if(catOuMestre === 'RECEITA_MESTRE') { receitasMensaisMestres[mesStr] = valNum; }
-            else { if(!orcamentos[mesStr]) orcamentos[mesStr] = { ...orcamentosBase }; orcamentos[mesStr][catOuMestre] = valNum; }
-            renderTelaOrcamentos(); 
+            if(catOuMestre === 'RECEITA_MESTRE') {
+                receitasMensaisMestres[mesKey] = valNum;
+                localStorage.setItem('rec_mensais_ianne', JSON.stringify(receitasMensaisMestres));
+            } else {
+                if(!orcamentos[mesKey]) orcamentos[mesKey] = { ...orcamentosBase };
+                orcamentos[mesKey][catOuMestre] = valNum;
+                localStorage.setItem('orc_ianne_v2', JSON.stringify(orcamentos));
+            }
+            renderTelaOrcamentos();
 
             const paramsMeta = { acao: "salvarMeta", chave: chaveComposta, valor: valNum };
             if(!navigator.onLine) { let fila = obterFila(); fila.push(paramsMeta); salvarFila(fila); } 
             else { scriptRequest(paramsMeta); }
+        }
+
+        function copiarPlanejamentoMesAnterior() {
+            let mesAntIdx = mesSelecionadoGlobal - 1;
+            let anoAntNum = anoSelecionadoGlobal;
+            if (mesAntIdx < 0) {
+                mesAntIdx = 11;
+                anoAntNum--;
+            }
+
+            const mesAntNome = obterChaveMesOrcamento(mesAntIdx, anoAntNum);
+            const mesAntKey = mesAntNome.replace(/\s+/g, '').toLowerCase();
+            const mesAtualNome = obterChaveMesOrcamento(mesSelecionadoGlobal, anoSelecionadoGlobal);
+            const mesAtualKey = mesAtualNome.replace(/\s+/g, '').toLowerCase();
+
+            const metasAnteriores = orcamentos[mesAntKey] || {};
+            const receitaAnterior = parseFloat(receitasMensaisMestres[mesAntKey]) || 0;
+
+            const categoriasComValor = Object.keys(metasAnteriores).filter(cat => (parseFloat(metasAnteriores[cat]) || 0) > 0);
+            if (receitaAnterior <= 0 && categoriasComValor.length === 0) {
+                alert(`Não há metas ou receita cadastradas em ${NOMES_MESES_PT[mesAntIdx]}/${anoAntNum} para copiar.`);
+                return;
+            }
+
+            const metasAtuais = orcamentos[mesAtualKey] || {};
+            const receitaAtual = parseFloat(receitasMensaisMestres[mesAtualKey]) || 0;
+            const jaTemDadosNoMesAtual = receitaAtual > 0 || Object.values(metasAtuais).some(v => (parseFloat(v) || 0) > 0);
+
+            if (jaTemDadosNoMesAtual) {
+                const confirmar = confirm(`O mês de ${NOMES_MESES_PT[mesSelecionadoGlobal]}/${anoSelecionadoGlobal} já possui valores preenchidos. Deseja substituir pelo planejamento de ${NOMES_MESES_PT[mesAntIdx]}/${anoAntNum}?`);
+                if (!confirmar) return;
+            }
+
+            const btn = document.getElementById('btnCopiarMesAnteriorOrc');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<span class="material-icons text-sm animate-spin">sync</span><span>Copiando...</span>`;
+            }
+
+            const itensParaSalvar = [];
+
+            if (receitaAnterior > 0) {
+                receitasMensaisMestres[mesAtualKey] = receitaAnterior;
+                itensParaSalvar.push({ chave: `${mesAtualNome}-RECEITA_MESTRE`, valor: receitaAnterior });
+            }
+
+            if (!orcamentos[mesAtualKey]) orcamentos[mesAtualKey] = { ...orcamentosBase };
+            categoriasComValor.forEach(cat => {
+                const val = parseFloat(metasAnteriores[cat]) || 0;
+                orcamentos[mesAtualKey][cat] = val;
+                itensParaSalvar.push({ chave: `${mesAtualNome}-${cat}`, valor: val });
+            });
+
+            localStorage.setItem('rec_mensais_ianne', JSON.stringify(receitasMensaisMestres));
+            localStorage.setItem('orc_ianne_v2', JSON.stringify(orcamentos));
+            renderTelaOrcamentos();
+
+            if (!navigator.onLine) {
+                let fila = obterFila();
+                itensParaSalvar.forEach(it => fila.push({ acao: "salvarMeta", chave: it.chave, valor: it.valor }));
+                salvarFila(fila);
+            } else {
+                itensParaSalvar.forEach((it, idx) => {
+                    setTimeout(() => {
+                        scriptRequest({ acao: "salvarMeta", chave: it.chave, valor: it.valor });
+                    }, idx * 140);
+                });
+            }
+
+            setTimeout(() => {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = `<span class="material-icons text-sm">check</span><span>Copiado!</span>`;
+                    setTimeout(() => {
+                        btn.innerHTML = `<span class="material-icons text-sm">content_copy</span><span>Copiar do mês anterior</span>`;
+                    }, 1800);
+                }
+            }, 350);
         }
 
         function scriptRequest(params) {
@@ -1476,6 +1602,24 @@
                 }
             });
             return todos;
+        }
+
+        function recalcularGastosAgrupadosOrcamento() {
+            const localGastos = {};
+            obterTodosRegistrosUnificados().forEach(item => {
+                if (item.tipo !== 'Receita' && (!item.tipo || !item.tipo.startsWith('Ajuste')) && item.macro !== 'TRANSFERÊNCIA') {
+                    const dataRef = item.tipo === 'Cartão' ? (item.dataFatura || item.dataGasto) : item.dataGasto;
+                    const dataLimpa = formatarDataExibicao(dataRef);
+                    const partes = dataLimpa.split('/');
+                    if (partes.length === 3) {
+                        const txtM = `${NOMES_MESES_LOWER[parseInt(partes[1], 10) - 1]}/${partes[2]}`.replace(/\s+/g, '').toLowerCase();
+                        if (!localGastos[txtM]) localGastos[txtM] = {};
+                        if (!localGastos[txtM][item.macro]) localGastos[txtM][item.macro] = 0;
+                        localGastos[txtM][item.macro] += parseFloat(item.valor) || 0;
+                    }
+                }
+            });
+            gastosAgrupadosMesMacro = localGastos;
         }
 
         function ehContaDePatrimonioOuInvestimento(nomeConta) {
@@ -2810,25 +2954,14 @@
                 offsetSheetsExtrato = (r.offset || 0) + r.dados.length;
                 temMaisNoSheets = Boolean(r.temMais);
                 atualizarFiltrosExtrato();
+                recalcularGastosAgrupadosOrcamento();
 
-                const localGastos = {};
-                listaExtratoGlobal.forEach(item => {
-                    if(item.tipo !== 'Receita' && !item.tipo.startsWith('Ajuste') && item.macro !== 'TRANSFERÊNCIA' && item.status !== 'Pendente') {
-                        const dataLimpa = formatarDataExibicao(item.dataGasto);
-                        const partes = dataLimpa.split('/');
-                        if(partes.length === 3) {
-                            const txtM = `${NOMES_MESES_LOWER[parseInt(partes[1]) - 1]}/${partes[2]}`.replace(/\s+/g, '').toLowerCase();
-                            if(!localGastos[txtM]) localGastos[txtM] = {}; if(!localGastos[txtM][item.macro]) localGastos[txtM][item.macro] = 0;
-                            localGastos[txtM][item.macro] += parseFloat(item.valor) || 0;
-                        }
-                    }
-                });
-                gastosAgrupadosMesMacro = localGastos; 
                 filtrarExtrato(ultimoFiltroFluxo);
                 renderDashboardExecutivo();
                 renderSparklinesTaxaPatrimonio();
                 renderTelaCartoes();
                 renderTelaRelatorios();
+                renderTelaOrcamentos();
             }
         }
 
@@ -3301,20 +3434,11 @@
             } else { alert("Erro: " + (r ? r.message : "Servidor")); }
         };
 
-        function initMesesOrcamento() {
-            const select = document.getElementById('filtroMesOrcamento'); if(!select) return; select.innerHTML = '';
-            const names = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
-            let hoje = new Date();
-            for(let i = -3; i <= 12; i++) {
-                let d = new Date(hoje.getFullYear(), hoje.getMonth() + i, 1);
-                let txt = `${names[d.getMonth()]}/${d.getFullYear()}`;
-                select.innerHTML += `<option value="${txt}" ${i === 0 ? 'selected' : ''}>${txt.toUpperCase()}</option>`;
-            }
-        }
-
         function renderTelaOrcamentos() {
-            const selectMes = document.getElementById('filtroMesOrcamento'); if(!selectMes || !selectMes.value) return;
-            const mesKey = selectMes.value.replace(/\s+/g, '').toLowerCase(); 
+            const editor = document.getElementById('editorOrcamentos');
+            if (!editor) return;
+
+            const mesKey = obterChaveMesOrcamento(mesSelecionadoGlobal, anoSelecionadoGlobal).replace(/\s+/g, '').toLowerCase();
             
             if(!orcamentos[mesKey]) orcamentos[mesKey] = { ...orcamentosBase };
             const metasAtuais = orcamentos[mesKey];
@@ -3331,7 +3455,7 @@
             txtSaldo.textContent = fmtMoedaInt(saldoLivre);
             txtSaldo.className = saldoLivre >= 0 ? "font-display font-bold text-sm md:text-base mt-1 text-oliva-200" : "font-display font-bold text-sm md:text-base mt-1 text-terracota-200 animate-pulse";
 
-            const editor = document.getElementById('editorOrcamentos'); editor.innerHTML = '';
+            editor.innerHTML = '';
             const grupos = { 'Custo de Vida': [], 'Bem-Estar': [], 'Reserva': [], 'Outros': [] };
             Object.keys(dadosCategorias).forEach(cat => { const info = MAPA_BLOCOS_VIDA[cat.toUpperCase()] || { bloco: 'Outros' }; grupos[info.bloco].push(cat); });
 
@@ -3360,7 +3484,8 @@
             atualizarIconePrivacidade();
             atualizarLabelsMesGlobal();
             atualizarControlesOrdemDataExtrato();
-            initMesesOrcamento(); initMesesProjecao();
+            initMesesProjecao();
+            recalcularGastosAgrupadosOrcamento();
             salvarFila(obterFila());
             if(navigator.onLine) processarFilaOffline();
 
@@ -3380,6 +3505,7 @@
                 renderTelaCartoes();
                 renderTelaRelatorios();
                 renderTelaCategorias();
+                renderTelaOrcamentos();
                 setFluxo('Despesa');
                 filtrarExtrato('TODOS');
             }
