@@ -369,7 +369,7 @@
                                 <label class="block text-[11px] font-bold text-areia-400 uppercase tracking-wider mb-1">Estado da Transação</label>
                                 <select id="statusInput" class="w-full p-3 border border-areia-200 rounded-xl text-xs bg-areia-50 font-semibold text-areia-800 focus:ring-1 focus:ring-terracota-500 outline-none">
                                     <option value="Efetivado">Efetivado / Pago</option>
-                                    <option value="Pendente">Pendente / Futuro</option>
+                                    <option value="Pendente">Não efetivado / Pendente</option>
                                 </select>
                             </div>
                         </div>
@@ -509,6 +509,10 @@
                             <option value="historico">Todo o histórico</option>
                             <option value="personalizado">Período personalizado</option>
                         </select>
+                        <select id="ordemDataExtrato" onchange="alterarOrdemDataExtrato(this.value)" title="Ordenar datas" class="px-3 py-2 rounded-full bg-white border border-areia-200 text-areia-700 text-[10px] font-bold uppercase tracking-wider">
+                            <option value="desc">Mais recentes no topo</option>
+                            <option value="asc">Mais antigas no topo</option>
+                        </select>
                     </div>
 
                     <div class="flex items-center space-x-2">
@@ -602,7 +606,12 @@
                             <thead>
                                 <tr class="border-b border-areia-100 bg-areia-50/60 text-[11px] font-bold text-areia-500 uppercase tracking-wider">
                                     <th class="py-3.5 px-5 text-center w-24">Situação</th>
-                                    <th class="py-3.5 px-4 w-28">Data</th>
+                                    <th class="py-3.5 px-4 w-28 cursor-pointer select-none hover:text-terracota-600 transition" onclick="alternarOrdemDataExtrato()">
+                                        <span class="inline-flex items-center space-x-1">
+                                            <span>Data</span>
+                                            <span id="iconeOrdemDataTabela" class="material-icons text-xs">arrow_downward</span>
+                                        </span>
+                                    </th>
                                     <th class="py-3.5 px-4">Descrição</th>
                                     <th class="py-3.5 px-4">Categoria</th>
                                     <th class="py-3.5 px-4">Conta</th>
@@ -814,18 +823,22 @@
             <!-- ========================================== -->
             <section id="pagCategorias" class="hidden space-y-5">
                 <div class="bg-white p-6 rounded-2xl border border-areia-200/80 space-y-5">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-areia-100 pb-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-areia-100 pb-3">
                         <div>
                             <h2 class="font-display text-lg font-bold text-areia-900">Árvore de Categorias</h2>
-                            <p class="text-xs text-areia-400">Sincronizadas diretamente com a aba Categorias do Sheets</p>
+                            <p class="text-xs text-areia-400">Cadastre ou edite grupos e subcategorias sincronizados com o Sheets</p>
                         </div>
-                        <div class="flex items-center space-x-3">
-                            <div class="hidden sm:flex items-center space-x-2 text-[10px] font-semibold text-areia-500">
+                        <div class="flex items-center space-x-2.5">
+                            <div class="hidden lg:flex items-center space-x-2 text-[10px] font-semibold text-areia-500 mr-1">
                                 <span class="inline-flex items-center space-x-1"><span class="w-2 h-2 rounded-full bg-oliva-500"></span><span>Receitas</span></span>
                                 <span class="inline-flex items-center space-x-1"><span class="w-2 h-2 rounded-full bg-areia-500"></span><span>Essenciais</span></span>
                                 <span class="inline-flex items-center space-x-1"><span class="w-2 h-2 rounded-full bg-terracota-500"></span><span>Bem-Estar</span></span>
                                 <span class="inline-flex items-center space-x-1"><span class="w-2 h-2 rounded-full bg-ocre-500"></span><span>Especiais</span></span>
                             </div>
+                            <button type="button" onclick="abrirModalNovaCategoria()" class="inline-flex items-center space-x-1 bg-terracota-500 hover:bg-terracota-600 text-white text-xs font-semibold px-3.5 py-2 rounded-full shadow-xs transition">
+                                <span class="material-icons text-sm">add</span>
+                                <span>Nova Categoria</span>
+                            </button>
                             <button onclick="sincronizarConfiguracoesPlanilha()" title="Atualizar Categorias" class="material-icons text-areia-400 hover:text-terracota-500 transition">refresh</button>
                         </div>
                     </div>
@@ -878,8 +891,19 @@
         }
 
         // ==========================================
-        // 🔙 HISTÓRICO DE NAVEGAÇÃO (BOTÃO VOLTAR)
+        // 🔙 HISTÓRICO DE NAVEGAÇÃO E PERSISTÊNCIA DE ABA
         // ==========================================
+        const MAPA_TITULOS_PAGINAS = {
+            pagDashboard: 'Dashboard',
+            pagContas: 'Contas',
+            pagExtrato: 'Transações',
+            pagCartoes: 'Cartões de Crédito',
+            pagRelatorios: 'Relatórios',
+            pagOrcamento: 'Provisões & Metas',
+            pagCategorias: 'Categorias',
+            pagLancamento: 'Novo Lançamento'
+        };
+
         let paginaAtualObj = { id: 'pagDashboard', titulo: 'Dashboard' };
         let historicoPaginas = [];
 
@@ -903,7 +927,7 @@
         }
 
         // ==========================================
-        // 📅 SELETOR DE MÊS GLOBAL
+        // 📅 SELETOR DE MÊS GLOBAL E ORDENAÇÃO EXTRATO
         // ==========================================
         const NOMES_MESES_PT = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
         const NOMES_MESES_LOWER = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
@@ -911,6 +935,7 @@
         let mesSelecionadoGlobal = dataReferenciaGlobal.getMonth();
         let anoSelecionadoGlobal = dataReferenciaGlobal.getFullYear();
         let modoPeriodoExtrato = 'mes';
+        let ordemDataExtrato = localStorage.getItem('ordem_data_extrato') || 'desc';
         let modoRelatorioAtual = 'despesas_cat';
 
         function atualizarLabelsMesGlobal() {
@@ -948,6 +973,25 @@
             if (wrapFim) wrapFim.classList.toggle('hidden', modoPeriodoExtrato !== 'personalizado');
             resgatarLimiteEDecorar();
             filtrarExtrato(ultimoFiltroFluxo);
+        }
+
+        function atualizarControlesOrdemDataExtrato() {
+            const sel = document.getElementById('ordemDataExtrato');
+            if (sel) sel.value = ordemDataExtrato;
+            const icone = document.getElementById('iconeOrdemDataTabela');
+            if (icone) icone.textContent = ordemDataExtrato === 'asc' ? 'arrow_upward' : 'arrow_downward';
+        }
+
+        function alterarOrdemDataExtrato(ordem) {
+            ordemDataExtrato = (ordem === 'asc') ? 'asc' : 'desc';
+            localStorage.setItem('ordem_data_extrato', ordemDataExtrato);
+            atualizarControlesOrdemDataExtrato();
+            resgatarLimiteEDecorar();
+            filtrarExtrato(ultimoFiltroFluxo);
+        }
+
+        function alternarOrdemDataExtrato() {
+            alterarOrdemDataExtrato(ordemDataExtrato === 'desc' ? 'asc' : 'desc');
         }
 
         function normalizarCategoriaExtrato(valor) {
@@ -1361,7 +1405,7 @@
         window.posSincMetaInvisivel = function(r) {};
 
         // ==========================================
-        // 🕒 ATUALIZA ESTADO AUTOMATICAMENTE POR DATA
+        // 🕒 ATUALIZA ESTADO AUTOMATICAMENTE POR FLUXO E DATA
         // ==========================================
         function obterDataHojeIsoLocal() {
             const agora = new Date();
@@ -1374,8 +1418,14 @@
         function atualizarStatusPorData() {
             const campoData = document.getElementById('dataGasto');
             const campoStatus = document.getElementById('statusInput');
-            if (!campoData || !campoStatus || !campoData.value) return;
+            if (!campoStatus) return;
 
+            if (fluxoAtual === 'Cartão') {
+                campoStatus.value = 'Pendente';
+                return;
+            }
+
+            if (!campoData || !campoData.value) return;
             const hojeIso = obterDataHojeIsoLocal();
             campoStatus.value = campoData.value > hojeIso ? 'Pendente' : 'Efetivado';
         }
@@ -2198,7 +2248,7 @@
                 } else {
                     itensOrdenados.forEach(item => {
                         const dtCompra = formatarDataExibicao(item.dataGasto);
-                        const statusTag = item.status === 'Pendente' ? `<span class="bg-ocre-100 text-ocre-600 text-[9px] font-bold px-1.5 py-0.5 rounded ml-1.5">FUTURO</span>` : '';
+                        const statusTag = item.status === 'Pendente' ? `<span class="bg-ocre-100 text-ocre-600 text-[9px] font-bold px-1.5 py-0.5 rounded ml-1.5">NÃO EFETIVADO</span>` : '';
                         listaMesEl.innerHTML += `
                             <div class="py-3 flex justify-between items-center first:pt-1 last:pb-1">
                                 <div>
@@ -2214,7 +2264,7 @@
         }
 
         // ==========================================
-        // 🏷️ RENDERIZAÇÃO DA ABA CATEGORIAS (PALETA OUTONO)
+        // 🏷️ RENDERIZAÇÃO, CADASTRO E EDIÇÃO DE CATEGORIAS
         // ==========================================
         function obterTemaCategoriaOutono(macro, ehReceita) {
             if (ehReceita) {
@@ -2267,20 +2317,35 @@
 
         function montarCardCategoriaArvore(macro, micros, ehReceita) {
             const tema = obterTemaCategoriaOutono(macro, ehReceita);
+            const macroEsc = escaparHtmlModal(macro);
             const tagsHtml = (micros || [])
-                .map(mi => `<span class="inline-block ${tema.tag} text-[11px] font-medium px-2.5 py-1 rounded-lg border shadow-2xs">${escaparHtmlModal(mi)}</span>`)
+                .map(mi => {
+                    const miEsc = escaparHtmlModal(mi);
+                    return `<span class="inline-flex items-center space-x-1.5 ${tema.tag} text-[11px] font-medium px-2.5 py-1 rounded-lg border shadow-2xs group">
+                        <span>${miEsc}</span>
+                        <button type="button" onclick='abrirModalEditarMicro(${JSON.stringify(macro)}, ${JSON.stringify(mi)})' title="Editar subcategoria" class="material-icons text-[12px] text-areia-400 hover:text-terracota-600 transition">edit</button>
+                    </span>`;
+                })
                 .join(' ');
 
             return `
                 <div class="${tema.card} p-4 rounded-2xl border space-y-3 transition hover:shadow-xs">
-                    <div class="flex justify-between items-center border-b ${tema.headerBorder} pb-2.5">
+                    <div class="flex justify-between items-center border-b ${tema.headerBorder} pb-2.5 gap-2">
                         <div class="flex items-center space-x-2 min-w-0">
                             <span class="w-6 h-6 rounded-lg border ${tema.iconeBox} flex items-center justify-center shrink-0">
                                 <span class="material-icons text-xs">${tema.icone}</span>
                             </span>
-                            <h4 class="font-display font-bold text-xs uppercase tracking-wider ${tema.titulo} truncate">${escaparHtmlModal(macro)}</h4>
+                            <h4 class="font-display font-bold text-xs uppercase tracking-wider ${tema.titulo} truncate">${macroEsc}</h4>
                         </div>
-                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${tema.badge} shrink-0">${micros.length} sub</span>
+                        <div class="flex items-center space-x-1.5 shrink-0">
+                            <button type="button" onclick='abrirModalNovaCategoria(${JSON.stringify(macro)})' title="Adicionar subcategoria neste grupo" class="w-6 h-6 rounded-full bg-white/80 hover:bg-white border border-areia-200 flex items-center justify-center text-areia-600 hover:text-oliva-700 transition">
+                                <span class="material-icons text-xs">add</span>
+                            </button>
+                            <button type="button" onclick='abrirModalEditarMacro(${JSON.stringify(macro)})' title="Renomear grupo" class="w-6 h-6 rounded-full bg-white/80 hover:bg-white border border-areia-200 flex items-center justify-center text-areia-600 hover:text-terracota-600 transition">
+                                <span class="material-icons text-xs">edit</span>
+                            </button>
+                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${tema.badge}">${micros.length} sub</span>
+                        </div>
                     </div>
                     <div class="flex flex-wrap gap-1.5 pt-0.5">
                         ${tagsHtml || '<span class="text-[11px] text-areia-400 italic">Sem microcategorias</span>'}
@@ -2338,6 +2403,182 @@
                 `;
             }
         }
+
+        function abrirModalNovaCategoria(macroPreSelecionada = '') {
+            const macrosExistentes = [...new Set([
+                ...Object.keys(dadosCategorias || {}),
+                ...Object.keys(dadosCategoriasReceitas || {})
+            ])].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+
+            const datalistHtml = macrosExistentes
+                .map(m => `<option value="${escaparHtmlModal(m)}"></option>`)
+                .join('');
+
+            const modal = document.createElement('div');
+            modal.id = 'modalCategoriaApp';
+            modal.className = 'fixed inset-0 z-[100] bg-black/50 flex items-center justify-center p-4';
+            modal.innerHTML = `
+                <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md p-6 md:p-7" role="dialog" aria-modal="true">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-display text-lg font-bold text-areia-900">Nova Categoria</h3>
+                        <button type="button" id="fecharModalCat" class="text-areia-400 hover:text-areia-800 text-2xl" aria-label="Fechar">&times;</button>
+                    </div>
+                    <p class="text-xs text-areia-500 mb-4">Escolha um grupo existente ou digite um nome novo (para receitas, use o grupo <strong>RECEITAS</strong>).</p>
+                    <form id="formModalCategoria" class="space-y-3.5">
+                        <div>
+                            <label class="block text-[11px] font-bold text-areia-400 uppercase mb-1">Grupo (Macro Categoria)</label>
+                            <input id="inputCatMacro" list="listaMacrosSugeridas" required value="${escaparHtmlModal(macroPreSelecionada)}" placeholder="Ex: ALIMENTAÇÃO ou RECEITAS" class="w-full p-3 border border-areia-200 rounded-xl text-sm uppercase bg-areia-50 focus:outline-none focus:ring-1 focus:ring-terracota-500">
+                            <datalist id="listaMacrosSugeridas">${datalistHtml}</datalist>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-areia-400 uppercase mb-1">Subcategoria (Micro Categoria)</label>
+                            <input id="inputCatMicro" required placeholder="Ex: Cafeteria, Petshop, Freelance..." class="w-full p-3 border border-areia-200 rounded-xl text-sm bg-areia-50 focus:outline-none focus:ring-1 focus:ring-terracota-500">
+                        </div>
+                        <div class="flex gap-3 pt-2">
+                            <button type="button" id="cancelarModalCat" class="flex-1 py-3 rounded-full border border-areia-200 text-areia-600 font-semibold text-xs">Cancelar</button>
+                            <button type="submit" id="salvarModalCat" class="flex-1 py-3 rounded-full bg-terracota-500 hover:bg-terracota-600 text-white font-semibold text-xs uppercase tracking-wider">Salvar</button>
+                        </div>
+                    </form>
+                </div>`;
+            document.body.appendChild(modal);
+
+            const fechar = () => modal.remove();
+            modal.querySelector('#fecharModalCat').onclick = fechar;
+            modal.querySelector('#cancelarModalCat').onclick = fechar;
+            modal.addEventListener('click', e => { if (e.target === modal) fechar(); });
+
+            modal.querySelector('#formModalCategoria').onsubmit = e => {
+                e.preventDefault();
+                if (!navigator.onLine) { alert('Você está sem conexão.'); return; }
+                const btn = modal.querySelector('#salvarModalCat');
+                btn.disabled = true;
+                btn.textContent = 'SALVANDO...';
+                const macroVal = modal.querySelector('#inputCatMacro').value.trim().toUpperCase();
+                const microVal = modal.querySelector('#inputCatMicro').value.trim();
+                enviarCategoriaSheets({ modo: 'criar', macro: macroVal, micro: microVal });
+            };
+        }
+
+        function abrirModalEditarMacro(macroAtual) {
+            const modal = document.createElement('div');
+            modal.id = 'modalCategoriaApp';
+            modal.className = 'fixed inset-0 z-[100] bg-black/50 flex items-center justify-center p-4';
+            modal.innerHTML = `
+                <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md p-6 md:p-7" role="dialog" aria-modal="true">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-display text-lg font-bold text-areia-900">Renomear Grupo</h3>
+                        <button type="button" id="fecharModalCat" class="text-areia-400 hover:text-areia-800 text-2xl" aria-label="Fechar">&times;</button>
+                    </div>
+                    <p class="text-xs text-areia-500 mb-4">Altera o nome do grupo <strong>${escaparHtmlModal(macroAtual)}</strong> na aba Categorias do Sheets.</p>
+                    <form id="formModalCategoria" class="space-y-3.5">
+                        <div>
+                            <label class="block text-[11px] font-bold text-areia-400 uppercase mb-1">Novo nome do Grupo</label>
+                            <input id="inputCatMacroEdit" required value="${escaparHtmlModal(macroAtual)}" class="w-full p-3 border border-areia-200 rounded-xl text-sm uppercase bg-areia-50 focus:outline-none focus:ring-1 focus:ring-terracota-500">
+                        </div>
+                        <div class="flex gap-3 pt-2">
+                            <button type="button" id="cancelarModalCat" class="flex-1 py-3 rounded-full border border-areia-200 text-areia-600 font-semibold text-xs">Cancelar</button>
+                            <button type="submit" id="salvarModalCat" class="flex-1 py-3 rounded-full bg-terracota-500 hover:bg-terracota-600 text-white font-semibold text-xs uppercase tracking-wider">Salvar</button>
+                        </div>
+                    </form>
+                </div>`;
+            document.body.appendChild(modal);
+
+            const fechar = () => modal.remove();
+            modal.querySelector('#fecharModalCat').onclick = fechar;
+            modal.querySelector('#cancelarModalCat').onclick = fechar;
+            modal.addEventListener('click', e => { if (e.target === modal) fechar(); });
+
+            modal.querySelector('#formModalCategoria').onsubmit = e => {
+                e.preventDefault();
+                if (!navigator.onLine) { alert('Você está sem conexão.'); return; }
+                const novaMacro = modal.querySelector('#inputCatMacroEdit').value.trim().toUpperCase();
+                if (!novaMacro || novaMacro === macroAtual) { fechar(); return; }
+                const btn = modal.querySelector('#salvarModalCat');
+                btn.disabled = true;
+                btn.textContent = 'SALVANDO...';
+                enviarCategoriaSheets({ modo: 'editarMacro', macroAntiga: macroAtual, macro: novaMacro });
+            };
+        }
+
+        function abrirModalEditarMicro(macroAtual, microAtual) {
+            const macrosExistentes = [...new Set([
+                ...Object.keys(dadosCategorias || {}),
+                ...Object.keys(dadosCategoriasReceitas || {})
+            ])].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+
+            const optionsMacros = macrosExistentes
+                .map(m => `<option value="${escaparHtmlModal(m)}" ${m === macroAtual ? 'selected' : ''}>${escaparHtmlModal(m)}</option>`)
+                .join('');
+
+            const modal = document.createElement('div');
+            modal.id = 'modalCategoriaApp';
+            modal.className = 'fixed inset-0 z-[100] bg-black/50 flex items-center justify-center p-4';
+            modal.innerHTML = `
+                <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md p-6 md:p-7" role="dialog" aria-modal="true">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-display text-lg font-bold text-areia-900">Editar Subcategoria</h3>
+                        <button type="button" id="fecharModalCat" class="text-areia-400 hover:text-areia-800 text-2xl" aria-label="Fechar">&times;</button>
+                    </div>
+                    <form id="formModalCategoria" class="space-y-3.5">
+                        <div>
+                            <label class="block text-[11px] font-bold text-areia-400 uppercase mb-1">Grupo (Macro)</label>
+                            <select id="selectCatMacroEdit" class="w-full p-3 border border-areia-200 rounded-xl text-sm bg-areia-50 focus:outline-none focus:ring-1 focus:ring-terracota-500">${optionsMacros}</select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-areia-400 uppercase mb-1">Nome da Subcategoria</label>
+                            <input id="inputCatMicroEdit" required value="${escaparHtmlModal(microAtual)}" class="w-full p-3 border border-areia-200 rounded-xl text-sm bg-areia-50 focus:outline-none focus:ring-1 focus:ring-terracota-500">
+                        </div>
+                        <div class="flex gap-3 pt-2">
+                            <button type="button" id="cancelarModalCat" class="flex-1 py-3 rounded-full border border-areia-200 text-areia-600 font-semibold text-xs">Cancelar</button>
+                            <button type="submit" id="salvarModalCat" class="flex-1 py-3 rounded-full bg-terracota-500 hover:bg-terracota-600 text-white font-semibold text-xs uppercase tracking-wider">Salvar</button>
+                        </div>
+                    </form>
+                </div>`;
+            document.body.appendChild(modal);
+
+            const fechar = () => modal.remove();
+            modal.querySelector('#fecharModalCat').onclick = fechar;
+            modal.querySelector('#cancelarModalCat').onclick = fechar;
+            modal.addEventListener('click', e => { if (e.target === modal) fechar(); });
+
+            modal.querySelector('#formModalCategoria').onsubmit = e => {
+                e.preventDefault();
+                if (!navigator.onLine) { alert('Você está sem conexão.'); return; }
+                const novaMacro = modal.querySelector('#selectCatMacroEdit').value.trim();
+                const novaMicro = modal.querySelector('#inputCatMicroEdit').value.trim();
+                if (!novaMicro) return;
+                if (novaMacro === macroAtual && novaMicro === microAtual) { fechar(); return; }
+                const btn = modal.querySelector('#salvarModalCat');
+                btn.disabled = true;
+                btn.textContent = 'SALVANDO...';
+                enviarCategoriaSheets({
+                    modo: 'editarMicro',
+                    macroAntiga: macroAtual,
+                    microAntiga: microAtual,
+                    macro: novaMacro,
+                    micro: novaMicro
+                });
+            };
+        }
+
+        function enviarCategoriaSheets(payload) {
+            const params = { callback: 'posSalvarCategoria', acao: 'salvarCategoria', pin: meuPin, ...payload };
+            const script = document.createElement('script');
+            script.src = WEB_APP_URL + '?' + new URLSearchParams(params).toString();
+            document.body.appendChild(script);
+        }
+
+        window.posSalvarCategoria = function(r) {
+            const modal = document.getElementById('modalCategoriaApp');
+            if (r && r.result === 'success') {
+                if (modal) modal.remove();
+                sincronizarConfiguracoesPlanilha();
+            } else {
+                const btn = document.getElementById('salvarModalCat');
+                if (btn) { btn.disabled = false; btn.textContent = 'SALVAR'; }
+                alert('Erro ao salvar categoria: ' + ((r && r.message) || 'Tente novamente.'));
+            }
+        };
 
         function alternarAbaContas(aba) {
             if(aba === 'reais') {
@@ -2421,25 +2662,29 @@
             else cont.innerHTML = `<p class="text-center text-xs p-4 text-areia-400 italic">Sem transações futuras registadas neste mês.</p>`;
         }
 
-        function selecionarMenu(id, titulo, ehVoltar = false) {
+        function selecionarMenu(id, titulo, ehVoltar = false, inicializando = false) {
             const secaoAtual = document.getElementById(id);
+            if (!secaoAtual) return;
 
-            if (secaoAtual && !secaoAtual.classList.contains('hidden')) {
+            if (!inicializando && !secaoAtual.classList.contains('hidden')) {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
                 return;
             }
 
-            if (!ehVoltar && paginaAtualObj && paginaAtualObj.id !== id) {
+            if (!inicializando && !ehVoltar && paginaAtualObj && paginaAtualObj.id !== id) {
                 historicoPaginas.push({ ...paginaAtualObj });
                 if (historicoPaginas.length > 15) historicoPaginas.shift();
             }
-            paginaAtualObj = { id, titulo };
+
+            const tituloFinal = titulo || MAPA_TITULOS_PAGINAS[id] || 'Dashboard';
+            paginaAtualObj = { id, titulo: tituloFinal };
+            sessionStorage.setItem('aba_ativa_ianne', id);
             atualizarBotaoVoltar();
 
             document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
             secaoAtual.classList.remove('hidden');
             window.scrollTo({ top: 0, behavior: 'instant' });
-            document.getElementById('tituloPagina').textContent = titulo;
+            document.getElementById('tituloPagina').textContent = tituloFinal;
 
             document.querySelectorAll('.mob-nav-btn').forEach(b => {
                 b.classList.remove('text-terracota-500');
@@ -2617,7 +2862,7 @@
             const baseRegistros = obterTodosRegistrosUnificados().sort((a, b) => {
                 const da = parseDataBr(a.dataGasto) || new Date(0);
                 const db = parseDataBr(b.dataGasto) || new Date(0);
-                return db - da;
+                return ordemDataExtrato === 'asc' ? (da - db) : (db - da);
             });
 
             let recCards = 0;
@@ -2677,7 +2922,7 @@
 
                 if (tbody) {
                     const iconeSituacao = ehPendente
-                        ? `<button type="button" onclick="efetivarLinha('${i.id}')" title="Pendente (Clique para efetivar)" class="w-6 h-6 rounded-full bg-terracota-500 text-white inline-flex items-center justify-center hover:bg-oliva-600 transition shadow-xs"><span class="material-icons text-sm">priority_high</span></button>`
+                        ? `<button type="button" onclick="efetivarLinha('${i.id}')" title="Não efetivado (Clique para efetivar)" class="w-6 h-6 rounded-full bg-terracota-500 text-white inline-flex items-center justify-center hover:bg-oliva-600 transition shadow-xs"><span class="material-icons text-sm">priority_high</span></button>`
                         : `<span title="Efetivado" class="w-6 h-6 rounded-full bg-oliva-100 text-oliva-700 inline-flex items-center justify-center"><span class="material-icons text-sm">check</span></span>`;
 
                     const btnEfetivarAcao = ehPendente
@@ -2704,7 +2949,7 @@
                 }
 
                 if (containerMob) {
-                    const badgeStatus = ehPendente ? ` · <span class="bg-ocre-100 px-1.5 py-0.5 rounded font-semibold text-ocre-600 text-[9px]">PENDENTE</span>` : '';
+                    const badgeStatus = ehPendente ? ` · <span class="bg-ocre-100 px-1.5 py-0.5 rounded font-semibold text-ocre-600 text-[9px]">NÃO EFETIVADO</span>` : '';
                     const botaoEfetivarMob = ehPendente ? `<button type="button" onclick="efetivarLinha('${i.id}')" title="Efetivar Lançamento" class="material-icons text-oliva-500 text-lg hover:text-oliva-700 transition active:scale-90">check_circle</button>` : '';
                     containerMob.innerHTML += `<div class="py-3.5 flex justify-between items-center first:pt-1"><div><p class="text-xs font-semibold text-areia-800">${i.descricao}</p><p class="text-[10px] text-areia-400 mt-0.5">${dataFormatada} · <span class="bg-areia-100 px-1.5 py-0.5 rounded font-medium text-areia-800">${contaExibicao}</span> · <span class="text-areia-500">${i.macro || i.micro || (i.tipo === 'Receita' ? 'Receita · sem categoria' : '-')}</span>${badgeStatus}</p></div><div class="flex items-center space-x-3"><p class="font-display text-xs font-semibold ${sCor}">${fmtMoeda(i.valor)}</p>${botaoEfetivarMob}<button type="button" onclick="editarLinha('${i.id}')" title="Editar" class="material-icons text-areia-400 text-lg hover:text-oliva-600 transition">edit</button><button type="button" onclick="excluirLinha('${i.id}')" title="Excluir" class="material-icons text-areia-300 text-lg hover:text-terracota-500 transition">delete_outline</button></div></div>`;
                 }
@@ -2726,7 +2971,7 @@
         window.posExcluir = function(r) { if(r.result === "success") { puxarExtratoReal(true); sincronizarConfiguracoesPlanilha(); } else alert("Erro ao excluir: " + (r.message || "Tente novamente.")); }
 
         function editarLinha(id) {
-            const item = listaExtratoGlobal.find(x => String(x.id) === String(id));
+            const item = obterTodosRegistrosUnificados().find(x => String(x.id) === String(id));
             if (!item) { alert("Não encontrei os dados desta transação. Atualize a lista e tente novamente."); return; }
             if ((item.macro || '').toString().toUpperCase().includes('TRANSFER')) { alert('Para não desalinhar as duas contas, exclua a transferência e lance novamente.'); return; }
             const macros = obterMacrosExtrato();
@@ -2737,6 +2982,8 @@
             const optionsMacro = ['<option value="">Sem categoria</option>', ...macros.map(m => `<option value="${escaparHtmlModal(m)}" ${m === macroInicial ? 'selected' : ''}>${escaparHtmlModal(m)}${normalizarCategoriaExtrato(m).startsWith('RECEITA') ? ' · entradas' : ''}</option>`)].join('');
             const optionsMicro = ['<option value="">Selecione a categoria</option>', ...microsDisponiveis.map(m => `<option value="${escaparHtmlModal(m)}" ${m === item.micro ? 'selected' : ''}>${escaparHtmlModal(m)}</option>`)].join('');
             const optionsConta = [...new Set([...(bancoContas || []).map(c => c.nome), item.conta].filter(Boolean))].map(c => `<option value="${escaparHtmlModal(c)}" ${c === item.conta ? 'selected' : ''}>${escaparHtmlModal(c)}</option>`).join('');
+            const statusAtualItem = item.status === 'Pendente' ? 'Pendente' : 'Efetivado';
+
             const modal = document.createElement('div');
             modal.id = 'modalEditarTransacao';
             modal.className = 'fixed inset-0 z-[100] bg-black/50 flex items-center justify-center p-4';
@@ -2746,7 +2993,15 @@
                     <div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Descrição</label><input id="editarDescricao" required value="${escaparHtmlModal(item.descricao)}" class="w-full p-3 border border-areia-200 rounded-xl text-sm"></div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Valor (R$)</label><input id="editarValor" type="number" min="0.01" step="0.01" required value="${Number(item.valor || 0).toFixed(2)}" class="w-full p-3 border border-areia-200 rounded-xl text-sm"></div><div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Data</label><input id="editarData" type="date" required value="${dataParaInputDate(item.dataGasto)}" class="w-full p-3 border border-areia-200 rounded-xl text-sm"></div></div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Grupo da categoria</label><select id="editarMacro" class="w-full p-3 border border-areia-200 rounded-xl text-sm">${optionsMacro}</select></div><div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Categoria / subcategoria</label><select id="editarMicro" class="w-full p-3 border border-areia-200 rounded-xl text-sm">${optionsMicro}</select></div></div>
-                    <div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Conta</label><select id="editarConta" required class="w-full p-3 border border-areia-200 rounded-xl text-sm">${optionsConta}</select></div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Conta</label><select id="editarConta" required class="w-full p-3 border border-areia-200 rounded-xl text-sm">${optionsConta}</select></div>
+                        <div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Situação</label>
+                            <select id="editarStatus" class="w-full p-3 border border-areia-200 rounded-xl text-sm font-semibold">
+                                <option value="Efetivado" ${statusAtualItem === 'Efetivado' ? 'selected' : ''}>Efetivado / Pago</option>
+                                <option value="Pendente" ${statusAtualItem === 'Pendente' ? 'selected' : ''}>Não efetivado / Pendente</option>
+                            </select>
+                        </div>
+                    </div>
                     <div class="flex gap-3 pt-3"><button type="button" id="cancelarEditarTransacao" class="flex-1 py-3 rounded-full border border-terracota-200 text-terracota-500 font-semibold text-sm">Cancelar</button><button type="submit" id="salvarEditarTransacao" class="flex-1 py-3 rounded-full bg-terracota-500 text-white font-semibold text-sm">SALVAR ALTERAÇÕES</button></div>
                 </form></div>`;
             document.body.appendChild(modal);
@@ -2769,7 +3024,8 @@
                 const params = { callback: 'posEditarTransacao', acao: 'editarLancamento', pin: meuPin, idLinha: id,
                     descricao: modal.querySelector('#editarDescricao').value, valor: modal.querySelector('#editarValor').value,
                     dataGasto: modal.querySelector('#editarData').value, conta: modal.querySelector('#editarConta').value,
-                    macro: modal.querySelector('#editarMacro').value, micro: modal.querySelector('#editarMicro').value };
+                    macro: modal.querySelector('#editarMacro').value, micro: modal.querySelector('#editarMicro').value,
+                    status: modal.querySelector('#editarStatus').value };
                 const script = document.createElement('script'); script.src = WEB_APP_URL + '?' + new URLSearchParams(params).toString(); document.body.appendChild(script);
             };
         }
@@ -2971,146 +3227,165 @@
 
             const btnExtrato = document.getElementById('btnSalvarExtrato');
             const btnOutro = document.getElementById('btnSalvarOutro');
-            if(btnExtrato) { btnExtrato.disabled = true; btnExtrato.textContent = "A SALVAR..."; }
-            if(btnOutro) { btnOutro.disabled = true; btnOutro.textContent = "A SALVAR..."; }
+            if(btnExtrato) { btnExtrato.disabled = true; btnExtrato.textContent = "A GRAVAR..."; }
+            if(btnOutro) { btnOutro.disabled = true; btnOutro.textContent = "A GRAVAR..."; }
             
-            let tipoEnvio = fluxoAtual;
-            let valorEnvio = document.getElementById('valorInput').value;
-            let macroEnvio = document.getElementById('macroCat').value;
-            let microEnvio = document.getElementById('microCat').value;
-            let contaAlvo = document.getElementById('contaOrigem').value;
+            const contaSel = document.getElementById('contaOrigem').value;
+            let valorRealParaEnviar = parseFloat(document.getElementById('valorInput').value) || 0;
+            let tipoParaEnviar = fluxoAtual;
+            let macroParaEnviar = document.getElementById('macroCat').value;
 
             if(fluxoAtual === 'Ajuste Saldo') {
-                const saldoAtualApp = saldosVivosContas[contaAlvo] || 0;
-                const saldoRealInformado = parseFloat(valorEnvio) || 0;
-                const diferenca = saldoRealInformado - saldoAtualApp;
-                
-                if(Math.abs(diferenca) < 0.005) {
-                    alert("Os saldos já batem perfeitamente! Nenhuma alteração foi necessária.");
-                    if(btnExtrato) { btnExtrato.disabled = false; btnExtrato.textContent = "Salvar"; }
-                    if(btnOutro) { btnOutro.disabled = false; btnOutro.textContent = "Salvar + Novo"; }
-                    return;
-                }
-                tipoEnvio = diferenca > 0 ? 'Ajuste +' : 'Ajuste -';
-                valorEnvio = Math.abs(diferenca).toFixed(2);
-                macroEnvio = 'CONCILIAÇÃO'; microEnvio = 'AJUSTE';
-            } else if(fluxoAtual === 'Transferência') {
-                macroEnvio = 'TRANSFERÊNCIA'; microEnvio = 'INTERNA';
+                const saldoAntigoNaPlanilha = saldosVivosContas[contaSel] || 0;
+                const diferenca = valorRealParaEnviar - saldoAntigoNaPlanilha;
+                if(Math.abs(diferenca) < 0.01) { alert("A tua conta já possui esse saldo!"); restaurarBotoesSalvar(); return; }
+                valorRealParaEnviar = Math.abs(diferenca);
+                tipoParaEnviar = diferenca > 0 ? "Ajuste +" : "Ajuste -";
+                macroParaEnviar = "CONCILIAÇÃO";
             }
 
-            const pObj = {
-                tipo: tipoEnvio, valor: valorEnvio, descricao: document.getElementById('descricaoInput').value,
-                macro: macroEnvio, micro: microEnvio, conta: contaAlvo, contaDestino: document.getElementById('contaDestino').value,
-                dataGasto: document.getElementById('dataGasto').value, dataFatura: document.getElementById('dataFatura').value,
-                parcelado: isParcelado?"true":"false", numParcelas: isParcelado?document.getElementById('numParcelas').value:1, recorrente: isRecorrente?"true":"false",
+            if(fluxoAtual !== 'Transferência' && fluxoAtual !== 'Ajuste Saldo') {
+                memoria = memoria.filter(m => m.desc.toLowerCase() !== document.getElementById('descricaoInput').value.toLowerCase());
+                memoria.unshift({ desc: document.getElementById('descricaoInput').value, tipo: fluxoAtual, macro: macroParaEnviar, micro: document.getElementById('microCat').value, conta: contaSel });
+                localStorage.setItem('mem_ianne', JSON.stringify(memoria.slice(0, 50)));
+            }
+
+            const params = {
+                descricao: document.getElementById('descricaoInput').value, valor: valorRealParaEnviar.toFixed(2),
+                macro: macroParaEnviar, micro: document.getElementById('microCat').value,
+                tipo: tipoParaEnviar, contaOrigem: contaSel,
+                contaDestino: document.getElementById('contaDestino').value, dataGasto: document.getElementById('dataGasto').value,
+                dataFatura: document.getElementById('dataFatura').value, parcelado: isParcelado ? "SIM" : "NÃO",
+                qtdParcelas: document.getElementById('numParcelas').value, recorrente: isRecorrente ? "SIM" : "NÃO",
                 status: document.getElementById('statusInput').value
             };
 
-            const script = document.createElement('script'); script.src = WEB_APP_URL + "?" + new URLSearchParams({ callback: 'posSalvar', pin: meuPin, ...pObj }).toString();
+            if(!navigator.onLine) {
+                let fila = obterFila(); fila.push(params); salvarFila(fila);
+                limparFormularioPosEnvio();
+                alert("Gravado offline!");
+                restaurarBotoesSalvar();
+                if(destinoPosSalvar === 'extrato') selecionarMenu('pagExtrato', 'Transações');
+                return;
+            }
+            const script = document.createElement('script'); script.src = WEB_APP_URL + "?callback=posEnv&pin=" + meuPin + "&" + new URLSearchParams(params).toString();
             document.body.appendChild(script);
         }
 
-        window.posSalvar = function(r) { 
-            if(r.result === "success") { 
-                alert("Concluído!"); 
-                
-                document.getElementById('financeForm').reset();
-                document.getElementById('valorInput').value = '';
-                document.getElementById('valorFalsoInput').value = '';
-                document.getElementById('dataGasto').value = obterDataHojeIsoLocal();
-                document.getElementById('statusInput').value = 'Efetivado';
+        function restaurarBotoesSalvar() {
+            const btnExtrato = document.getElementById('btnSalvarExtrato');
+            const btnOutro = document.getElementById('btnSalvarOutro');
+            if(btnExtrato) { btnExtrato.disabled = false; btnExtrato.textContent = "Salvar"; }
+            if(btnOutro) { btnOutro.disabled = false; btnOutro.textContent = "Salvar + Novo"; }
+        }
 
-                const btnExtrato = document.getElementById('btnSalvarExtrato');
-                const btnOutro = document.getElementById('btnSalvarOutro');
-                if(btnExtrato) { btnExtrato.disabled = false; btnExtrato.textContent = "Salvar"; }
-                if(btnOutro) { btnOutro.disabled = false; btnOutro.textContent = "Salvar + Novo"; }
+        function limparFormularioPosEnvio() {
+            document.getElementById('financeForm').reset();
+            document.getElementById('valorFalsoInput').value = "";
+            document.getElementById('valorInput').value = "";
+            document.getElementById('alertaOrcamentoGasto').classList.add('hidden');
+            const hojeIso = obterDataHojeIsoLocal();
+            document.getElementById('dataGasto').value = hojeIso;
+            setFluxo(fluxoAtual);
+        }
 
-                if (destinoPosSalvar === 'extrato') {
-                    selecionarMenu('pagExtrato', 'Transações');
-                } else {
-                    setFluxo(fluxoAtual);
-                    autoAjustarVencimento();
-                }
+        window.posEnv = function(r) {
+            restaurarBotoesSalvar();
+            if(r && r.result === "success") {
+                limparFormularioPosEnvio();
                 sincronizarConfiguracoesPlanilha();
-            } else {
-                alert("Erro ao salvar: " + r.message);
-                const btnExtrato = document.getElementById('btnSalvarExtrato');
-                const btnOutro = document.getElementById('btnSalvarOutro');
-                if(btnExtrato) { btnExtrato.disabled = false; btnExtrato.textContent = "Salvar"; }
-                if(btnOutro) { btnOutro.disabled = false; btnOutro.textContent = "Salvar + Novo"; }
-            }
+                puxarExtratoReal(true);
+                if(destinoPosSalvar === 'extrato') {
+                    selecionarMenu('pagExtrato', 'Transações');
+                }
+            } else { alert("Erro: " + (r ? r.message : "Servidor")); }
         };
 
-        function initMonths() {
-            const f = document.getElementById('filtroMesOrcamento'); f.innerHTML = '';
-            const now = new Date();
-            for(let i=0; i<6; i++) {
-                let d = new Date(now.getFullYear(), now.getMonth()+i, 1);
-                f.innerHTML += `<option value="${NOMES_MESES_LOWER[d.getMonth()]}/${d.getFullYear()}">${NOMES_MESES_PT[d.getMonth()]} / ${d.getFullYear()}</option>`;
+        function initMesesOrcamento() {
+            const select = document.getElementById('filtroMesOrcamento'); if(!select) return; select.innerHTML = '';
+            const names = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+            let hoje = new Date();
+            for(let i = -3; i <= 12; i++) {
+                let d = new Date(hoje.getFullYear(), hoje.getMonth() + i, 1);
+                let txt = `${names[d.getMonth()]}/${d.getFullYear()}`;
+                select.innerHTML += `<option value="${txt}" ${i === 0 ? 'selected' : ''}>${txt.toUpperCase()}</option>`;
             }
         }
 
         function renderTelaOrcamentos() {
-            const container = document.getElementById('editorOrcamentos'); if(!container) return; container.innerHTML = '';
             const selectMes = document.getElementById('filtroMesOrcamento'); if(!selectMes || !selectMes.value) return;
+            const mesKey = selectMes.value.replace(/\s+/g, '').toLowerCase(); 
             
-            const mesChaveBruta = selectMes.value;
-            const mesChaveLimpa = mesChaveBruta.replace(/\s+/g, '').toLowerCase(); 
+            if(!orcamentos[mesKey]) orcamentos[mesKey] = { ...orcamentosBase };
+            const metasAtuais = orcamentos[mesKey];
+            const gastosAtuais = gastosAgrupadosMesMacro[mesKey] || {};
             
-            if(!orcamentos[mesChaveLimpa]) orcamentos[mesChaveLimpa] = { ...orcamentosBase };
-            const receiverDoMes = receitasMensaisMestres[mesChaveLimpa] || 0;
+            const rMestre = receitasMensaisMestres[mesKey] || 0;
             const inputRec = document.getElementById('inputReceitaManual');
-            if (valoresOcultos) {
-                inputRec.type = 'password';
-            } else {
-                inputRec.type = 'text';
-            }
-            inputRec.value = receiverDoMes > 0 ? receiverDoMes : '';
+            if (inputRec) inputRec.value = valoresOcultos ? "•••" : (rMestre > 0 ? rMestre : "");
 
-            let somaTotalPlanejado = 0; Object.keys(orcamentosBase).forEach(m => { const v = orcamentos[mesChaveLimpa][m]; if(v !== undefined) somaTotalPlanejado += v; });
-            document.getElementById('txtTotalPlanejado').textContent = fmtMoeda(somaTotalPlanejado);
-            const saldoLivreOBZ = receiverDoMes - somaTotalPlanejado;
-            document.getElementById('txtSaldoLivreOBZ').textContent = fmtMoeda(saldoLivreOBZ);
+            let totalP = 0; Object.values(metasAtuais).forEach(v => { totalP += (parseFloat(v) || 0); });
+            document.getElementById('txtTotalPlanejado').textContent = fmtMoedaInt(totalP);
             
-            const blocosInstanciados = { 
-                'Custo de Vida': { titulo: 'Custo de Vida', itens: [], macroCor: 'border-areia-200 text-areia-800' }, 
-                'Bem-Estar': { titulo: 'Bem-Estar', itens: [], macroCor: 'border-terracota-200 text-terracota-700' }, 
-                'Reserva': { titulo: 'Reserva & Futuro', itens: [], macroCor: 'border-oliva-200 text-oliva-700' } 
-            };
-            Object.keys(orcamentosBase).forEach(m => { const conf = MAPA_BLOCOS_VIDA[m] || { bloco: 'Custo de Vida' }; if(blocosInstanciados[conf.bloco]) blocosInstanciados[conf.bloco].itens.push(m); });
+            const saldoLivre = rMestre - totalP; const txtSaldo = document.getElementById('txtSaldoLivreOBZ');
+            txtSaldo.textContent = fmtMoedaInt(saldoLivre);
+            txtSaldo.className = saldoLivre >= 0 ? "font-display font-bold text-sm md:text-base mt-1 text-oliva-200" : "font-display font-bold text-sm md:text-base mt-1 text-terracota-200 animate-pulse";
 
-            Object.keys(blocosInstanciados).forEach(nomeB => {
-                const bInfo = blocosInstanciados[nomeB]; if(bInfo.itens.length === 0) return;
-                container.innerHTML += `<div class="space-y-3"><div class="flex justify-between items-center px-1 border-b pb-1.5 ${bInfo.macroCor}"><h3 class="font-display text-xs font-semibold tracking-widest uppercase">${bInfo.titulo}</h3></div><div class="space-y-2.5" id="sub_b_${nomeB.replace(/\s+/g, '')}"></div></div>`;
-                const subC = document.getElementById(`sub_b_${nomeB.replace(/\s+/g, '')}`);
+            const editor = document.getElementById('editorOrcamentos'); editor.innerHTML = '';
+            const grupos = { 'Custo de Vida': [], 'Bem-Estar': [], 'Reserva': [], 'Outros': [] };
+            Object.keys(dadosCategorias).forEach(cat => { const info = MAPA_BLOCOS_VIDA[cat.toUpperCase()] || { bloco: 'Outros' }; grupos[info.bloco].push(cat); });
 
-                bInfo.itens.forEach(m => {
-                    const vPlan = orcamentos[mesChaveLimpa][m] || 0; const vReal = (gastosAgrupadosMesMacro[mesChaveLimpa] && gastosAgrupadosMesMacro[mesChaveLimpa][m]) || 0;
-                    const vRest = vPlan - vReal; let pctG = vPlan > 0 ? (vReal / vPlan) * 100 : 0;
-                    let colBarra = pctG >= 100 ? "animate-pulse-red bg-terracota-500" : (pctG >= 70 ? "bg-ocre-500" : "bg-oliva-600");
-                    let corT = pctG >= 100 ? "text-terracota-600 font-bold" : "text-oliva-600 font-semibold";
-                    let txtRest = valoresOcultos ? "R$ •••••" : (vRest >= 0 ? 'R$ ' + vRest.toFixed(2) : 'Estourou R$ ' + Math.abs(vRest).toFixed(2));
+            Object.keys(grupos).forEach(nomeBloco => {
+                if(grupos[nomeBloco].length === 0) return;
+                let somaBlocoPlan = 0; grupos[nomeBloco].forEach(c => somaBlocoPlan += (metasAtuais[c] || 0));
+                const blocoCard = document.createElement('div');
+                blocoCard.className = "bg-white p-5 rounded-2xl border border-areia-200/80 space-y-3";
+                blocoCard.innerHTML = `<div class="flex justify-between items-center border-b border-areia-100 pb-2"><h3 class="font-display font-semibold text-[11px] uppercase tracking-widest text-areia-500">${nomeBloco}</h3><span class="font-display text-[11px] font-bold text-areia-800 bg-areia-100 px-2.5 py-0.5 rounded-lg">${fmtMoedaInt(somaBlocoPlan)}</span></div><div class="space-y-2.5" id="itens_bloco_${nomeBloco.replace(/\s+/g,'')}"></div>`;
+                editor.appendChild(blocoCard);
 
-                    subC.innerHTML += `<div class="bg-white p-4 rounded-2xl border border-areia-200/80 space-y-3"><div class="grid grid-cols-3 items-center text-xs"><span class="truncate font-semibold text-areia-800">${m}</span><div class="text-center"><input type="${valoresOcultos ? 'password' : 'text'}" inputmode="numeric" pattern="[0-9]*" value="${vPlan || ''}" placeholder="0" class="font-display w-20 p-1.5 border border-areia-200 rounded-lg text-center bg-areia-50 text-areia-900 font-semibold focus:ring-1 focus:ring-terracota-500 outline-none" onchange="atualizarMetaEEnviarSheets('${m}', this.value)"></div><span class="font-display text-right ${corT}">${txtRest}</span></div><div class="space-y-1.5"><div class="w-full bg-areia-100 rounded-full h-1.5 relative overflow-hidden"><div class="h-full rounded-full ${colBarra}" style="width: ${Math.min(100, pctG)}%"></div></div><div class="flex justify-between text-[10px] text-areia-400 font-medium px-0.5"><span>Gasto: ${fmtMoeda(vReal)}</span><span>${pctG.toFixed(0)}%</span></div></div></div>`;
+                const listaContainer = blocoCard.querySelector(`#itens_bloco_${nomeBloco.replace(/\s+/g,'')}`);
+                grupos[nomeBloco].forEach(cat => {
+                    const mVal = metasAtuais[cat] || 0; const gVal = gastosAtuais[cat] || 0;
+                    const pct = mVal > 0 ? Math.min(100, (gVal / mVal) * 100) : 0; const isEstourado = gVal > mVal && mVal > 0;
+                    const valInputExibir = valoresOcultos ? "•••" : (mVal > 0 ? mVal : '');
+                    listaContainer.innerHTML += `<div class="p-3 bg-areia-50/70 rounded-xl border border-areia-200/60 space-y-2"><div class="flex justify-between items-center"><span class="font-semibold text-xs text-areia-800">${cat}</span><div class="flex items-center space-x-1 bg-white px-2.5 py-1 rounded-lg border border-areia-200"><span class="text-[10px] font-semibold text-areia-400">R$</span><input type="text" inputmode="numeric" value="${valInputExibir}" placeholder="0" class="w-16 text-right font-display font-bold text-xs text-areia-900 outline-none bg-transparent" onchange="atualizarMetaEEnviarSheets('${cat}', this.value)"></div></div><div class="space-y-1"><div class="flex justify-between text-[10px] font-medium"><span class="text-areia-400">Realizado: <strong class="${isEstourado ? 'text-terracota-600' : 'text-areia-800'}">${fmtMoedaInt(gVal)}</strong></span><span class="${isEstourado ? 'text-terracota-600 font-bold' : 'text-areia-400'}">${pct.toFixed(0)}%</span></div><div class="w-full bg-areia-200/70 rounded-full h-1.5 overflow-hidden"><div class="h-1.5 rounded-full transition-all duration-300 ${isEstourado ? 'bg-terracota-500' : 'bg-oliva-600'}" style="width: ${pct}%"></div></div></div></div>`;
                 });
             });
         }
 
-        atualizarIconePrivacidade();
-        atualizarLabelsMesGlobal();
-        document.getElementById('dataGasto').value = obterDataHojeIsoLocal();
-        atualizarStatusPorData();
-        initMonths(); 
-        initMesesProjecao();
-        sincronizarConfiguracoesPlanilha();
+        window.onload = function() {
+            const hojeIso = obterDataHojeIsoLocal();
+            document.getElementById('dataGasto').value = hojeIso;
+            document.getElementById('dataFatura').value = hojeIso;
+            atualizarIconePrivacidade();
+            atualizarLabelsMesGlobal();
+            atualizarControlesOrdemDataExtrato();
+            initMesesOrcamento(); initMesesProjecao();
+            salvarFila(obterFila());
+            if(navigator.onLine) processarFilaOffline();
 
-        setTimeout(() => { 
-            document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden')); 
-            document.getElementById('pagDashboard').classList.remove('hidden'); 
-            setTimeout(() => { 
-                puxarExtratoReal(true);
-            }, 600); 
-        }, 300);
+            // Restaura a mesma aba ao atualizar a página (evita voltar para o Dashboard no F5)
+            const abaSalva = sessionStorage.getItem('aba_ativa_ianne');
+            if (abaSalva && document.getElementById(abaSalva)) {
+                selecionarMenu(abaSalva, MAPA_TITULOS_PAGINAS[abaSalva] || 'Dashboard', false, true);
+            } else {
+                sessionStorage.setItem('aba_ativa_ianne', 'pagDashboard');
+                atualizarBotaoVoltar();
+            }
+
+            if (bancoContas.length > 0) {
+                renderTelaSaldos();
+                renderDashboardExecutivo();
+                renderSparklinesTaxaPatrimonio();
+                renderTelaCartoes();
+                renderTelaRelatorios();
+                renderTelaCategorias();
+                setFluxo('Despesa');
+                filtrarExtrato('TODOS');
+            }
+            sincronizarConfiguracoesPlanilha();
+            puxarExtratoReal(true);
+        };
     </script>
 </body>
 </html>
