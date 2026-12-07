@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v10.7</title>
+    <title>Finanças Ianne v10.8</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -145,7 +145,7 @@
         </nav>
 
         <div class="p-3 border-t border-areia-100 text-center">
-            <span class="text-[9px] font-mono text-areia-400">v10.7</span>
+            <span class="text-[9px] font-mono text-areia-400">v10.8</span>
         </div>
     </aside>
 
@@ -813,15 +813,23 @@
             <!-- 8. PÁGINA CATEGORIAS                       -->
             <!-- ========================================== -->
             <section id="pagCategorias" class="hidden space-y-5">
-                <div class="bg-white p-6 rounded-2xl border border-areia-200/80 space-y-4">
-                    <div class="flex justify-between items-center border-b border-areia-100 pb-3">
+                <div class="bg-white p-6 rounded-2xl border border-areia-200/80 space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-areia-100 pb-3">
                         <div>
                             <h2 class="font-display text-lg font-bold text-areia-900">Árvore de Categorias</h2>
                             <p class="text-xs text-areia-400">Sincronizadas diretamente com a aba Categorias do Sheets</p>
                         </div>
-                        <button onclick="sincronizarConfiguracoesPlanilha()" class="material-icons text-areia-400 hover:text-terracota-500 transition">refresh</button>
+                        <div class="flex items-center space-x-3">
+                            <div class="hidden sm:flex items-center space-x-2 text-[10px] font-semibold text-areia-500">
+                                <span class="inline-flex items-center space-x-1"><span class="w-2 h-2 rounded-full bg-oliva-500"></span><span>Receitas</span></span>
+                                <span class="inline-flex items-center space-x-1"><span class="w-2 h-2 rounded-full bg-areia-500"></span><span>Essenciais</span></span>
+                                <span class="inline-flex items-center space-x-1"><span class="w-2 h-2 rounded-full bg-terracota-500"></span><span>Bem-Estar</span></span>
+                                <span class="inline-flex items-center space-x-1"><span class="w-2 h-2 rounded-full bg-ocre-500"></span><span>Especiais</span></span>
+                            </div>
+                            <button onclick="sincronizarConfiguracoesPlanilha()" title="Atualizar Categorias" class="material-icons text-areia-400 hover:text-terracota-500 transition">refresh</button>
+                        </div>
                     </div>
-                    <div id="listaArvoreCategorias" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div id="listaArvoreCategorias" class="space-y-6">
                         <p class="text-xs text-areia-400 italic">A carregar categorias...</p>
                     </div>
                 </div>
@@ -2206,34 +2214,129 @@
         }
 
         // ==========================================
-        // 🏷️ RENDERIZAÇÃO DA ABA CATEGORIAS
+        // 🏷️ RENDERIZAÇÃO DA ABA CATEGORIAS (PALETA OUTONO)
         // ==========================================
+        function obterTemaCategoriaOutono(macro, ehReceita) {
+            if (ehReceita) {
+                return {
+                    card: 'bg-oliva-50/75 border-oliva-200',
+                    headerBorder: 'border-oliva-200/70',
+                    titulo: 'text-oliva-700',
+                    badge: 'bg-oliva-100 text-oliva-700 border-oliva-200',
+                    tag: 'bg-white text-oliva-700 border-oliva-200/90',
+                    icone: 'arrow_upward',
+                    iconeBox: 'bg-oliva-100 text-oliva-700 border-oliva-200'
+                };
+            }
+
+            const norm = normalizarCategoriaExtrato(macro);
+            if (norm.includes('BEM ESTAR') || norm.includes('LAZER')) {
+                return {
+                    card: 'bg-terracota-50/65 border-terracota-200',
+                    headerBorder: 'border-terracota-200/70',
+                    titulo: 'text-terracota-700',
+                    badge: 'bg-terracota-100 text-terracota-700 border-terracota-200',
+                    tag: 'bg-white text-terracota-700 border-terracota-200/80',
+                    icone: 'spa',
+                    iconeBox: 'bg-terracota-100 text-terracota-600 border-terracota-200'
+                };
+            }
+
+            if (norm.includes('REEMBOLSO') || norm.includes('PSICOLOGA') || norm.includes('TICKET') || norm.includes('WORKTRIP')) {
+                return {
+                    card: 'bg-ocre-50/75 border-ocre-200',
+                    headerBorder: 'border-ocre-200/70',
+                    titulo: 'text-ocre-600',
+                    badge: 'bg-ocre-100 text-ocre-600 border-ocre-200',
+                    tag: 'bg-white text-ocre-600 border-ocre-200/90',
+                    icone: 'label',
+                    iconeBox: 'bg-ocre-100 text-ocre-600 border-ocre-200'
+                };
+            }
+
+            return {
+                card: 'bg-areia-50/85 border-areia-300/80',
+                headerBorder: 'border-areia-200',
+                titulo: 'text-areia-900',
+                badge: 'bg-areia-200/70 text-areia-800 border-areia-300/70',
+                tag: 'bg-white text-areia-800 border-areia-200',
+                icone: 'home_work',
+                iconeBox: 'bg-areia-200/70 text-areia-800 border-areia-300/70'
+            };
+        }
+
+        function montarCardCategoriaArvore(macro, micros, ehReceita) {
+            const tema = obterTemaCategoriaOutono(macro, ehReceita);
+            const tagsHtml = (micros || [])
+                .map(mi => `<span class="inline-block ${tema.tag} text-[11px] font-medium px-2.5 py-1 rounded-lg border shadow-2xs">${escaparHtmlModal(mi)}</span>`)
+                .join(' ');
+
+            return `
+                <div class="${tema.card} p-4 rounded-2xl border space-y-3 transition hover:shadow-xs">
+                    <div class="flex justify-between items-center border-b ${tema.headerBorder} pb-2.5">
+                        <div class="flex items-center space-x-2 min-w-0">
+                            <span class="w-6 h-6 rounded-lg border ${tema.iconeBox} flex items-center justify-center shrink-0">
+                                <span class="material-icons text-xs">${tema.icone}</span>
+                            </span>
+                            <h4 class="font-display font-bold text-xs uppercase tracking-wider ${tema.titulo} truncate">${escaparHtmlModal(macro)}</h4>
+                        </div>
+                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${tema.badge} shrink-0">${micros.length} sub</span>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 pt-0.5">
+                        ${tagsHtml || '<span class="text-[11px] text-areia-400 italic">Sem microcategorias</span>'}
+                    </div>
+                </div>
+            `;
+        }
+
         function renderTelaCategorias() {
             const container = document.getElementById('listaArvoreCategorias');
             if (!container) return;
             container.innerHTML = '';
 
-            const macros = Object.keys(dadosCategorias);
-            if (macros.length === 0) {
+            const macrosDespesas = Object.keys(dadosCategorias || {});
+            const macrosReceitas = Object.keys(dadosCategoriasReceitas || {});
+
+            if (macrosDespesas.length === 0 && macrosReceitas.length === 0) {
                 container.innerHTML = `<p class="text-xs text-areia-400 italic">Nenhuma categoria sincronizada ainda.</p>`;
                 return;
             }
 
-            macros.forEach(macro => {
-                const micros = dadosCategorias[macro] || [];
-                const tagsHtml = micros.map(mi => `<span class="inline-block bg-areia-100 text-areia-800 text-[11px] font-medium px-2.5 py-1 rounded-lg border border-areia-200/70">${mi}</span>`).join(' ');
+            if (macrosDespesas.length > 0) {
+                const cardsDespHtml = macrosDespesas
+                    .map(macro => montarCardCategoriaArvore(macro, dadosCategorias[macro] || [], false))
+                    .join('');
+
                 container.innerHTML += `
-                    <div class="bg-areia-50/70 p-4 rounded-2xl border border-areia-200/80 space-y-2.5">
-                        <div class="flex justify-between items-center border-b border-areia-200/60 pb-2">
-                            <h4 class="font-display font-bold text-xs uppercase tracking-wider text-areia-900">${macro}</h4>
-                            <span class="text-[10px] font-semibold text-areia-400">${micros.length} sub</span>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-display text-xs font-bold uppercase tracking-widest text-areia-500">Saídas & Despesas</h3>
+                            <span class="text-[11px] text-areia-400 font-medium">${macrosDespesas.length} grupos</span>
                         </div>
-                        <div class="flex flex-wrap gap-1.5 pt-1">
-                            ${tagsHtml || '<span class="text-[11px] text-areia-400 italic">Sem microcategorias</span>'}
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            ${cardsDespHtml}
                         </div>
                     </div>
                 `;
-            });
+            }
+
+            if (macrosReceitas.length > 0) {
+                const cardsRecHtml = macrosReceitas
+                    .map(macro => montarCardCategoriaArvore(macro, dadosCategoriasReceitas[macro] || [], true))
+                    .join('');
+
+                container.innerHTML += `
+                    <div class="space-y-3 pt-2 border-t border-areia-100">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-display text-xs font-bold uppercase tracking-widest text-oliva-700">Entradas & Receitas</h3>
+                            <span class="text-[11px] text-oliva-600 font-medium">${macrosReceitas.length} ${macrosReceitas.length === 1 ? 'grupo' : 'grupos'}</span>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            ${cardsRecHtml}
+                        </div>
+                    </div>
+                `;
+            }
         }
 
         function alternarAbaContas(aba) {
@@ -2603,7 +2706,7 @@
                 if (containerMob) {
                     const badgeStatus = ehPendente ? ` · <span class="bg-ocre-100 px-1.5 py-0.5 rounded font-semibold text-ocre-600 text-[9px]">PENDENTE</span>` : '';
                     const botaoEfetivarMob = ehPendente ? `<button type="button" onclick="efetivarLinha('${i.id}')" title="Efetivar Lançamento" class="material-icons text-oliva-500 text-lg hover:text-oliva-700 transition active:scale-90">check_circle</button>` : '';
-                    containerMob.innerHTML += `<div class="py-3.5 flex justify-between items-center first:pt-1"><div><p class="text-xs font-semibold text-areia-800">${i.descricao}</p><p class="text-[10px] text-areia-400 mt-0.5">${dataFormatada} · <span class="bg-areia-100 px-1.5 py-0.5 rounded font-medium text-areia-800">${contaExibicao}</span> · <span class="text-areia-500">${i.macro || i.micro || (i.tipo === 'Receita' ? 'Receita · sem categoria' : '-')}</span>${badgeStatus}</p></div><div class="flex items-center space-x-3"><p class="font-display text-xs font-semibold ${sCor}">${fmtMoeda(i.valor)}</p>${botaoEfetivarMob}<button type="button" onclick="editarLinha('${i.id}')" title="Editar" class="material-icons text-areia-400 text-lg hover:text-oliva-600 transition">edit</button><button type="button" onclick="excluirLinha('${i.id}')" class="material-icons text-areia-300 text-lg hover:text-terracota-500 transition">delete_outline</button></div></div>`;
+                    containerMob.innerHTML += `<div class="py-3.5 flex justify-between items-center first:pt-1"><div><p class="text-xs font-semibold text-areia-800">${i.descricao}</p><p class="text-[10px] text-areia-400 mt-0.5">${dataFormatada} · <span class="bg-areia-100 px-1.5 py-0.5 rounded font-medium text-areia-800">${contaExibicao}</span> · <span class="text-areia-500">${i.macro || i.micro || (i.tipo === 'Receita' ? 'Receita · sem categoria' : '-')}</span>${badgeStatus}</p></div><div class="flex items-center space-x-3"><p class="font-display text-xs font-semibold ${sCor}">${fmtMoeda(i.valor)}</p>${botaoEfetivarMob}<button type="button" onclick="editarLinha('${i.id}')" title="Editar" class="material-icons text-areia-400 text-lg hover:text-oliva-600 transition">edit</button><button type="button" onclick="excluirLinha('${i.id}')" title="Excluir" class="material-icons text-areia-300 text-lg hover:text-terracota-500 transition">delete_outline</button></div></div>`;
                 }
             });
 
