@@ -1591,18 +1591,30 @@
         // 📊 CONSOLIDAÇÃO UNIFICADA E TAXA PATRIMÔNIO
         // ==========================================
         function obterTodosRegistrosUnificados() {
-            const mapaIds = new Set();
-            const todos = [];
-            [...listaExtratoGlobal, ...pendentesGlobais].forEach(item => {
-                if (item.id && !mapaIds.has(item.id)) {
-                    mapaIds.add(item.id);
-                    todos.push(item);
-                } else if (!item.id) {
-                    todos.push(item);
-                }
-            });
-            return todos;
+    const mapaUnico = new Map();
+
+    const registrarItem = (item) => {
+        if (!item) return;
+        const idLimpo = item.id !== undefined && item.id !== null ? String(item.id).trim() : "";
+        // Se tiver ID, usa o ID como texto puro; se não tiver, cria uma assinatura única
+        const chave = idLimpo !== ""
+            ? "ID_" + idLimpo
+            : `SIG_${item.dataGasto}_${item.descricao}_${parseFloat(item.valor) || 0}_${item.conta}_${item.tipo}`;
+
+        if (!mapaUnico.has(chave)) {
+            mapaUnico.set(chave, { ...item, id: idLimpo });
+        } else if (item.status === "Efetivado") {
+            // Prioriza o status mais atualizado caso o cache de pendentes esteja atrasado
+            mapaUnico.set(chave, { ...item, id: idLimpo });
         }
+    };
+
+    // Prioriza o extrato mais recente primeiro e completa com os pendentes antigos
+    (listaExtratoGlobal || []).forEach(registrarItem);
+    (pendentesGlobais || []).forEach(registrarItem);
+
+    return Array.from(mapaUnico.values());
+}
 
         function recalcularGastosAgrupadosOrcamento() {
             const localGastos = {};
