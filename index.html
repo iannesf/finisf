@@ -138,6 +138,11 @@
                 <span class="sidebar-label hidden text-xs font-semibold ml-3 truncate">Orçamento Mensal</span>
             </button>
 
+            <button type="button" onclick="selecionarMenu('pagProvisoes', 'Provisões')" id="side_pagProvisoes" title="Provisões" class="side-nav-btn w-full flex items-center justify-center px-3 py-3 rounded-xl text-areia-400 hover:text-areia-800 hover:bg-areia-50 transition">
+                <span class="material-icons text-xl shrink-0">savings</span>
+                <span class="sidebar-label hidden text-xs font-semibold ml-3 truncate">Provisões</span>
+            </button>
+
             <button type="button" onclick="selecionarMenu('pagCategorias', 'Categorias')" id="side_pagCategorias" title="Categorias" class="side-nav-btn w-full flex items-center justify-center px-3 py-3 rounded-xl text-areia-400 hover:text-areia-800 hover:bg-areia-50 transition">
                 <span class="material-icons text-xl shrink-0">bookmark_border</span>
                 <span class="sidebar-label hidden text-xs font-semibold ml-3 truncate">Categorias</span>
@@ -408,7 +413,11 @@
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                             <div>
                                 <label id="labelContaOrigem" class="block text-[11px] font-bold text-areia-400 uppercase tracking-wider mb-1">Conta / Forma de Pagamento</label>
-                                <select id="contaOrigem" required class="w-full p-3 border border-areia-200 rounded-xl text-xs bg-areia-50 font-medium text-areia-800 outline-none" onchange="autoAjustarVencimento()"></select>
+                                <select id="contaOrigem" required class="w-full p-3 border border-areia-200 rounded-xl text-xs bg-areia-50 font-medium text-areia-800 outline-none" onchange="autoAjustarVencimento(); atualizarBlocoProvisao()"></select>
+                            </div>
+                            <div id="blocoProvisaoUso" class="hidden">
+                                <label class="block text-[11px] font-bold text-areia-400 uppercase tracking-wider mb-1">Pagar com a provisão</label>
+                                <select id="provisaoUso" class="w-full p-3 border border-areia-200 rounded-xl text-xs bg-areia-50 font-medium text-areia-800 outline-none"></select>
                             </div>
                             <div id="blocoContaDestino" class="hidden">
                                 <label class="block text-[11px] font-bold text-areia-400 uppercase tracking-wider mb-1">Para onde vai o dinheiro?</label>
@@ -514,7 +523,7 @@
                                     <span class="material-icons text-sm text-ocre-600">event_available</span>
                                     <span>Provisões</span>
                                 </h3>
-                                <span id="subtotalProvisoes" class="font-display text-[11px] font-bold text-areia-800 bg-areia-100 px-2.5 py-0.5 rounded-lg">R$ 0,00</span>
+                                <span class="flex items-center space-x-2"><button type="button" onclick="selecionarMenu('pagProvisoes', 'Provisões')" class="text-xs font-semibold text-terracota-500 hover:text-terracota-600">Distribuir</button><span id="subtotalProvisoes" class="font-display text-[11px] font-bold text-areia-800 bg-areia-100 px-2.5 py-0.5 rounded-lg">R$ 0,00</span></span>
                             </div>
                             <div id="listaSaldosProvisoes" class="space-y-2 divide-y divide-areia-100"></div>
                         </div>
@@ -929,6 +938,33 @@
             <!-- ========================================== -->
             <!-- 8. PÁGINA CATEGORIAS                       -->
             <!-- ========================================== -->
+            <!-- ========================================== -->
+            <!-- PÁGINA PROVISÕES (v11)                     -->
+            <!-- ========================================== -->
+            <section id="pagProvisoes" class="hidden space-y-5">
+                <div class="bg-areia-800 p-5 md:p-6 rounded-2xl text-areia-50 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="inline-flex items-center bg-areia-900 border border-areia-500/40 rounded-full px-2 py-1 space-x-2 self-start">
+                            <button type="button" onclick="mudarMesGlobal(-1)" title="Mês anterior" class="w-7 h-7 rounded-full hover:bg-areia-800 flex items-center justify-center text-areia-200 transition"><span class="material-icons text-base">chevron_left</span></button>
+                            <span id="labelMesGlobalProvisoes" class="font-display text-xs font-bold uppercase tracking-wider text-areia-50 min-w-[130px] text-center">Dezembro 2026</span>
+                            <button type="button" onclick="mudarMesGlobal(1)" title="Próximo mês" class="w-7 h-7 rounded-full hover:bg-areia-800 flex items-center justify-center text-areia-200 transition"><span class="material-icons text-base">chevron_right</span></button>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="abrirDistribuirAporte()" class="px-4 py-2 rounded-xl bg-terracota-500 hover:bg-terracota-600 text-white text-[11px] font-bold uppercase tracking-wider">Distribuir aporte</button>
+                            <button type="button" onclick="abrirMovimentoProvisao()" class="px-4 py-2 rounded-xl bg-areia-900 hover:bg-black border border-areia-500/40 text-areia-100 text-[11px] font-bold uppercase tracking-wider">Registrar movimento</button>
+                            <button type="button" onclick="abrirEditarProvisao('')" class="px-4 py-2 rounded-xl bg-areia-900 hover:bg-black border border-areia-500/40 text-areia-100 text-[11px] font-bold uppercase tracking-wider">+ Nova provisão</button>
+                        </div>
+                    </div>
+                    <div class="flex space-x-1 bg-areia-900 rounded-xl p-1 self-start w-fit">
+                        <button type="button" id="provTab_visao" onclick="mudarAbaProvisoes('visao')" class="px-4 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wider">Visão do mês</button>
+                        <button type="button" id="provTab_plano" onclick="mudarAbaProvisoes('plano')" class="px-4 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wider">Plano de aportes</button>
+                        <button type="button" id="provTab_mov" onclick="mudarAbaProvisoes('mov')" class="px-4 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wider">Movimentos</button>
+                    </div>
+                </div>
+                <p id="provAviso" class="hidden text-xs p-3 rounded-xl bg-ocre-50 border border-ocre-200 text-ocre-700"></p>
+                <div id="provConteudo" class="space-y-5"></div>
+            </section>
+
             <section id="pagCategorias" class="hidden space-y-5">
                 <div class="bg-white p-6 rounded-2xl border border-areia-200/80 space-y-5">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-areia-100 pb-3">
@@ -1008,6 +1044,7 @@
             pagCartoes: 'Cartões de Crédito',
             pagRelatorios: 'Relatórios',
             pagOrcamento: 'Orçamento Mensal',
+            pagProvisoes: 'Provisões',
             pagCategorias: 'Categorias',
             pagLancamento: 'Novo Lançamento'
         };
@@ -1052,7 +1089,7 @@
 
         function atualizarLabelsMesGlobal() {
             const texto = `${NOMES_MESES_PT[mesSelecionadoGlobal]} ${anoSelecionadoGlobal}`;
-            ['labelMesGlobalDash', 'labelMesGlobalCartoes', 'labelMesGlobalExtrato', 'labelMesGlobalRelatorios', 'labelMesGlobalOrcamento'].forEach(id => {
+            ['labelMesGlobalDash', 'labelMesGlobalCartoes', 'labelMesGlobalExtrato', 'labelMesGlobalRelatorios', 'labelMesGlobalOrcamento', 'labelMesGlobalProvisoes'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.textContent = texto;
             });
@@ -1077,6 +1114,7 @@
             filtrarExtrato(ultimoFiltroFluxo);
             renderTelaRelatorios();
             renderTelaOrcamentos();
+            if (typeof renderTelaProvisoes === 'function') renderTelaProvisoes();
             garantirMesesCarregados();
         }
 
@@ -1096,6 +1134,7 @@
             filtrarExtrato(ultimoFiltroFluxo);
             renderTelaRelatorios();
             renderTelaOrcamentos();
+            if (typeof renderTelaProvisoes === 'function') renderTelaProvisoes();
             garantirMesesCarregados();
         }
 
@@ -1365,7 +1404,7 @@
         let fluxoAtual = 'Despesa'; let isParcelado = false; let isRecorrente = false;
         let destinoPosSalvar = 'extrato';
         // ===== Metas e regras (guardadas na aba Config da planilha) =====
-        const CONFIG_PADRAO = { META_RESERVA_MESES: '12', META_TAXA_POUPANCA: '15', MESES_CUSTO_VIDA: '3', CONTAS_RESERVA: 'Reserva Financeira|Reserva Turbo', CATS_CUSTO_VIDA: '', CATS_RECEITA_BASE: '' };
+        const CONFIG_PADRAO = { META_RESERVA_MESES: '12', META_TAXA_POUPANCA: '15', MESES_CUSTO_VIDA: '3', CONTAS_RESERVA: 'Reserva Financeira|Reserva Turbo', CATS_CUSTO_VIDA: '', CATS_RECEITA_BASE: '', CONTA_PROVISOES: '' };
         let configApp = Object.assign({}, CONFIG_PADRAO, (() => { try { return JSON.parse(localStorage.getItem('cache_config_app') || '{}') || {}; } catch (e) { return {}; } })());
         function cfgNum(chave) { const n = parseFloat(String(configApp[chave]).replace(',', '.')); return isFinite(n) ? n : parseFloat(CONFIG_PADRAO[chave]); }
         function cfgLista(chave) { return String(configApp[chave] || '').split('|').map(s => s.trim()).filter(Boolean); }
@@ -1454,7 +1493,7 @@
             if (r && r.result === "success") {
                 fila.shift(); salvarFila(fila); invalidarPeriodos();
                 if (fila.length > 0) setTimeout(processarFilaOffline, 300);
-                else sincronizarConfiguracoesPlanilha();
+                else { sincronizarConfiguracoesPlanilha(); carregarProvisoes(); }
                 return;
             }
             const msg = (r && r.message) || '';
@@ -1519,6 +1558,7 @@
                     saldosVivosContas = JSON.parse(localStorage.getItem('cache_saldos')) || {};
                 }
                 
+                if (!provCarregadoSessao) { provCarregadoSessao = true; setTimeout(() => carregarProvisoes(), 400); }
                 if (r.config && typeof r.config === 'object') {
                     configApp = Object.assign({}, CONFIG_PADRAO, r.config);
                     try { localStorage.setItem('cache_config_app', JSON.stringify(configApp)); } catch (e) {}
@@ -3744,6 +3784,7 @@
             if(id === 'pagExtrato') { resgatarLimiteEDecorar(); filtrarExtrato(ultimoFiltroFluxo); puxarExtratoReal(true); }
             if(id === 'pagDashboard') { sincronizarConfiguracoesPlanilha(); puxarExtratoReal(true); }
             if(id === 'pagOrcamento') renderTelaOrcamentos();
+            if(id === 'pagProvisoes') abrirPaginaProvisoes();
             if(id === 'pagContas') renderTelaSaldos();
             if(id === 'pagCartoes') { renderTelaCartoes(); puxarExtratoReal(true); }
             if(id === 'pagRelatorios') { renderTelaRelatorios(); puxarExtratoReal(true); }
@@ -4361,6 +4402,7 @@
                 atualizarStatusPorData();
                 autoAjustarVencimento();
             }
+            atualizarBlocoProvisao();
         }
 
         function toggleParcelado() { isParcelado = !isParcelado; if (isParcelado) isRecorrente = false; atualizarBotoesOpcoes(); calcularPreviaParcela(); }
@@ -4449,6 +4491,7 @@
                 dataFatura: dataFaturaIso, parcelado: vaiParcelar ? "SIM" : "NÃO",
                 qtdParcelas: String(qtdParcelasEnviar), recorrente: vaiRecorrer ? "SIM" : "NÃO",
                 status: document.getElementById('statusInput').value,
+                tag: tagProvisaoDoFormulario(),
                 idCliente: gerarIdCliente()
             };
 
@@ -4511,11 +4554,389 @@
                 invalidarPeriodos();
                 sincronizarConfiguracoesPlanilha();
                 puxarExtratoReal(true);
+                carregarProvisoes();
                 if(destinoPosSalvar === 'extrato') {
                     selecionarMenu('pagExtrato', 'Transações');
                 }
             } else { alert("Erro: " + (r ? r.message : "Servidor")); }
         };
+
+        // ==========================================
+        // 🧰 PÁGINA PROVISÕES (v11)
+        // Provisões são "envelopes" dentro de UMA conta (a caixinha). Saldo da provisão =
+        // Σ movimentos (saldo inicial + aportes − utilizações) − Σ despesas lançadas com TAG "PROV|<nome>"
+        // ==========================================
+        const PROV_SEM_DESTINO = 'Sem destinação';
+        let provDados = (() => { try { return JSON.parse(localStorage.getItem('cache_provisoes') || 'null') || { provisoes: [], plano: [], movimentos: [], usos: [] }; } catch (e) { return { provisoes: [], plano: [], movimentos: [], usos: [] }; } })();
+        let provAba = 'visao';
+        let provJanelaPlano = 0; // deslocamento (em meses) da janela do plano
+        let provCarregadoSessao = false;
+        let provSeq = 0;
+
+        function provPad(n) { return String(n).padStart(2, '0'); }
+        function provYmSelecionado() { return anoSelecionadoGlobal + '-' + provPad(mesSelecionadoGlobal + 1); }
+        function provSomaMes(ym, delta) { const [a, m] = ym.split('-').map(Number); const d = new Date(a, m - 1 + delta, 1); return d.getFullYear() + '-' + provPad(d.getMonth() + 1); }
+        function provRotuloMes(ym) { const [a, m] = ym.split('-').map(Number); return NOMES_MESES_PT[m - 1].slice(0, 3) + '/' + String(a).slice(2); }
+        function provArred(v) { return Math.round((Number(v) || 0) * 100) / 100; }
+        function provNormNome(s) { return String(s || '').toUpperCase().normalize('NFD').replace(/[^A-Z]/g, ''); }
+        function provHojeBr() { return isoParaDataBr(obterDataHojeIsoLocal()); }
+
+        function contaCaixinha() {
+            const cfg = String(configApp.CONTA_PROVISOES || '').trim();
+            if (cfg) return cfg;
+            const achada = (bancoContas || []).find(c => provNormNome(c.nome).indexOf('PROVI') === 0);
+            return achada ? achada.nome : '';
+        }
+        function provAtivas() {
+            return (provDados.provisoes || []).filter(p => !p.arquivada).slice().sort((a, b) => {
+                const sa = a.nome === PROV_SEM_DESTINO ? 1 : 0, sb = b.nome === PROV_SEM_DESTINO ? 1 : 0;
+                return sa - sb || (a.ordem - b.ordem);
+            });
+        }
+        function provPorNome(nome) { return (provDados.provisoes || []).find(p => p.nome === nome); }
+
+        // Valores de uma provisão num mês: anterior, aportado, utilizado, saldo
+        function provResumo(nome, ym) {
+            let anterior = 0, aportado = 0, utilizado = 0, total = 0;
+            (provDados.movimentos || []).forEach(m => {
+                if (m.prov !== nome) return;
+                const liq = (m.entrada || 0) - (m.saida || 0);
+                total += liq;
+                if (m.mes < ym) anterior += liq;
+                else if (m.mes === ym) { if (m.tipo === 'Utilização') utilizado -= liq; else aportado += liq; }
+            });
+            (provDados.usos || []).forEach(u => {
+                if (u.prov !== nome) return;
+                total -= u.valor;
+                if (u.mes < ym) anterior -= u.valor; else if (u.mes === ym) utilizado += u.valor;
+            });
+            return { anterior: provArred(anterior), aportado: provArred(aportado), utilizado: provArred(utilizado), saldo: provArred(anterior + aportado - utilizado), saldoTotal: provArred(total) };
+        }
+        function provPlanoMes(nome, ym) { const x = (provDados.plano || []).find(p => p.prov === nome && p.mes === ym); return x ? x.valor : 0; }
+        function provAporteRecebido(ym) {
+            const cx = contaCaixinha(); if (!cx) return null;
+            let soma = 0;
+            obterTodosRegistrosUnificados().forEach(i => {
+                if (i.status === 'Pendente') return;
+                const p = String(i.dataGasto || '').split('/'); if (p.length !== 3 || (p[2] + '-' + p[1]) !== ym) return;
+                if (i.tipo === 'Transferência' && i.contaDestino === cx && i.conta !== cx) soma += i.valor;
+                else if (i.tipo === 'Receita' && i.conta === cx) soma += i.valor;
+            });
+            return provArred(soma);
+        }
+        function provTotalDistribuido(ym) {
+            let s = 0;
+            (provDados.movimentos || []).forEach(m => { if (m.mes === ym && m.tipo === 'Aporte') s += (m.entrada || 0) - (m.saida || 0); });
+            return provArred(s);
+        }
+
+        // ----- comunicação -----
+        function provEnviar(params, aoTerminar) {
+            const nomeCb = 'provCb_' + (++provSeq) + '_' + Date.now();
+            const script = document.createElement('script');
+            let feito = false;
+            const fim = (r) => { if (feito) return; feito = true; delete window[nomeCb]; script.remove(); aoTerminar(r); };
+            window[nomeCb] = fim;
+            script.onerror = () => fim({ result: 'error', message: 'Sem conexão com o servidor.' });
+            setTimeout(() => fim({ result: 'error', message: 'O servidor demorou para responder. Confira se gravou antes de tentar de novo.' }), 25000);
+            script.src = WEB_APP_URL + '?' + new URLSearchParams({ pin: meuPin, ...params, callback: nomeCb, t: Date.now() }).toString();
+            document.body.appendChild(script);
+        }
+        function carregarProvisoes(aoTerminar) {
+            if (!navigator.onLine) { renderTelaProvisoes(); atualizarBlocoProvisao(); if (aoTerminar) aoTerminar(false); return; }
+            provEnviar({ acao: 'puxarProvisoes' }, r => {
+                if (r && r.result === 'success') {
+                    provDados = { provisoes: r.provisoes || [], plano: r.plano || [], movimentos: r.movimentos || [], usos: r.usos || [] };
+                    provCarregadoSessao = true;
+                    try { localStorage.setItem('cache_provisoes', JSON.stringify(provDados)); } catch (e) {}
+                    if (r.config && typeof r.config === 'object') configApp = Object.assign({}, configApp, r.config);
+                }
+                renderTelaProvisoes(); atualizarBlocoProvisao();
+                if (aoTerminar) aoTerminar(!!(r && r.result === 'success'));
+            });
+        }
+        function abrirPaginaProvisoes() { renderTelaProvisoes(); carregarProvisoes(); puxarExtratoReal(true); }
+        function provAposGravar(r, fechar) {
+            if (r && r.result === 'success') { if (fechar) fechar(); carregarProvisoes(); }
+            else alert('Não gravou: ' + (r ? r.message : 'sem resposta'));
+        }
+
+        function mudarAbaProvisoes(aba) { provAba = aba; renderTelaProvisoes(); }
+
+        // ----- tela -----
+        function renderTelaProvisoes() {
+            const raiz = document.getElementById('provConteudo'); if (!raiz) return;
+            ['visao', 'plano', 'mov'].forEach(a => {
+                const b = document.getElementById('provTab_' + a); if (!b) return;
+                b.className = 'px-4 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wider ' + (a === provAba ? 'bg-white text-areia-900' : 'text-areia-200 hover:text-white');
+            });
+            const aviso = document.getElementById('provAviso');
+            const cx = contaCaixinha();
+            if (aviso) {
+                if (!cx) { aviso.classList.remove('hidden'); aviso.textContent = 'Não achei a conta da caixinha. Abra "+ Nova provisão" ou configure a chave CONTA_PROVISOES na aba Config da planilha com o nome exato da conta.'; }
+                else if (!(provDados.provisoes || []).length) { aviso.classList.remove('hidden'); aviso.textContent = 'Nenhuma provisão cadastrada ainda. Rode a função importarProvisoesIniciais no Apps Script ou crie a primeira em "+ Nova provisão".'; }
+                else aviso.classList.add('hidden');
+            }
+            if (provAba === 'plano') raiz.innerHTML = htmlPlanoProvisoes();
+            else if (provAba === 'mov') raiz.innerHTML = htmlMovimentosProvisoes();
+            else raiz.innerHTML = htmlVisaoProvisoes();
+        }
+
+        function provCelula(v, cor) { return `<td class="py-3 px-3 text-right text-xs ${cor || 'text-areia-800'}">${provArred(v) === 0 ? '<span class="text-areia-300">–</span>' : fmtMoeda(v)}</td>`; }
+
+        function provLinhaTipo(nome) { const p = provPorNome(nome); return p && p.tipo ? p.tipo : ''; }
+
+        function htmlVisaoProvisoes() {
+            const ym = provYmSelecionado();
+            const cx = contaCaixinha();
+            const recebido = provAporteRecebido(ym);
+            const distribuido = provTotalDistribuido(ym);
+            const ativas = provAtivas();
+            let somaSaldos = 0, tAnt = 0, tAp = 0, tUso = 0, tPlano = 0;
+            const linhas = ativas.map(p => {
+                const r = provResumo(p.nome, ym); const plano = provPlanoMes(p.nome, ym);
+                somaSaldos += r.saldoTotal; tAnt += r.anterior; tAp += r.aportado; tUso += r.utilizado; tPlano += plano;
+                const pct = p.meta > 0 ? Math.max(0, Math.min(100, r.saldo / p.meta * 100)) : 0;
+                const falta = p.meta > 0 ? Math.max(0, p.meta - r.saldo) : 0;
+                const meta = p.meta > 0 ? `<div class="w-24 h-1.5 bg-areia-100 rounded-full overflow-hidden mt-1 ml-auto"><div class="h-full bg-oliva-500" style="width:${pct.toFixed(0)}%"></div></div><p class="text-[10px] text-areia-400 mt-0.5">meta ${fmtMoeda(p.meta)} · falta ${fmtMoeda(falta)}</p>` : '<span class="text-areia-300">–</span>';
+                const sem = p.nome === PROV_SEM_DESTINO;
+                return `<tr class="border-t border-areia-100">
+                    <td class="py-3 px-3"><p class="text-xs font-semibold text-areia-900">${escaparHtmlModal(p.nome)}</p><p class="text-[10px] text-areia-400">${escaparHtmlModal(p.tipo || '')}</p></td>
+                    ${provCelula(r.anterior)}${provCelula(r.aportado, 'text-oliva-700')}${provCelula(r.utilizado, 'text-terracota-600')}
+                    <td class="py-3 px-3 text-right text-xs font-bold ${r.saldo < 0 ? 'text-terracota-600' : 'text-areia-900'}">${fmtMoeda(r.saldo)}</td>
+                    ${provCelula(plano, 'text-areia-500')}
+                    <td class="py-3 px-3 text-right">${meta}</td>
+                    <td class="py-3 px-2 text-right whitespace-nowrap">
+                        <button type="button" onclick='abrirMovimentoProvisao(${JSON.stringify(p.nome)})' title="Registrar movimento" class="material-icons text-areia-400 hover:text-oliva-600 text-lg">swap_horiz</button>
+                        <button type="button" onclick='abrirEditarProvisao(${JSON.stringify(p.nome)})' title="Editar" class="material-icons text-areia-400 hover:text-oliva-600 text-lg">edit</button>
+                    </td></tr>`;
+            }).join('');
+            const saldoCx = cx ? (saldosVivosContas[cx] || 0) : null;
+            const dif = saldoCx === null ? null : provArred(saldoCx - somaSaldos);
+            const aDistribuir = recebido === null ? null : provArred(recebido - distribuido);
+            const card = (titulo, valor, sub, cor) => `<div class="bg-white p-4 rounded-2xl border border-areia-200/80"><p class="text-[10px] font-bold uppercase tracking-wider text-areia-400">${titulo}</p><p class="font-display text-lg font-bold ${cor || 'text-areia-900'} mt-1">${valor}</p><p class="text-[10px] text-areia-400 mt-0.5">${sub || ''}</p></div>`;
+            const cards = `<div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                ${card('Aporte recebido no mês', recebido === null ? '–' : fmtMoeda(recebido), cx ? 'transferido para ' + escaparHtmlModal(cx) : 'conta não definida')}
+                ${card('Já distribuído', fmtMoeda(distribuido), 'entre as provisões')}
+                ${card('A distribuir', aDistribuir === null ? '–' : fmtMoeda(aDistribuir), aDistribuir > 0.009 ? 'ainda sem destino' : (aDistribuir < -0.009 ? 'distribuído a mais que o recebido' : 'tudo distribuído'), aDistribuir > 0.009 ? 'text-terracota-600' : (aDistribuir < -0.009 ? 'text-ocre-600' : 'text-oliva-700'))}
+                ${card('Caixinha × provisões', dif === null ? '–' : (Math.abs(dif) < 0.01 ? 'Conferido' : fmtMoeda(dif)), dif === null ? '' : `caixinha ${fmtMoeda(saldoCx)} · provisões ${fmtMoeda(somaSaldos)}`, dif !== null && Math.abs(dif) >= 0.01 ? 'text-ocre-600' : 'text-oliva-700')}
+            </div>`;
+            const botaoAjuste = (dif !== null && Math.abs(dif) >= 0.01) ? `<div class="flex flex-wrap items-center justify-between gap-2 bg-ocre-50 border border-ocre-200 rounded-xl p-3 text-xs text-ocre-700"><span>A caixinha tem ${fmtMoeda(Math.abs(dif))} ${dif > 0 ? 'a mais' : 'a menos'} que a soma das provisões.</span><button type="button" onclick="ajustarDiferencaProvisoes(${dif})" class="px-3 py-1.5 rounded-lg bg-ocre-600 text-white text-[10px] font-bold uppercase tracking-wider">Lançar a diferença em "${PROV_SEM_DESTINO}"</button></div>` : '';
+            const arquivadas = (provDados.provisoes || []).filter(p => p.arquivada);
+            const htmlArq = arquivadas.length ? `<div class="bg-white p-4 rounded-2xl border border-areia-200/80"><p class="text-[10px] font-bold uppercase tracking-wider text-areia-400 mb-2">Arquivadas</p>${arquivadas.map(p => `<span class="inline-flex items-center space-x-1 mr-2 mb-1 text-xs bg-areia-100 rounded-lg px-2 py-1">${escaparHtmlModal(p.nome)}<button type="button" onclick='arquivarProvisao(${JSON.stringify(p.nome)}, false)' title="Desarquivar" class="material-icons text-sm ml-1 text-areia-500 hover:text-oliva-600">unarchive</button></span>`).join('')}</div>` : '';
+            return `${cards}${botaoAjuste}
+                <div class="bg-white rounded-2xl border border-areia-200/80 overflow-x-auto"><table class="w-full min-w-[720px]">
+                <thead><tr class="text-[10px] font-bold uppercase tracking-wider text-areia-400"><th class="py-3 px-3 text-left">Provisão</th><th class="py-3 px-3 text-right">Mês anterior</th><th class="py-3 px-3 text-right">Aportado</th><th class="py-3 px-3 text-right">Utilizado</th><th class="py-3 px-3 text-right">Saldo</th><th class="py-3 px-3 text-right">Plano do mês</th><th class="py-3 px-3 text-right">Meta</th><th></th></tr></thead>
+                <tbody>${linhas || '<tr><td colspan="8" class="py-6 text-center text-xs text-areia-400">Sem provisões.</td></tr>'}</tbody>
+                <tfoot><tr class="border-t-2 border-areia-200 font-bold">
+                    <td class="py-3 px-3 text-xs uppercase">Total</td>${provCelula(tAnt)}${provCelula(tAp, 'text-oliva-700')}${provCelula(tUso, 'text-terracota-600')}<td class="py-3 px-3 text-right text-xs">${fmtMoeda(provArred(tAnt + tAp - tUso))}</td>${provCelula(tPlano, 'text-areia-500')}<td></td><td></td></tr></tfoot></table></div>${htmlArq}`;
+        }
+
+        // ----- plano de aportes -----
+        function provMesesJanela() { const ini = provSomaMes(provYmSelecionado(), provJanelaPlano); const l = []; for (let i = 0; i < 12; i++) l.push(provSomaMes(ini, i)); return l; }
+        function mudarJanelaPlano(d) { provJanelaPlano += d; renderTelaProvisoes(); }
+        function htmlPlanoProvisoes() {
+            const meses = provMesesJanela();
+            const ativas = provAtivas().filter(p => p.nome !== PROV_SEM_DESTINO);
+            const totais = meses.map(m => ativas.reduce((s, p) => s + provPlanoMes(p.nome, m), 0));
+            const linhas = ativas.map((p, ix) => `<tr class="border-t border-areia-100">
+                <td class="py-2 px-3 text-xs font-semibold text-areia-900 whitespace-nowrap sticky left-0 bg-white">${escaparHtmlModal(p.nome)}</td>
+                ${meses.map(m => `<td class="py-1.5 px-1"><input type="text" inputmode="decimal" data-prov="${escaparHtmlModal(p.nome)}" data-mes="${m}" value="${provPlanoMes(p.nome, m) ? String(provPlanoMes(p.nome, m)).replace('.', ',') : ''}" onchange="salvarCelulaPlano(this)" class="w-16 p-1.5 border border-areia-200 rounded-lg text-xs text-right"></td>`).join('')}
+                <td class="py-2 px-2"><button type="button" onclick='repetirPlanoProvisao(${JSON.stringify(p.nome)})' title="Repetir o 1º valor da janela nos demais meses" class="material-icons text-areia-400 hover:text-oliva-600 text-lg">east</button></td></tr>`).join('');
+            return `<div class="bg-white rounded-2xl border border-areia-200/80 p-4 space-y-3">
+                <div class="flex items-center justify-between"><p class="text-xs text-areia-500">É assim que você pretende dividir o aporte de cada mês. Na hora de distribuir, o valor já vem preenchido.</p>
+                <div class="flex space-x-1"><button type="button" onclick="mudarJanelaPlano(-6)" class="material-icons text-areia-500 hover:text-areia-900">chevron_left</button><button type="button" onclick="mudarJanelaPlano(6)" class="material-icons text-areia-500 hover:text-areia-900">chevron_right</button></div></div>
+                <div class="overflow-x-auto"><table class="min-w-full"><thead><tr class="text-[10px] font-bold uppercase tracking-wider text-areia-400"><th class="py-2 px-3 text-left sticky left-0 bg-white">Provisão</th>${meses.map(m => `<th class="py-2 px-1 text-center">${provRotuloMes(m)}</th>`).join('')}<th></th></tr></thead>
+                <tbody>${linhas}</tbody>
+                <tfoot><tr class="border-t-2 border-areia-200 font-bold"><td class="py-2 px-3 text-xs uppercase sticky left-0 bg-white">Total</td>${totais.map(t => `<td class="py-2 px-1 text-center text-[11px]">${fmtMoedaInt ? fmtMoedaInt(t) : fmtMoeda(t)}</td>`).join('')}<td></td></tr></tfoot></table></div></div>`;
+        }
+        function provLerNumero(txt) { const t = String(txt || '').replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'); const n = parseFloat(t); return isFinite(n) && n > 0 ? provArred(n) : 0; }
+        function provAtualizarPlanoLocal(prov, mes, valor) {
+            provDados.plano = (provDados.plano || []).filter(x => !(x.prov === prov && x.mes === mes));
+            if (valor > 0) provDados.plano.push({ prov, mes, valor });
+        }
+        function salvarCelulaPlano(el) {
+            const prov = el.dataset.prov, mes = el.dataset.mes, v = provLerNumero(el.value);
+            provAtualizarPlanoLocal(prov, mes, v);
+            provEnviar({ acao: 'salvarPlanoProvisoes', prov, valores: JSON.stringify({ [mes]: v }) }, r => { if (!r || r.result !== 'success') alert('Não gravou o plano: ' + (r ? r.message : 'sem resposta')); else { try { localStorage.setItem('cache_provisoes', JSON.stringify(provDados)); } catch (e) {} } });
+        }
+        function repetirPlanoProvisao(prov) {
+            const meses = provMesesJanela(); const v = provPlanoMes(prov, meses[0]);
+            if (!(v > 0)) { alert('Preencha primeiro o valor do primeiro mês da janela (' + provRotuloMes(meses[0]) + ').'); return; }
+            const valores = {}; meses.forEach(m => { valores[m] = v; provAtualizarPlanoLocal(prov, m, v); });
+            provEnviar({ acao: 'salvarPlanoProvisoes', prov, valores: JSON.stringify(valores) }, r => provAposGravar(r));
+            renderTelaProvisoes();
+        }
+
+        // ----- movimentos -----
+        function htmlMovimentosProvisoes() {
+            const ym = provYmSelecionado();
+            const itens = [];
+            (provDados.movimentos || []).filter(m => m.mes === ym).forEach(m => itens.push({ data: m.data, prov: m.prov, tipo: m.tipo, entrada: m.entrada, saida: m.saida, desc: m.desc, id: m.id, manual: true }));
+            (provDados.usos || []).filter(u => u.mes === ym).forEach(u => itens.push({ data: u.data, prov: u.prov, tipo: 'Utilização', entrada: 0, saida: u.valor, desc: u.desc, id: u.id, manual: false }));
+            itens.sort((a, b) => String(a.data).split('/').reverse().join('').localeCompare(String(b.data).split('/').reverse().join('')));
+            const linhas = itens.map(i => `<tr class="border-t border-areia-100"><td class="py-2.5 px-3 text-xs text-areia-500 whitespace-nowrap">${escaparHtmlModal(i.data)}</td><td class="py-2.5 px-3 text-xs font-semibold text-areia-900">${escaparHtmlModal(i.prov)}</td><td class="py-2.5 px-3 text-xs text-areia-500">${i.manual ? escaparHtmlModal(i.tipo) : 'Lançamento'}</td><td class="py-2.5 px-3 text-right text-xs text-oliva-700">${i.entrada ? fmtMoeda(i.entrada) : ''}</td><td class="py-2.5 px-3 text-right text-xs text-terracota-600">${i.saida ? fmtMoeda(i.saida) : ''}</td><td class="py-2.5 px-3 text-xs text-areia-500">${escaparHtmlModal(i.desc || '')}</td><td class="py-2.5 px-2 text-right">${i.manual ? `<button type="button" onclick='excluirMovProvisao(${JSON.stringify(i.id)})' title="Excluir" class="material-icons text-areia-300 hover:text-terracota-500 text-lg">delete_outline</button>` : ''}</td></tr>`).join('');
+            return `<div class="bg-white rounded-2xl border border-areia-200/80 overflow-x-auto"><table class="w-full min-w-[640px]"><thead><tr class="text-[10px] font-bold uppercase tracking-wider text-areia-400"><th class="py-3 px-3 text-left">Data</th><th class="py-3 px-3 text-left">Provisão</th><th class="py-3 px-3 text-left">Tipo</th><th class="py-3 px-3 text-right">Entrada</th><th class="py-3 px-3 text-right">Saída</th><th class="py-3 px-3 text-left">Descrição</th><th></th></tr></thead><tbody>${linhas || '<tr><td colspan="7" class="py-6 text-center text-xs text-areia-400">Nenhum movimento neste mês.</td></tr>'}</tbody></table></div>`;
+        }
+        function excluirMovProvisao(id) {
+            if (!confirm('Excluir este movimento?')) return;
+            provEnviar({ acao: 'excluirMovProvisao', id }, r => provAposGravar(r));
+        }
+
+        // ----- modais -----
+        function provModal(id, titulo, corpo, aoSalvar, textoBotao) {
+            const velho = document.getElementById(id); if (velho) velho.remove();
+            const modal = document.createElement('div');
+            modal.id = id; modal.className = 'fixed inset-0 z-[100] bg-black/50 flex items-center justify-center p-4';
+            modal.innerHTML = `<div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 space-y-4" role="dialog" aria-modal="true">
+                <div class="flex justify-between items-center"><h3 class="font-display text-lg font-bold text-areia-900">${titulo}</h3><button type="button" data-fechar class="material-icons text-areia-400 hover:text-areia-700">close</button></div>
+                ${corpo}
+                <button type="button" data-salvar class="w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider text-white bg-terracota-500 hover:bg-terracota-600">${textoBotao || 'Salvar'}</button></div>`;
+            document.body.appendChild(modal);
+            const fechar = () => modal.remove();
+            modal.querySelector('[data-fechar]').onclick = fechar;
+            modal.querySelector('[data-salvar]').onclick = () => aoSalvar(modal, fechar);
+            if (typeof ativarCalendarios === 'function') ativarCalendarios();
+            return modal;
+        }
+        const PROV_INPUT = 'mt-1 w-full p-3 border border-areia-200 rounded-xl text-sm font-normal';
+        const PROV_LABEL = 'block text-[10px] font-bold uppercase text-areia-400';
+
+        function abrirEditarProvisao(nome) {
+            const p = nome ? provPorNome(nome) : null;
+            const travado = nome === PROV_SEM_DESTINO;
+            const tipos = ['Recorrente', 'Temporária', 'Ciclo anual', 'Não sei'];
+            const corpo = `
+                <label class="${PROV_LABEL}">Nome<input id="pvNome" value="${escaparHtmlModal(p ? p.nome : '')}" ${travado ? 'disabled' : ''} class="${PROV_INPUT}"></label>
+                <label class="${PROV_LABEL}">Tipo<select id="pvTipo" ${travado ? 'disabled' : ''} class="${PROV_INPUT}">${tipos.map(t => `<option ${p && p.tipo === t ? 'selected' : ''}>${t}</option>`).join('')}${travado ? '<option selected>Sem destinação</option>' : ''}</select></label>
+                <label class="${PROV_LABEL}">Meta / 1º objetivo (R$, opcional)<input id="pvMeta" inputmode="decimal" value="${p && p.meta ? String(p.meta).replace('.', ',') : ''}" class="${PROV_INPUT}"></label>
+                <label class="${PROV_LABEL}">Observações<input id="pvObs" value="${escaparHtmlModal(p ? p.obs || '' : '')}" class="${PROV_INPUT}"></label>
+                ${p && !travado ? '<button type="button" id="pvArq" class="text-xs font-semibold text-terracota-600">Arquivar esta provisão</button>' : ''}`;
+            const modal = provModal('modalProvisao', p ? 'Editar provisão' : 'Nova provisão', corpo, (m, fechar) => {
+                const novo = m.querySelector('#pvNome').value.trim();
+                if (!novo) { alert('Informe o nome.'); return; }
+                if (novo.indexOf('|') !== -1) { alert('O nome não pode ter o caractere |.'); return; }
+                const params = { acao: 'salvarProvisao', nome: novo, tipo: travado ? 'Sem destinação' : m.querySelector('#pvTipo').value, meta: provLerNumero(m.querySelector('#pvMeta').value), obs: m.querySelector('#pvObs').value };
+                if (p) params.nomeAnterior = p.nome;
+                provEnviar(params, r => provAposGravar(r, fechar));
+            });
+            const arq = modal.querySelector('#pvArq');
+            if (arq) arq.onclick = () => {
+                const r = provResumo(nome, provYmSelecionado());
+                if (Math.abs(r.saldoTotal) >= 0.01 && !confirm('Esta provisão ainda tem saldo de ' + formatarBrl(r.saldoTotal) + '. Arquivar mesmo assim?')) return;
+                arquivarProvisao(nome, true); modal.remove();
+            };
+        }
+        function arquivarProvisao(nome, arquivar) {
+            provEnviar({ acao: 'arquivarProvisao', nome, arquivar: arquivar ? 'SIM' : 'NAO' }, r => provAposGravar(r));
+        }
+
+        function abrirDistribuirAporte() {
+            const ym = provYmSelecionado();
+            const ativas = provAtivas();
+            if (!ativas.length) { alert('Cadastre as provisões primeiro.'); return; }
+            const recebido = provAporteRecebido(ym);
+            const jaDistrib = provTotalDistribuido(ym);
+            const hojeYm = obterDataHojeIsoLocal().slice(0, 7);
+            const dataPadrao = ym === hojeYm ? provHojeBr() : '01/' + ym.slice(5) + '/' + ym.slice(0, 4);
+            const linhas = ativas.map((p, i) => {
+                const aportadoMes = provResumo(p.nome, ym).aportado;
+                const sugerido = Math.max(0, provArred(provPlanoMes(p.nome, ym) - aportadoMes));
+                return `<div class="flex items-center justify-between gap-3"><div class="min-w-0"><p class="text-xs font-semibold text-areia-900 truncate">${escaparHtmlModal(p.nome)}</p><p class="text-[10px] text-areia-400">plano ${fmtMoeda(provPlanoMes(p.nome, ym))} · já aportado ${fmtMoeda(aportadoMes)}</p></div>
+                    <input type="text" inputmode="decimal" data-i="${i}" value="${sugerido ? String(sugerido).replace('.', ',') : ''}" placeholder="0,00" class="pvDist w-28 p-2 border border-areia-200 rounded-lg text-sm text-right"></div>`;
+            }).join('');
+            const corpo = `
+                <p class="text-xs text-areia-500">${recebido === null ? '' : `Recebido na caixinha em ${provRotuloMes(ym)}: <strong>${formatarBrl(recebido)}</strong>. `}Já distribuído: <strong>${formatarBrl(jaDistrib)}</strong>.</p>
+                <label class="${PROV_LABEL}">Data do aporte<input id="pvDistData" type="text" data-calendario inputmode="numeric" maxlength="10" value="${dataPadrao}" oninput="mascaraData(this)" class="${PROV_INPUT}"></label>
+                <div class="space-y-2.5">${linhas}</div>
+                <p id="pvDistTotal" class="text-xs font-semibold text-areia-600"></p>`;
+            const modal = provModal('modalDistribuir', 'Distribuir aporte de ' + provRotuloMes(ym), corpo, (m, fechar) => {
+                const dataBr = m.querySelector('#pvDistData').value;
+                if (!dataBrParaIso(dataBr)) { alert('Data inválida. Use DD/MM/AAAA.'); return; }
+                const movs = [];
+                m.querySelectorAll('.pvDist').forEach(inp => { const v = provLerNumero(inp.value); if (v > 0) movs.push({ prov: ativas[+inp.dataset.i].nome, tipo: 'Aporte', entrada: v, saida: 0, data: dataBr, mes: ym, desc: 'Aporte de ' + provRotuloMes(ym) }); });
+                if (!movs.length) { alert('Informe ao menos um valor.'); return; }
+                const btn = m.querySelector('[data-salvar]'); btn.disabled = true; btn.textContent = 'Gravando...';
+                provEnviar({ acao: 'registrarMovProvisao', lote: loteProv, movs: JSON.stringify(movs) }, r => { btn.disabled = false; btn.textContent = 'Salvar'; provAposGravar(r, fechar); });
+            }, 'Gravar distribuição');
+            const loteProv = gerarIdCliente();
+            const atualizar = () => {
+                let soma = 0; modal.querySelectorAll('.pvDist').forEach(i => soma += provLerNumero(i.value));
+                const el = modal.querySelector('#pvDistTotal');
+                let txt = 'Total distribuído agora: ' + formatarBrl(soma);
+                if (recebido !== null) { const resto = provArred(recebido - jaDistrib - soma); txt += resto === 0 ? ' · tudo distribuído' : (resto > 0 ? ' · ainda faltam ' + formatarBrl(resto) : ' · passou ' + formatarBrl(-resto) + ' do recebido'); }
+                el.textContent = txt;
+            };
+            modal.querySelectorAll('.pvDist').forEach(i => i.addEventListener('input', atualizar)); atualizar();
+        }
+
+        function abrirMovimentoProvisao(nomePre) {
+            const ativas = provAtivas();
+            if (!ativas.length) { alert('Cadastre as provisões primeiro.'); return; }
+            const ym = provYmSelecionado();
+            const opts = (sel) => ativas.map(p => `<option ${p.nome === sel ? 'selected' : ''}>${escaparHtmlModal(p.nome)}</option>`).join('');
+            const corpo = `
+                <label class="${PROV_LABEL}">O que aconteceu?<select id="mvTipo" class="${PROV_INPUT}"><option value="uso">Utilizei (saiu da provisão)</option><option value="aporte">Aporte avulso (entrou na provisão)</option><option value="transf">Transferir entre provisões</option><option value="inicial">Saldo inicial</option></select></label>
+                <label class="${PROV_LABEL}"><span id="mvLblOrigem">Provisão</span><select id="mvProv" class="${PROV_INPUT}">${opts(nomePre || '')}</select></label>
+                <label id="mvBlocoDestino" class="${PROV_LABEL} hidden">Para a provisão<select id="mvDestino" class="${PROV_INPUT}">${opts('')}</select></label>
+                <label class="${PROV_LABEL}">Valor (R$)<input id="mvValor" inputmode="decimal" placeholder="0,00" class="${PROV_INPUT}"></label>
+                <label class="${PROV_LABEL}">Data<input id="mvData" type="text" data-calendario inputmode="numeric" maxlength="10" value="${provHojeBr()}" oninput="mascaraData(this)" class="${PROV_INPUT}"></label>
+                <label class="${PROV_LABEL}">Descrição<input id="mvDesc" class="${PROV_INPUT}"></label>
+                <p class="text-[10px] text-areia-400">Para despesas pagas pela caixinha, prefira lançar a despesa e escolher "Pagar com a provisão": ela já abate o saldo sozinha.</p>`;
+            const modal = provModal('modalMovProv', 'Registrar movimento', corpo, (m, fechar) => {
+                const tipo = m.querySelector('#mvTipo').value, prov = m.querySelector('#mvProv').value, v = provLerNumero(m.querySelector('#mvValor').value);
+                const dataBr = m.querySelector('#mvData').value, desc = m.querySelector('#mvDesc').value.trim(), iso = dataBrParaIso(dataBr);
+                if (!(v > 0)) { alert('Informe um valor.'); return; }
+                if (!iso) { alert('Data inválida. Use DD/MM/AAAA.'); return; }
+                const mes = iso.slice(0, 7);
+                let movs = [];
+                if (tipo === 'uso') movs.push({ prov, tipo: 'Utilização', entrada: 0, saida: v, data: dataBr, mes, desc });
+                else if (tipo === 'aporte') movs.push({ prov, tipo: 'Aporte', entrada: v, saida: 0, data: dataBr, mes, desc });
+                else if (tipo === 'inicial') movs.push({ prov, tipo: 'Saldo inicial', entrada: v, saida: 0, data: dataBr, mes, desc });
+                else {
+                    const dest = m.querySelector('#mvDestino').value;
+                    if (dest === prov) { alert('Escolha provisões diferentes.'); return; }
+                    movs.push({ prov, tipo: 'Aporte', entrada: 0, saida: v, data: dataBr, mes, desc: desc || 'Transferência para ' + dest });
+                    movs.push({ prov: dest, tipo: 'Aporte', entrada: v, saida: 0, data: dataBr, mes, desc: desc || 'Transferência de ' + prov });
+                }
+                provEnviar({ acao: 'registrarMovProvisao', lote: loteMov, movs: JSON.stringify(movs) }, r => provAposGravar(r, fechar));
+            });
+            const loteMov = gerarIdCliente();
+            modal.querySelector('#mvTipo').onchange = (e) => {
+                const t = e.target.value;
+                modal.querySelector('#mvBlocoDestino').classList.toggle('hidden', t !== 'transf');
+                modal.querySelector('#mvLblOrigem').textContent = t === 'transf' ? 'Sai da provisão' : 'Provisão';
+            };
+        }
+
+        function ajustarDiferencaProvisoes(dif) {
+            if (!confirm('Lançar ' + formatarBrl(Math.abs(dif)) + ' ' + (dif > 0 ? 'a mais' : 'a menos') + ' em "' + PROV_SEM_DESTINO + '" para a soma das provisões bater com a caixinha?')) return;
+            const ym = obterDataHojeIsoLocal().slice(0, 7);
+            const mov = { prov: PROV_SEM_DESTINO, tipo: 'Aporte', entrada: dif > 0 ? dif : 0, saida: dif < 0 ? -dif : 0, data: provHojeBr(), mes: ym, desc: 'Ajuste para bater com o saldo da caixinha' };
+            provEnviar({ acao: 'registrarMovProvisao', lote: gerarIdCliente(), movs: JSON.stringify([mov]) }, r => provAposGravar(r));
+        }
+
+        // ----- formulário de lançamento: "Pagar com a provisão" -----
+        function atualizarBlocoProvisao() {
+            const bloco = document.getElementById('blocoProvisaoUso'); if (!bloco) return;
+            const cx = contaCaixinha();
+            const conta = (document.getElementById('contaOrigem') || {}).value;
+            const mostrar = fluxoAtual === 'Despesa' && cx && conta === cx && provAtivas().length > 0;
+            bloco.classList.toggle('hidden', !mostrar);
+            const sel = document.getElementById('provisaoUso');
+            if (sel) {
+                const atual = sel.value;
+                sel.required = !!mostrar;
+                sel.innerHTML = '<option value="">Escolha a provisão…</option>' + provAtivas().map(p => `<option value="${escaparHtmlModal(p.nome)}">${escaparHtmlModal(p.nome)}</option>`).join('') + '<option value="__nenhuma__">Nenhuma (não abater de provisão)</option>';
+                if (atual && [...sel.options].some(o => o.value === atual)) sel.value = atual;
+            }
+        }
+        function tagProvisaoDoFormulario() {
+            const bloco = document.getElementById('blocoProvisaoUso');
+            if (!bloco || bloco.classList.contains('hidden')) return '';
+            const v = document.getElementById('provisaoUso').value;
+            return (v && v !== '__nenhuma__') ? 'PROV|' + v : '';
+        }
 
         // ===== Orçamento: valor efetivo = planejado + sobra do mês anterior (se a categoria acumula) =====
         function planejadoMacro(macro, mesIdx, ano) { return parseFloat((orcamentos[obterChaveMesOrcamento(mesIdx, ano)] || {})[macro]) || 0; }
