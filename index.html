@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v10.18</title>
+    <title>Finanças Ianne v10.20</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -133,9 +133,9 @@
                 <span class="sidebar-label hidden text-xs font-semibold ml-3 truncate">Relatórios</span>
             </button>
 
-            <button type="button" onclick="selecionarMenu('pagOrcamento', 'Provisões & Metas')" id="side_pagOrcamento" title="Provisões & Metas" class="side-nav-btn w-full flex items-center justify-center px-3 py-3 rounded-xl text-areia-400 hover:text-areia-800 hover:bg-areia-50 transition">
+            <button type="button" onclick="selecionarMenu('pagOrcamento', 'Orçamento Mensal')" id="side_pagOrcamento" title="Orçamento Mensal" class="side-nav-btn w-full flex items-center justify-center px-3 py-3 rounded-xl text-areia-400 hover:text-areia-800 hover:bg-areia-50 transition">
                 <span class="material-icons text-xl shrink-0">flag</span>
-                <span class="sidebar-label hidden text-xs font-semibold ml-3 truncate">Provisões & Metas</span>
+                <span class="sidebar-label hidden text-xs font-semibold ml-3 truncate">Orçamento Mensal</span>
             </button>
 
             <button type="button" onclick="selecionarMenu('pagCategorias', 'Categorias')" id="side_pagCategorias" title="Categorias" class="side-nav-btn w-full flex items-center justify-center px-3 py-3 rounded-xl text-areia-400 hover:text-areia-800 hover:bg-areia-50 transition">
@@ -145,7 +145,7 @@
         </nav>
 
         <div class="p-3 border-t border-areia-100 text-center">
-            <span class="text-[9px] font-mono text-areia-400">v10.18</span>
+            <span class="text-[9px] font-mono text-areia-400">v10.20</span>
         </div>
     </aside>
 
@@ -212,6 +212,8 @@
                         </div>
                     </div>
                 </div>
+
+                <div id="dashAlertaOrcamento" onclick="selecionarMenu('pagOrcamento', 'Orçamento Mensal')" class="hidden cursor-pointer p-3 rounded-xl text-xs font-medium border"></div>
 
                 <!-- Metas e indicadores -->
                 <div class="space-y-3">
@@ -920,6 +922,7 @@
                         </div>
                     </div>
                 </div>
+                <div id="bannerAlertasOrc" class="hidden"></div>
                 <div id="editorOrcamentos" class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start"></div>
             </section>
 
@@ -1004,7 +1007,7 @@
             pagExtrato: 'Transações',
             pagCartoes: 'Cartões de Crédito',
             pagRelatorios: 'Relatórios',
-            pagOrcamento: 'Provisões & Metas',
+            pagOrcamento: 'Orçamento Mensal',
             pagCategorias: 'Categorias',
             pagLancamento: 'Novo Lançamento'
         };
@@ -1349,6 +1352,13 @@
         let memoria = JSON.parse(localStorage.getItem('mem_ianne')) || [];
         let orcamentos = JSON.parse(localStorage.getItem('orc_ianne_v2')) || {};
         let receitasMensaisMestres = JSON.parse(localStorage.getItem('rec_mensais_ianne')) || {};
+        // Orçamento por subcategoria ("mês/ano-MACRO>MICRO") e sobra que passa para o mês seguinte ("ROLL|MACRO")
+        let orcamentosSub = JSON.parse(localStorage.getItem('orc_sub_ianne') || '{}') || {};
+        // Sobra: "EXTRA|MACRO" = valor somado ao orçamento do mês; "DEST|MACRO" = quanto da sobra do mês anterior já foi destinado
+        let orcamentosExtra = JSON.parse(localStorage.getItem('orc_extra_ianne') || '{}') || {};
+        let orcamentosDest = JSON.parse(localStorage.getItem('orc_dest_ianne') || '{}') || {};
+        let gastosAgrupadosMesMicro = {};
+        const orcExpandidos = new Set();
         let historicoPatrimonioNuvem = {}; 
         let pendentesGlobais = JSON.parse(localStorage.getItem('cache_pendentes')) || [];
         
@@ -1383,7 +1393,8 @@
             'ALIMENTAÇÃO': { bloco: 'Custo de Vida' }, 'EDUCAÇÃO': { bloco: 'Custo de Vida' }, 'MORADIA': { bloco: 'Custo de Vida' },
             'NICO&NICA': { bloco: 'Custo de Vida' }, 'NICO&NICO': { bloco: 'Custo de Vida' }, 'NICO&NINA': { bloco: 'Custo de Vida' },
             'SAÚDE': { bloco: 'Custo de Vida' }, 'TRANSPORTE': { bloco: 'Custo de Vida' }, 'BEM ESTAR': { bloco: 'Bem-Estar' },
-            'CUIDADOS PESSOAIS': { bloco: 'Bem-Estar' }, 'LAZER': { bloco: 'Bem-Estar' }, 'RESERVA': { bloco: 'Reserva' }
+            'CUIDADOS PESSOAIS': { bloco: 'Bem-Estar' }, 'LAZER': { bloco: 'Bem-Estar' }, 'RESERVA': { bloco: 'Reserva' },
+            'CUSTO DE VIDA FIXO': { bloco: 'Custo de Vida' }, 'CUSTO DE VIDA VARIAVEL': { bloco: 'Custo de Vida' }, 'CUSTO DE VIDA VARIÁVEL': { bloco: 'Custo de Vida' }, 'PSICOLOGA': { bloco: 'Custo de Vida' }, 'PSICÓLOGA': { bloco: 'Custo de Vida' }, 'BEM ESTAR E LAZER': { bloco: 'Bem-Estar' }
         };
 
         function mascaraMoeda(input) {
@@ -1523,7 +1534,11 @@
                 if(r.metasSheets) {
                     let novoOrcamentos = {};
                     let novoReceitasMestres = {};
+                    let novoSub = {};
+                    let novoExtra = {};
+                    let novoDest = {};
                     Object.keys(r.metasSheets).forEach(chaveComposta => {
+                        if (chaveComposta.indexOf('ROLL|') === 0) return; // versão antiga (sobra automática): ignorada
                         const posHifen = chaveComposta.indexOf('-'); // o mês nunca tem hífen; o que vem depois é a categoria inteira
                         if(posHifen > 0) {
                             const mesAlvo = chaveComposta.slice(0, posHifen).replace(/\s+/g, '').toLowerCase(); 
@@ -1532,6 +1547,15 @@
                             
                             if(categoriaAlvo === 'RECEITA_MESTRE') {
                                 novoReceitasMestres[mesAlvo] = valAlvo;
+                            } else if (categoriaAlvo.indexOf('EXTRA|') === 0) {
+                                if(!novoExtra[mesAlvo]) novoExtra[mesAlvo] = {};
+                                novoExtra[mesAlvo][categoriaAlvo.slice(6)] = valAlvo;
+                            } else if (categoriaAlvo.indexOf('DEST|') === 0) {
+                                if(!novoDest[mesAlvo]) novoDest[mesAlvo] = {};
+                                novoDest[mesAlvo][categoriaAlvo.slice(5)] = valAlvo;
+                            } else if (categoriaAlvo.indexOf('>') !== -1) {
+                                if(!novoSub[mesAlvo]) novoSub[mesAlvo] = {};
+                                novoSub[mesAlvo][categoriaAlvo] = valAlvo;
                             } else { 
                                 if(!novoOrcamentos[mesAlvo]) novoOrcamentos[mesAlvo] = {}; 
                                 novoOrcamentos[mesAlvo][categoriaAlvo] = valAlvo; 
@@ -1539,8 +1563,14 @@
                         }
                     });
                     orcamentos = novoOrcamentos;
+                    orcamentosSub = novoSub;
+                    orcamentosExtra = novoExtra;
+                    orcamentosDest = novoDest;
                     receitasMensaisMestres = novoReceitasMestres;
                     localStorage.setItem('orc_ianne_v2', JSON.stringify(orcamentos));
+                    localStorage.setItem('orc_sub_ianne', JSON.stringify(orcamentosSub));
+                    localStorage.setItem('orc_extra_ianne', JSON.stringify(orcamentosExtra));
+                    localStorage.setItem('orc_dest_ianne', JSON.stringify(orcamentosDest));
                     localStorage.setItem('rec_mensais_ianne', JSON.stringify(receitasMensaisMestres));
                 }
 
@@ -1610,6 +1640,124 @@
             else { scriptRequest(paramsMeta); }
         }
 
+        function enviarMeta(chave, valor) {
+            const paramsMeta = { acao: "salvarMeta", chave: chave, valor: valor };
+            if(!navigator.onLine) { let fila = obterFila(); fila.push(paramsMeta); salvarFila(fila); }
+            else { scriptRequest(paramsMeta); }
+        }
+
+        function atualizarSubOrcamento(macro, micro, valorStr) {
+            const mesNomeChave = obterChaveMesOrcamento(mesSelecionadoGlobal, anoSelecionadoGlobal);
+            const mesKey = mesNomeChave.replace(/\s+/g, '').toLowerCase();
+            const valNum = parseFloat(String(valorStr).replace(',', '.')) || 0;
+            if (!orcamentosSub[mesKey]) orcamentosSub[mesKey] = {};
+            orcamentosSub[mesKey][macro + '>' + micro] = valNum;
+            localStorage.setItem('orc_sub_ianne', JSON.stringify(orcamentosSub));
+            renderTelaOrcamentos();
+            enviarMeta(`${mesNomeChave}-${macro}>${micro}`, valNum);
+        }
+
+        function definirExtra(macro, valorStr) {
+            const mesNomeChave = obterChaveMesOrcamento(mesSelecionadoGlobal, anoSelecionadoGlobal);
+            const mesKey = mesNomeChave.replace(/\s+/g, '').toLowerCase();
+            const v = Math.max(0, parseFloat(String(valorStr).replace(',', '.')) || 0);
+            if (!orcamentosExtra[mesKey]) orcamentosExtra[mesKey] = {};
+            orcamentosExtra[mesKey][macro] = v;
+            localStorage.setItem('orc_extra_ianne', JSON.stringify(orcamentosExtra));
+            renderTelaOrcamentos(); renderIndicadoresMetas();
+            enviarMeta(`${mesNomeChave}-EXTRA|${macro}`, v);
+        }
+
+        function registrarDestino(macroOrigem, valor) {
+            const mesNomeChave = obterChaveMesOrcamento(mesSelecionadoGlobal, anoSelecionadoGlobal);
+            const mesKey = mesNomeChave.replace(/\s+/g, '').toLowerCase();
+            if (!orcamentosDest[mesKey]) orcamentosDest[mesKey] = {};
+            const novo = (parseFloat(orcamentosDest[mesKey][macroOrigem]) || 0) + valor;
+            orcamentosDest[mesKey][macroOrigem] = novo;
+            localStorage.setItem('orc_dest_ianne', JSON.stringify(orcamentosDest));
+            enviarMeta(`${mesNomeChave}-DEST|${macroOrigem}`, novo);
+        }
+
+        function abrirDestinarSobra(macro) {
+            const velho = document.getElementById('modalSobra'); if (velho) velho.remove();
+            const sobra = sobraMesAnterior(macro, mesSelecionadoGlobal, anoSelecionadoGlobal);
+            if (sobra <= 0) { alert('Não há sobra para destinar.'); return; }
+            const prev = new Date(anoSelecionadoGlobal, mesSelecionadoGlobal - 1, 1);
+            const catsOpt = Object.keys(dadosCategorias || {}).map(c => `<option value="${escaparHtmlModal(c)}" ${c === macro ? 'selected' : ''}>${escaparHtmlModal(c)}</option>`).join('');
+            const contas = (bancoContas || []).filter(c => !ehTipoCartao(c.tipo) && !ehTipoDivida(c.tipo));
+            const origemOpt = '<option value="">Escolha a conta</option>' + contas.map(c => `<option value="${escaparHtmlModal(c.nome)}">${escaparHtmlModal(c.nome)}</option>`).join('');
+            const destOpt = '<option value="">Escolha a conta</option>' + contas.filter(c => ehContaDePatrimonioOuInvestimento(c.nome)).concat(contas.filter(c => !ehContaDePatrimonioOuInvestimento(c.nome))).map(c => `<option value="${escaparHtmlModal(c.nome)}">${escaparHtmlModal(c.nome)} · ${escaparHtmlModal(c.tipo || '')}</option>`).join('');
+            const modal = document.createElement('div');
+            modal.id = 'modalSobra';
+            modal.className = 'fixed inset-0 z-[100] bg-black/50 flex items-center justify-center p-4';
+            modal.innerHTML = `
+                <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto" role="dialog" aria-modal="true">
+                    <div class="flex justify-between items-center"><h3 class="font-display text-lg font-bold text-areia-900">Destinar sobra</h3><button type="button" id="sobraFechar" class="material-icons text-areia-400 hover:text-areia-700">close</button></div>
+                    <p class="text-xs text-areia-500">${escaparHtmlModal(macro)} sobrou <strong>${formatarBrl(sobra)}</strong> em ${NOMES_MESES_PT[prev.getMonth()]}. Você escolhe quanto e para onde vai.</p>
+                    <label class="block text-[10px] font-bold uppercase text-areia-400">Valor (até ${formatarBrl(sobra)})<input id="sobraValor" type="text" inputmode="decimal" value="${sobra.toFixed(2).replace('.', ',')}" class="mt-1 w-full p-3 border border-areia-200 rounded-xl text-sm font-normal"></label>
+                    <div class="space-y-2 text-xs">
+                        <label class="flex items-center space-x-2"><input type="radio" name="sobraDestino" value="categoria" checked><span>Somar ao orçamento deste mês de uma categoria</span></label>
+                        <select id="sobraCategoria" class="w-full p-2.5 border border-areia-200 rounded-xl text-xs">${catsOpt}</select>
+                        <label class="flex items-center space-x-2"><input type="radio" name="sobraDestino" value="conta"><span>Guardar em uma conta (ex.: aposentadoria)</span></label>
+                        <div id="sobraBlocoConta" class="hidden space-y-2">
+                            <select id="sobraOrigem" class="w-full p-2.5 border border-areia-200 rounded-xl text-xs">${origemOpt}</select>
+                            <p class="text-[10px] text-areia-400">sai da conta acima e vai para:</p>
+                            <select id="sobraConta" class="w-full p-2.5 border border-areia-200 rounded-xl text-xs">${destOpt}</select>
+                            <input id="sobraData" type="text" data-calendario inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" oninput="mascaraData(this)" class="w-full p-2.5 border border-areia-200 rounded-xl text-xs">
+                        </div>
+                    </div>
+                    <button type="button" id="sobraSalvar" class="w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider text-white bg-terracota-500 hover:bg-terracota-600">Destinar</button>
+                </div>`;
+            document.body.appendChild(modal);
+            gravarDataIso('sobraData', obterDataHojeIsoLocal());
+            if (typeof ativarCalendarios === 'function') ativarCalendarios();
+            const alternar = () => { const v = modal.querySelector('input[name="sobraDestino"]:checked').value; modal.querySelector('#sobraCategoria').classList.toggle('hidden', v !== 'categoria'); modal.querySelector('#sobraBlocoConta').classList.toggle('hidden', v !== 'conta'); };
+            modal.querySelectorAll('input[name="sobraDestino"]').forEach(r => r.onchange = alternar); alternar();
+            modal.querySelector('#sobraFechar').onclick = () => modal.remove();
+            modal.querySelector('#sobraSalvar').onclick = () => {
+                const valor = parseFloat(modal.querySelector('#sobraValor').value.replace(/\./g, '').replace(',', '.'));
+                if (!(valor > 0)) { alert('Informe um valor válido.'); return; }
+                if (valor > sobra + 0.005) { alert('O valor não pode ser maior que a sobra (' + formatarBrl(sobra) + ').'); return; }
+                const tipo = modal.querySelector('input[name="sobraDestino"]:checked').value;
+                if (tipo === 'categoria') {
+                    const destino = modal.querySelector('#sobraCategoria').value;
+                    definirExtra(destino, valorMes(orcamentosExtra, destino, mesSelecionadoGlobal, anoSelecionadoGlobal) + valor);
+                    registrarDestino(macro, valor);
+                } else {
+                    const origem = modal.querySelector('#sobraOrigem').value, destConta = modal.querySelector('#sobraConta').value;
+                    const dataIso = lerDataIso('sobraData');
+                    if (!origem || !destConta) { alert('Escolha a conta de origem e a de destino.'); return; }
+                    if (origem === destConta) { alert('Origem e destino não podem ser a mesma conta.'); return; }
+                    if (!dataIso) { alert('Data inválida. Use o formato DD/MM/AAAA.'); return; }
+                    const params = { descricao: `Sobra ${macro} ${NOMES_MESES_PT[prev.getMonth()]}`, valor: valor.toFixed(2), macro: 'TRANSFERÊNCIA', micro: '', tipo: 'Transferência', contaOrigem: origem, contaDestino: destConta, dataGasto: dataIso, dataFatura: '', parcelado: 'NÃO', qtdParcelas: '1', recorrente: 'NÃO', status: dataIso > obterDataHojeIsoLocal() ? 'Pendente' : 'Efetivado', idCliente: gerarIdCliente() };
+                    const fila = obterFila(); fila.push(params); salvarFila(fila);
+                    registrarDestino(macro, valor);
+                    processarFilaOffline();
+                }
+                modal.remove();
+                renderTelaOrcamentos(); renderIndicadoresMetas();
+            };
+        }
+
+        function adicionarSubOrcamento(btn, macro) {
+            const linha = btn.parentElement;
+            const micro = linha.querySelector('select').value;
+            const valor = parseFloat(String(linha.querySelector('input').value).replace(',', '.'));
+            if (!micro) { alert('Escolha a subcategoria.'); return; }
+            if (!(valor > 0)) { alert('Informe o valor do limite.'); return; }
+            orcExpandidos.add(macro);
+            atualizarSubOrcamento(macro, micro, valor);
+        }
+        function removerSubOrcamento(macro, micro) { orcExpandidos.add(macro); atualizarSubOrcamento(macro, micro, 0); }
+        function usarSomaSubcategorias(macro) {
+            const k = obterChaveMesOrcamento(mesSelecionadoGlobal, anoSelecionadoGlobal).replace(/\s+/g, '').toLowerCase();
+            const subs = orcamentosSub[k] || {};
+            let soma = 0; Object.keys(subs).forEach(c => { if (c.indexOf(macro + '>') === 0) soma += parseFloat(subs[c]) || 0; });
+            atualizarMetaEEnviarSheets(macro, soma);
+        }
+
+        function alternarExpandidoOrc(macro, aberto) { if (aberto) orcExpandidos.add(macro); else orcExpandidos.delete(macro); }
+
         function copiarPlanejamentoMesAnterior() {
             let mesAntIdx = mesSelecionadoGlobal - 1;
             let anoAntNum = anoSelecionadoGlobal;
@@ -1661,8 +1809,18 @@
                 itensParaSalvar.push({ chave: `${mesAtualNome}-${cat}`, valor: val });
             });
 
+            const subsAnteriores = orcamentosSub[mesAntKey] || {};
+            if (!orcamentosSub[mesAtualKey]) orcamentosSub[mesAtualKey] = {};
+            Object.keys(subsAnteriores).forEach(k => {
+                const val = parseFloat(subsAnteriores[k]) || 0;
+                if (val <= 0) return;
+                orcamentosSub[mesAtualKey][k] = val;
+                itensParaSalvar.push({ chave: `${mesAtualNome}-${k}`, valor: val });
+            });
+
             localStorage.setItem('rec_mensais_ianne', JSON.stringify(receitasMensaisMestres));
             localStorage.setItem('orc_ianne_v2', JSON.stringify(orcamentos));
+            localStorage.setItem('orc_sub_ianne', JSON.stringify(orcamentosSub));
             renderTelaOrcamentos();
 
             if (!navigator.onLine) {
@@ -1821,7 +1979,8 @@
             const dataG = lerDataIso('dataGasto'); const alerta = document.getElementById('alertaOrcamentoGasto');
             if(!macro || valor <= 0 || !dataG || !alerta) { if(alerta) alerta.classList.add('hidden'); return; }
             const txtMes = dataGastoToKey(dataG);
-            const planejado = (orcamentos[txtMes] && orcamentos[txtMes][macro]) || 0;
+            const pDt = dataG.split('-');
+            const planejado = orcamentoEfetivo(macro, parseInt(pDt[1], 10) - 1, parseInt(pDt[0], 10)).total;
             const gastoAtual = (gastosAgrupadosMesMacro[txtMes] && gastosAgrupadosMesMacro[txtMes][macro]) || 0;
             const restante = planejado - gastoAtual;
             if(planejado === 0) { alerta.classList.add('hidden'); return; }
@@ -1859,6 +2018,7 @@
 
         function recalcularGastosAgrupadosOrcamento() {
             const localGastos = {};
+            const localMicro = {};
             obterTodosRegistrosUnificados().forEach(item => {
                 if (item.tipo !== 'Receita' && (!item.tipo || !item.tipo.startsWith('Ajuste')) && item.macro !== 'TRANSFERÊNCIA') {
                     const dataLimpa = formatarDataExibicao(item.dataGasto);
@@ -1868,10 +2028,16 @@
                         if (!localGastos[txtM]) localGastos[txtM] = {};
                         if (!localGastos[txtM][item.macro]) localGastos[txtM][item.macro] = 0;
                         localGastos[txtM][item.macro] += parseFloat(item.valor) || 0;
+                        if (item.micro) {
+                            if (!localMicro[txtM]) localMicro[txtM] = {};
+                            const kM = item.macro + '>' + item.micro;
+                            localMicro[txtM][kM] = (localMicro[txtM][kM] || 0) + (parseFloat(item.valor) || 0);
+                        }
                     }
                 }
             });
             gastosAgrupadosMesMacro = localGastos;
+            gastosAgrupadosMesMicro = localMicro;
         }
 
         function ehContaDePatrimonioOuInvestimento(nomeConta) {
@@ -1954,6 +2120,12 @@
         function renderIndicadoresMetas() {
             const boxRes = document.getElementById('indReservaBox');
             if (!boxRes) return;
+            const faixa = document.getElementById('dashAlertaOrcamento');
+            if (faixa) {
+                const al = resumoAlertasOrcamento(mesSelecionadoGlobal, anoSelecionadoGlobal);
+                faixa.className = 'cursor-pointer p-3 rounded-xl text-xs font-medium border ' + (al.length === 0 ? 'hidden ' : '') + (al.some(a => a.st === 'estourou') ? 'bg-terracota-50 text-terracota-700 border-terracota-200' : 'bg-ocre-50 text-ocre-600 border-ocre-200');
+                faixa.textContent = al.length ? 'Orçamento de ' + NOMES_MESES_PT[mesSelecionadoGlobal] + ': ' + textoAlertasOrcamento(al) : '';
+            }
             const metaMeses = cfgNum('META_RESERVA_MESES');
             const r = calcularReservaEmergencia();
             const txtMeses = r.meses === null ? '—' : r.meses.toFixed(1).replace('.', ',');
@@ -4345,26 +4517,79 @@
             } else { alert("Erro: " + (r ? r.message : "Servidor")); }
         };
 
+        // ===== Orçamento: valor efetivo = planejado + sobra do mês anterior (se a categoria acumula) =====
+        function planejadoMacro(macro, mesIdx, ano) { return parseFloat((orcamentos[obterChaveMesOrcamento(mesIdx, ano)] || {})[macro]) || 0; }
+        function gastoMacro(macro, mesIdx, ano) { return (gastosAgrupadosMesMacro[obterChaveMesOrcamento(mesIdx, ano)] || {})[macro] || 0; }
+        function valorMes(store, macro, mesIdx, ano) { return parseFloat((store[obterChaveMesOrcamento(mesIdx, ano)] || {})[macro]) || 0; }
+        // Sobra informativa do mês anterior (só de mês já fechado), menos o que você já destinou
+        function sobraMesAnterior(macro, mesIdx, ano) {
+            const hoje = new Date();
+            const prev = new Date(ano, mesIdx - 1, 1);
+            if (prev.getFullYear() * 12 + prev.getMonth() >= hoje.getFullYear() * 12 + hoje.getMonth()) return 0;
+            const pm = prev.getMonth(), pa = prev.getFullYear();
+            const disponivelPrev = planejadoMacro(macro, pm, pa) + valorMes(orcamentosExtra, macro, pm, pa);
+            if (disponivelPrev <= 0) return 0;
+            const sobra = Math.max(0, disponivelPrev - gastoMacro(macro, pm, pa));
+            return Math.max(0, sobra - valorMes(orcamentosDest, macro, mesIdx, ano));
+        }
+        function orcamentoEfetivo(macro, mesIdx, ano) {
+            const plan = planejadoMacro(macro, mesIdx, ano);
+            const extra = valorMes(orcamentosExtra, macro, mesIdx, ano);
+            return { plan, extra, total: plan + extra };
+        }
+        function statusOrcamento(gasto, total) {
+            if (!(total > 0)) return 'sem';
+            const p = gasto / total * 100;
+            return p > 100 ? 'estourou' : (p >= 80 ? 'atencao' : 'ok');
+        }
+        function mediaGastoMacro(macro, mesIdx, ano, n) {
+            const vals = [];
+            for (let k = 1; k <= n; k++) { const d = new Date(ano, mesIdx - k, 1); const g = gastoMacro(macro, d.getMonth(), d.getFullYear()); if (g > 0) vals.push(g); }
+            return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+        }
+        function resumoAlertasOrcamento(mesIdx, ano) {
+            const lista = [];
+            Object.keys(dadosCategorias || {}).forEach(macro => {
+                const ef = orcamentoEfetivo(macro, mesIdx, ano);
+                const g = gastoMacro(macro, mesIdx, ano);
+                const st = statusOrcamento(g, ef.total);
+                if (st === 'estourou' || st === 'atencao') lista.push({ macro, st, gasto: g, total: ef.total });
+            });
+            return lista.sort((a, b) => (a.st === b.st ? 0 : (a.st === 'estourou' ? -1 : 1)));
+        }
+        function textoAlertasOrcamento(lista) {
+            return lista.map(a => a.st === 'estourou' ? `${a.macro} estourou (${fmtMoedaInt(a.gasto - a.total)} acima)` : `${a.macro} em ${(a.gasto / a.total * 100).toFixed(0)}%`).join(' · ');
+        }
+
         function renderTelaOrcamentos() {
             const editor = document.getElementById('editorOrcamentos');
             if (!editor) return;
 
             const mesKey = obterChaveMesOrcamento(mesSelecionadoGlobal, anoSelecionadoGlobal).replace(/\s+/g, '').toLowerCase();
-            
             if(!orcamentos[mesKey]) orcamentos[mesKey] = { ...orcamentosBase };
             const metasAtuais = orcamentos[mesKey];
             const gastosAtuais = gastosAgrupadosMesMacro[mesKey] || {};
-            
+            const subsAtuais = orcamentosSub[mesKey] || {};
+            const gastosMicro = gastosAgrupadosMesMicro[mesKey] || {};
+
             const rMestre = receitasMensaisMestres[mesKey] || 0;
             const inputRec = document.getElementById('inputReceitaManual');
             if (inputRec) inputRec.value = valoresOcultos ? "•••" : (rMestre > 0 ? rMestre : "");
 
             let totalP = 0; Object.values(metasAtuais).forEach(v => { totalP += (parseFloat(v) || 0); });
             document.getElementById('txtTotalPlanejado').textContent = fmtMoedaInt(totalP);
-            
+
             const saldoLivre = rMestre - totalP; const txtSaldo = document.getElementById('txtSaldoLivreOBZ');
             txtSaldo.textContent = fmtMoedaInt(saldoLivre);
             txtSaldo.className = saldoLivre >= 0 ? "font-display font-bold text-sm md:text-base mt-1 text-oliva-200" : "font-display font-bold text-sm md:text-base mt-1 text-terracota-200 animate-pulse";
+
+            const banner = document.getElementById('bannerAlertasOrc');
+            if (banner) {
+                const alertas = resumoAlertasOrcamento(mesSelecionadoGlobal, anoSelecionadoGlobal);
+                banner.classList.toggle('hidden', alertas.length === 0);
+                banner.className = 'p-3 rounded-xl text-xs font-medium border ' + (alertas.length === 0 ? 'hidden ' : '') + (alertas.some(a => a.st === 'estourou') ? 'bg-terracota-50 text-terracota-700 border-terracota-200' : 'bg-ocre-50 text-ocre-600 border-ocre-200');
+                banner.textContent = alertas.length ? '⚠ ' + textoAlertasOrcamento(alertas) : '';
+            }
 
             editor.innerHTML = '';
             const grupos = { 'Custo de Vida': [], 'Bem-Estar': [], 'Reserva': [], 'Outros': [] };
@@ -4380,10 +4605,48 @@
 
                 const listaContainer = blocoCard.querySelector(`#itens_bloco_${nomeBloco.replace(/\s+/g,'')}`);
                 grupos[nomeBloco].forEach(cat => {
-                    const mVal = metasAtuais[cat] || 0; const gVal = gastosAtuais[cat] || 0;
-                    const pct = mVal > 0 ? Math.min(100, (gVal / mVal) * 100) : 0; const isEstourado = gVal > mVal && mVal > 0;
-                    const valInputExibir = valoresOcultos ? "•••" : (mVal > 0 ? mVal : '');
-                    listaContainer.innerHTML += `<div class="p-3 bg-areia-50/70 rounded-xl border border-areia-200/60 space-y-2"><div class="flex justify-between items-center"><span class="font-semibold text-xs text-areia-800">${escaparHtmlModal(cat)}</span><div class="flex items-center space-x-1 bg-white px-2.5 py-1 rounded-lg border border-areia-200"><span class="text-[10px] font-semibold text-areia-400">R$</span><input type="text" inputmode="numeric" value="${valInputExibir}" placeholder="0" class="w-16 text-right font-display font-bold text-xs text-areia-900 outline-none bg-transparent" onchange="atualizarMetaEEnviarSheets(${argJs(cat)}, this.value)"></div></div><div class="space-y-1"><div class="flex justify-between text-[10px] font-medium"><span class="text-areia-400">Realizado: <strong class="${isEstourado ? 'text-terracota-600' : 'text-areia-800'}">${fmtMoedaInt(gVal)}</strong></span><span class="${isEstourado ? 'text-terracota-600 font-bold' : 'text-areia-400'}">${pct.toFixed(0)}%</span></div><div class="w-full bg-areia-200/70 rounded-full h-1.5 overflow-hidden"><div class="h-1.5 rounded-full transition-all duration-300 ${isEstourado ? 'bg-terracota-500' : 'bg-oliva-600'}" style="width: ${pct}%"></div></div></div></div>`;
+                    const ef = orcamentoEfetivo(cat, mesSelecionadoGlobal, anoSelecionadoGlobal);
+                    const gVal = gastosAtuais[cat] || 0;
+                    const st = statusOrcamento(gVal, ef.total);
+                    const pctReal = ef.total > 0 ? gVal / ef.total * 100 : 0;
+                    const corBarra = st === 'estourou' ? 'bg-terracota-500' : (st === 'atencao' ? 'bg-ocre-500' : 'bg-oliva-600');
+                    const chip = st === 'estourou' ? '<span class="text-[9px] font-bold uppercase px-2 py-0.5 rounded-full bg-terracota-100 text-terracota-700">Estourou</span>'
+                        : (st === 'atencao' ? '<span class="text-[9px] font-bold uppercase px-2 py-0.5 rounded-full bg-ocre-100 text-ocre-600">Atenção</span>' : '');
+                    const restante = ef.total - gVal;
+                    const linhaRestante = ef.total > 0
+                        ? (restante >= 0 ? `Restam <strong class="text-areia-800">${fmtMoedaInt(restante)}</strong>` : `Estourou em <strong class="text-terracota-600">${fmtMoedaInt(-restante)}</strong>`)
+                        : 'Defina um valor para acompanhar';
+                    const media = mediaGastoMacro(cat, mesSelecionadoGlobal, anoSelecionadoGlobal, 3);
+                    const btnMedia = media > 0 ? `<button type="button" onclick="atualizarMetaEEnviarSheets(${argJs(cat)}, ${Math.round(media)})" class="text-[10px] font-semibold text-terracota-600 hover:text-terracota-500">Usar média dos últimos meses (${fmtMoedaInt(media)})</button>` : '';
+                    const valInputExibir = valoresOcultos ? "•••" : (ef.plan > 0 ? ef.plan : '');
+                    const sobraAnt = sobraMesAnterior(cat, mesSelecionadoGlobal, anoSelecionadoGlobal);
+                    const mesAntNome = NOMES_MESES_PT[new Date(anoSelecionadoGlobal, mesSelecionadoGlobal - 1, 1).getMonth()];
+                    const linhaSobra = (sobraAnt > 0 ? `<div class="flex justify-between items-center text-[10px] bg-oliva-50 border border-oliva-200 rounded-lg px-2 py-1"><span class="text-oliva-700">Sobrou <strong>${fmtMoedaInt(sobraAnt)}</strong> em ${mesAntNome}</span><button type="button" onclick="abrirDestinarSobra(${argJs(cat)})" class="font-bold text-oliva-700 hover:text-oliva-600 uppercase tracking-wide">Destinar</button></div>` : '')
+                        + (ef.extra > 0 ? `<div class="flex justify-between items-center text-[10px] text-areia-500"><span>+ sobra destinada para cá (soma ao orçamento)</span><div class="flex items-center space-x-1 bg-white px-2 py-0.5 rounded-lg border border-areia-200"><span class="text-[9px] text-areia-400">R$</span><input type="text" inputmode="numeric" value="${valoresOcultos ? '•••' : ef.extra}" class="w-14 text-right font-display font-bold text-[11px] text-areia-900 outline-none bg-transparent" onchange="definirExtra(${argJs(cat)}, this.value)"></div></div>` : '');
+
+                    const micros = (dadosCategorias[cat] || []);
+                    const ativas = micros.filter(mi => (parseFloat(subsAtuais[cat + '>' + mi]) || 0) > 0);
+                    const livres = micros.filter(mi => ativas.indexOf(mi) === -1);
+                    let somaSubs = 0; ativas.forEach(mi => somaSubs += parseFloat(subsAtuais[cat + '>' + mi]) || 0);
+                    let gastoForaSubs = 0; livres.forEach(mi => gastoForaSubs += gastosMicro[cat + '>' + mi] || 0);
+                    const subsHtml = micros.length ? `
+                        <details class="pt-1" ${orcExpandidos.has(cat) ? 'open' : ''} ontoggle="alternarExpandidoOrc(${argJs(cat)}, this.open)">
+                            <summary class="cursor-pointer text-[10px] font-semibold text-areia-500 hover:text-areia-800">${ativas.length ? `Orçando por subcategoria: ${ativas.length} · soma ${fmtMoedaInt(somaSubs)}${ef.plan > 0 && somaSubs > ef.plan ? ' <span class="text-terracota-600">acima do total</span>' : ''}` : 'Orçar subcategorias (opcional)'}</summary>
+                            <div class="mt-2 space-y-2">${ativas.map(mi => {
+                                const subP = parseFloat(subsAtuais[cat + '>' + mi]) || 0;
+                                const subG = gastosMicro[cat + '>' + mi] || 0;
+                                const subSt = statusOrcamento(subG, subP);
+                                const subPct = Math.min(100, subG / subP * 100);
+                                const subCor = subSt === 'estourou' ? 'bg-terracota-500' : (subSt === 'atencao' ? 'bg-ocre-500' : 'bg-oliva-600');
+                                return `<div class="space-y-1"><div class="flex justify-between items-center"><span class="text-[11px] text-areia-700">${escaparHtmlModal(mi)}</span><div class="flex items-center space-x-1.5"><div class="flex items-center space-x-1 bg-white px-2 py-0.5 rounded-lg border border-areia-200"><span class="text-[9px] text-areia-400">R$</span><input type="text" inputmode="numeric" value="${valoresOcultos ? '•••' : subP}" class="w-14 text-right font-display font-bold text-[11px] text-areia-900 outline-none bg-transparent" onchange="atualizarSubOrcamento(${argJs(cat)}, ${argJs(mi)}, this.value)"></div><button type="button" title="Parar de orçar esta subcategoria" onclick="removerSubOrcamento(${argJs(cat)}, ${argJs(mi)})" class="material-icons text-sm text-areia-300 hover:text-terracota-500">close</button></div></div><div class="flex justify-between text-[9px] text-areia-400"><span>Realizado ${fmtMoedaInt(subG)}</span><span class="${subSt === 'estourou' ? 'text-terracota-600 font-bold' : ''}">${(subG / subP * 100).toFixed(0)}%</span></div><div class="w-full bg-areia-200/70 rounded-full h-1 overflow-hidden"><div class="h-1 rounded-full ${subCor}" style="width:${subPct}%"></div></div></div>`;
+                            }).join('')}
+                            ${ativas.length && gastoForaSubs > 0 ? `<p class="text-[10px] text-areia-400">Gasto nas demais subcategorias (sem limite): ${fmtMoedaInt(gastoForaSubs)}</p>` : ''}
+                            ${livres.length ? `<div class="flex items-center space-x-1.5 pt-1"><select class="flex-1 min-w-0 p-1.5 border border-areia-200 rounded-lg text-[11px] bg-white"><option value="">+ Orçar subcategoria...</option>${livres.map(mi => `<option value="${escaparHtmlModal(mi)}">${escaparHtmlModal(mi)}</option>`).join('')}</select><input type="text" inputmode="numeric" placeholder="R$" class="w-16 p-1.5 border border-areia-200 rounded-lg text-[11px] text-right bg-white"><button type="button" onclick="adicionarSubOrcamento(this, ${argJs(cat)})" class="px-2 py-1.5 rounded-lg bg-areia-800 text-white text-[10px] font-bold">Adicionar</button></div>` : ''}
+                            ${ativas.length && somaSubs !== ef.plan ? `<button type="button" onclick="usarSomaSubcategorias(${argJs(cat)})" class="text-[10px] font-semibold text-terracota-600 hover:text-terracota-500">Usar a soma das subcategorias como orçamento da categoria (${fmtMoedaInt(somaSubs)})</button>` : ''}
+                            </div>
+                        </details>` : '';
+
+                    listaContainer.innerHTML += `<div class="p-3 bg-areia-50/70 rounded-xl border border-areia-200/60 space-y-2"><div class="flex justify-between items-center gap-2"><div class="flex items-center space-x-2 min-w-0"><span class="font-semibold text-xs text-areia-800 truncate">${escaparHtmlModal(cat)}</span>${chip}</div><div class="flex items-center space-x-1 bg-white px-2.5 py-1 rounded-lg border border-areia-200"><span class="text-[10px] font-semibold text-areia-400">R$</span><input type="text" inputmode="numeric" value="${valInputExibir}" placeholder="0" class="w-16 text-right font-display font-bold text-xs text-areia-900 outline-none bg-transparent" onchange="atualizarMetaEEnviarSheets(${argJs(cat)}, this.value)"></div></div>${linhaSobra}<div class="space-y-1"><div class="flex justify-between text-[10px] font-medium"><span class="text-areia-400">Realizado: <strong class="${st === 'estourou' ? 'text-terracota-600' : 'text-areia-800'}">${fmtMoedaInt(gVal)}</strong></span><span class="${st === 'estourou' ? 'text-terracota-600 font-bold' : 'text-areia-400'}">${ef.total > 0 ? pctReal.toFixed(0) + '%' : ''}</span></div><div class="w-full bg-areia-200/70 rounded-full h-1.5 overflow-hidden"><div class="h-1.5 rounded-full transition-all duration-300 ${corBarra}" style="width: ${Math.min(100, pctReal)}%"></div></div><p class="text-[10px] text-areia-400">${linhaRestante}</p></div><div class="flex justify-end items-center flex-wrap gap-1">${btnMedia}</div>${subsHtml}</div>`;
                 });
             });
         }
