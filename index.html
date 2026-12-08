@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v10.13</title>
+    <title>Finanças Ianne v10.14</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -145,7 +145,7 @@
         </nav>
 
         <div class="p-3 border-t border-areia-100 text-center">
-            <span class="text-[9px] font-mono text-areia-400">v10.13</span>
+            <span class="text-[9px] font-mono text-areia-400">v10.14</span>
         </div>
     </aside>
 
@@ -376,11 +376,11 @@
                         <div class="grid grid-cols-2 gap-3">
                             <div id="blocoDataGasto">
                                 <label id="labelDataGasto" class="block text-[10px] font-bold text-areia-400 uppercase tracking-wider mb-1">Data do Gasto</label>
-                                <input type="text" id="dataGasto" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" autocomplete="off" class="w-full p-3 border border-areia-200 rounded-xl text-xs bg-areia-50 text-areia-800 outline-none" oninput="mascaraData(this); if(this.value.length===10){ atualizarStatusPorData(); autoAjustarVencimento(); checarAlertaOrcamento(); }">
+                                <input type="text" id="dataGasto" data-calendario inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" autocomplete="off" class="w-full p-3 border border-areia-200 rounded-xl text-xs bg-areia-50 text-areia-800 outline-none" oninput="mascaraData(this); if(this.value.length===10){ atualizarStatusPorData(); autoAjustarVencimento(); checarAlertaOrcamento(); }">
                             </div>
                             <div id="blocoDataFatura" class="hidden">
                                 <label id="labelDataFatura" class="block text-[10px] font-bold text-areia-400 uppercase tracking-wider mb-1">Vencimento da fatura</label>
-                                <input type="text" id="dataFatura" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" autocomplete="off" class="w-full p-3 border border-areia-200 rounded-xl text-xs bg-areia-50 text-areia-800 outline-none" oninput="mascaraData(this)">
+                                <input type="text" id="dataFatura" data-calendario inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" autocomplete="off" class="w-full p-3 border border-areia-200 rounded-xl text-xs bg-areia-50 text-areia-800 outline-none" oninput="mascaraData(this)">
                             </div>
                         </div>
 
@@ -579,8 +579,8 @@
                             <select id="filtroMicroExtrato" onchange="resgatarLimiteEDecorar(); filtrarExtrato(ultimoFiltroFluxo);" class="w-full min-w-0 p-2 border border-areia-200 rounded-xl text-[11px] font-semibold bg-areia-50 text-areia-800 focus:outline-none">
                                 <option value="TODAS">Todas as subcategorias</option>
                             </select>
-                            <label id="wrapDataInicioExtrato" class="hidden min-w-0 text-[9px] font-bold uppercase tracking-wide text-areia-400">De<input id="filtroDataInicioExtrato" type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" aria-label="Data inicial" title="Data inicial" oninput="mascaraData(this); if(this.value.length===10||this.value.length===0){ resgatarLimiteEDecorar(); filtrarExtrato(ultimoFiltroFluxo); }" onchange="resgatarLimiteEDecorar(); filtrarExtrato(ultimoFiltroFluxo);" class="mt-1 w-full min-w-0 p-2 border border-areia-200 rounded-xl text-[11px] font-normal normal-case bg-areia-50 text-areia-800"></label>
-                            <label id="wrapDataFimExtrato" class="hidden min-w-0 text-[9px] font-bold uppercase tracking-wide text-areia-400">Até<input id="filtroDataFimExtrato" type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" aria-label="Data final" title="Data final" oninput="mascaraData(this); if(this.value.length===10||this.value.length===0){ resgatarLimiteEDecorar(); filtrarExtrato(ultimoFiltroFluxo); }" onchange="resgatarLimiteEDecorar(); filtrarExtrato(ultimoFiltroFluxo);" class="mt-1 w-full min-w-0 p-2 border border-areia-200 rounded-xl text-[11px] font-normal normal-case bg-areia-50 text-areia-800"></label>
+                            <label id="wrapDataInicioExtrato" class="hidden min-w-0 text-[9px] font-bold uppercase tracking-wide text-areia-400">De<input id="filtroDataInicioExtrato" data-calendario type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" aria-label="Data inicial" title="Data inicial" oninput="mascaraData(this); if(this.value.length===10||this.value.length===0){ resgatarLimiteEDecorar(); filtrarExtrato(ultimoFiltroFluxo); }" onchange="resgatarLimiteEDecorar(); filtrarExtrato(ultimoFiltroFluxo);" class="mt-1 w-full min-w-0 p-2 border border-areia-200 rounded-xl text-[11px] font-normal normal-case bg-areia-50 text-areia-800"></label>
+                            <label id="wrapDataFimExtrato" class="hidden min-w-0 text-[9px] font-bold uppercase tracking-wide text-areia-400">Até<input id="filtroDataFimExtrato" data-calendario type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" aria-label="Data final" title="Data final" oninput="mascaraData(this); if(this.value.length===10||this.value.length===0){ resgatarLimiteEDecorar(); filtrarExtrato(ultimoFiltroFluxo); }" onchange="resgatarLimiteEDecorar(); filtrarExtrato(ultimoFiltroFluxo);" class="mt-1 w-full min-w-0 p-2 border border-areia-200 rounded-xl text-[11px] font-normal normal-case bg-areia-50 text-areia-800"></label>
                         </div>
 
                         <div id="wrapperSeletorMesExtrato" class="flex items-center justify-center">
@@ -983,6 +983,7 @@
             filtrarExtrato(ultimoFiltroFluxo);
             renderTelaRelatorios();
             renderTelaOrcamentos();
+            garantirMesesCarregados();
         }
 
         function mudarMesGlobal(delta) {
@@ -1001,6 +1002,7 @@
             filtrarExtrato(ultimoFiltroFluxo);
             renderTelaRelatorios();
             renderTelaOrcamentos();
+            garantirMesesCarregados();
         }
 
         function alterarModoPeriodoExtrato(modo) {
@@ -1243,6 +1245,9 @@
         let orcamentosBase = JSON.parse(localStorage.getItem('cache_base_orc')) || {}; 
         let saldosVivosContas = JSON.parse(localStorage.getItem('cache_saldos')) || {};
         let listaExtratoGlobal = JSON.parse(localStorage.getItem('cache_extrato')) || []; 
+        let listaPeriodoGlobal = [];            // lançamentos completos dos meses em foco (sem o limite de 150)
+        let mesesPeriodoCarregados = new Set();
+        let seqPeriodo = 0;
         let ultimoFiltroFluxo = 'TODOS'; 
         let gastosAgrupadosMesMacro = {}; 
         let limiteLinhasExibidas = 30;
@@ -1321,7 +1326,7 @@
             let fila = obterFila();
             if (fila.length === 0) return;
             if (r && r.result === "success") {
-                fila.shift(); salvarFila(fila);
+                fila.shift(); salvarFila(fila); invalidarPeriodos();
                 if (fila.length > 0) setTimeout(processarFilaOffline, 300);
                 else sincronizarConfiguracoesPlanilha();
                 return;
@@ -1348,6 +1353,7 @@
             const btn = document.getElementById('btnRecarregarDash');
             if (btn) { btn.disabled = true; btn.textContent = "A ATUALIZAR..."; }
             sincronizarConfiguracoesPlanilha();
+            marcarPeriodosDesatualizados();
             puxarExtratoReal(true);
             setTimeout(() => {
                 if (btn) { btn.disabled = false; btn.textContent = "Atualizar"; }
@@ -1595,6 +1601,43 @@
         }
         function lerDataIso(id) { const el = document.getElementById(id); return el ? dataBrParaIso(el.value) : ''; }
         function gravarDataIso(id, iso) { const el = document.getElementById(id); if (el) el.value = isoParaDataBr(iso); }
+        // Botão de calendário ao lado dos campos de data (o campo continua em DD/MM/AAAA)
+        function ativarCalendarios(raiz) {
+            (raiz || document).querySelectorAll('input[data-calendario]:not([data-cal-ok])').forEach(inp => {
+                inp.setAttribute('data-cal-ok', '1');
+                const wrap = document.createElement('span');
+                wrap.className = 'relative block';
+                inp.parentNode.insertBefore(wrap, inp);
+                wrap.appendChild(inp);
+                inp.style.paddingRight = '2.25rem';
+                const seletor = document.createElement('input');
+                seletor.type = 'date';
+                seletor.tabIndex = -1;
+                seletor.setAttribute('aria-hidden', 'true');
+                seletor.className = 'absolute right-2 bottom-0 opacity-0 pointer-events-none';
+                seletor.style.width = '1px'; seletor.style.height = '1px';
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.title = 'Escolher no calendário';
+                btn.setAttribute('aria-label', 'Escolher data no calendário');
+                btn.className = 'absolute right-2 top-1/2 -translate-y-1/2 material-icons text-areia-400 hover:text-terracota-500 text-lg leading-none transition';
+                btn.textContent = 'calendar_today';
+                btn.onclick = e => {
+                    e.preventDefault(); e.stopPropagation();
+                    seletor.value = dataBrParaIso(inp.value) || obterDataHojeIsoLocal();
+                    try { if (seletor.showPicker) seletor.showPicker(); else { seletor.focus(); seletor.click(); } }
+                    catch (err) { try { seletor.focus(); seletor.click(); } catch (err2) {} }
+                };
+                seletor.onchange = () => {
+                    if (!seletor.value) return;
+                    inp.value = isoParaDataBr(seletor.value);
+                    inp.dispatchEvent(new Event('input', { bubbles: true }));
+                    inp.dispatchEvent(new Event('change', { bubbles: true }));
+                };
+                wrap.appendChild(btn);
+                wrap.appendChild(seletor);
+            });
+        }
         function formatarBrl(v) { return 'R$ ' + (Number(v) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 
         function obterDataHojeIsoLocal() {
@@ -1657,7 +1700,7 @@
         function obterTodosRegistrosUnificados() {
             const mapaIds = new Set();
             const todos = [];
-            [...listaExtratoGlobal, ...pendentesGlobais].forEach(item => {
+            [...listaExtratoGlobal, ...listaPeriodoGlobal, ...pendentesGlobais].forEach(item => {
                 const chaveId = (item.id === null || item.id === undefined || item.id === '') ? '' : String(item.id);
                 if (chaveId && !mapaIds.has(chaveId)) {
                     mapaIds.add(chaveId);
@@ -2338,6 +2381,91 @@
             }
         }
 
+        function ehTipoCartao(tipo) {
+            const t = String(tipo || '').trim().toLowerCase();
+            return t === 'cartão de crédito' || t === 'cartao de credito';
+        }
+
+        function abrirPagarFatura(nomeCartao) {
+            if (!navigator.onLine) { alert('Você está sem conexão.'); return; }
+            const metricas = calcularMetricasMes(mesSelecionadoGlobal, anoSelecionadoGlobal);
+            const total = metricas.faturasPorCartao[nomeCartao] || 0;
+            if (!(total > 0)) { alert('Não há compras nesta fatura.'); return; }
+            const ym = `${anoSelecionadoGlobal}-${String(mesSelecionadoGlobal + 1).padStart(2, '0')}`;
+            const mesTxt = `${NOMES_MESES_PT[mesSelecionadoGlobal]} de ${anoSelecionadoGlobal}`;
+            const idPagamento = gerarIdCliente(); // o mesmo ID em caso de nova tentativa: o servidor não paga duas vezes
+            const contasPag = (bancoContas || []).filter(c => !ehTipoCartao(c.tipo));
+            const opcoesContas = contasPag.map(c => `<option value="${escaparHtmlModal(c.nome)}">${escaparHtmlModal(c.nome)}</option>`).join('');
+            const modal = document.createElement('div');
+            modal.id = 'modalPagarFatura';
+            modal.className = 'fixed inset-0 z-[100] bg-black/50 flex items-center justify-center p-4';
+            modal.innerHTML = `
+                <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md p-6 md:p-7" role="dialog" aria-modal="true">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="font-display text-lg font-bold text-areia-900">Pagar fatura</h3>
+                        <button type="button" id="fecharPagarFatura" class="text-areia-400 hover:text-areia-800 text-2xl" aria-label="Fechar">&times;</button>
+                    </div>
+                    <p class="text-xs text-areia-500 mb-4"><strong>${escaparHtmlModal(nomeCartao)}</strong> · fatura de ${escaparHtmlModal(mesTxt)}. Isso registra uma transferência da conta para o cartão (não é uma nova despesa) e marca as compras desta fatura como efetuadas.</p>
+                    <form id="formPagarFatura" class="space-y-3.5">
+                        <div>
+                            <label class="block text-[11px] font-bold text-areia-400 uppercase mb-1">Valor pago (R$)</label>
+                            <input id="pagarValor" type="number" min="0.01" step="0.01" required value="${total.toFixed(2)}" class="w-full p-3 border border-areia-200 rounded-xl text-lg font-bold text-terracota-600 bg-areia-50">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-areia-400 uppercase mb-1">Pagar com a conta</label>
+                            <select id="pagarConta" required class="w-full p-3 border border-areia-200 rounded-xl text-sm bg-areia-50">${opcoesContas}</select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-areia-400 uppercase mb-1">Data do pagamento</label>
+                            <input id="pagarData" data-calendario type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" autocomplete="off" oninput="mascaraData(this)" required value="${isoParaDataBr(obterDataHojeIsoLocal())}" class="w-full p-3 border border-areia-200 rounded-xl text-sm bg-areia-50">
+                        </div>
+                        <div class="flex gap-3 pt-2">
+                            <button type="button" id="cancelarPagarFatura" class="flex-1 py-3 rounded-full border border-areia-200 text-areia-600 font-semibold text-xs">Cancelar</button>
+                            <button type="submit" id="confirmarPagarFatura" class="flex-1 py-3 rounded-full bg-terracota-500 hover:bg-terracota-600 text-white font-semibold text-xs uppercase tracking-wider">Confirmar pagamento</button>
+                        </div>
+                    </form>
+                </div>`;
+            document.body.appendChild(modal);
+            ativarCalendarios(modal);
+            const fechar = () => modal.remove();
+            modal.querySelector('#fecharPagarFatura').onclick = fechar;
+            modal.querySelector('#cancelarPagarFatura').onclick = fechar;
+            modal.addEventListener('click', e => { if (e.target === modal) fechar(); });
+            modal.querySelector('#formPagarFatura').onsubmit = e => {
+                e.preventDefault();
+                if (!navigator.onLine) { alert('Você está sem conexão.'); return; }
+                const valor = parseFloat(modal.querySelector('#pagarValor').value);
+                const dataIso = dataBrParaIso(modal.querySelector('#pagarData').value);
+                const conta = modal.querySelector('#pagarConta').value;
+                if (!(valor > 0)) { alert('Informe um valor válido.'); return; }
+                if (!dataIso) { alert('Data inválida. Use o formato DD/MM/AAAA.'); return; }
+                if (dataIso > obterDataHojeIsoLocal()) { alert('A data do pagamento não pode ser futura. Para agendar, as compras já aparecem nas Projeções.'); return; }
+                if (!conta) { alert('Escolha a conta de pagamento.'); return; }
+                const btn = modal.querySelector('#confirmarPagarFatura');
+                btn.disabled = true; btn.textContent = 'PAGANDO...';
+                const params = { callback: 'posPagarFatura', acao: 'pagarFatura', pin: meuPin, cartao: nomeCartao, contaOrigem: conta, mes: ym, valor: valor.toFixed(2), dataPagamento: dataIso, idCliente: idPagamento };
+                const script = document.createElement('script');
+                script.onerror = () => { btn.disabled = false; btn.textContent = 'CONFIRMAR PAGAMENTO'; alert('Não consegui falar com o servidor. Confira a conexão e tente de novo (não há risco de pagar duas vezes).'); };
+                script.src = WEB_APP_URL + '?' + new URLSearchParams(params).toString();
+                document.body.appendChild(script);
+            };
+        }
+
+        window.posPagarFatura = function(r) {
+            const modal = document.getElementById('modalPagarFatura');
+            if (r && r.result === 'success') {
+                if (modal) modal.remove();
+                invalidarPeriodos();
+                alert(r.duplicado ? 'Esse pagamento já estava registrado.' : `Fatura paga! ${r.itensEfetivados || 0} compra(s) marcada(s) como efetuada(s).`);
+                sincronizarConfiguracoesPlanilha();
+                puxarExtratoReal(true);
+            } else {
+                const btn = document.getElementById('confirmarPagarFatura');
+                if (btn) { btn.disabled = false; btn.textContent = 'CONFIRMAR PAGAMENTO'; }
+                alert('Erro ao pagar a fatura: ' + ((r && r.message) || 'Tente novamente.'));
+            }
+        };
+
         function renderTelaCartoes() {
             const grid = document.getElementById('gridCardsCartoes');
             const totalEl = document.getElementById('totalFaturasCartoesPage');
@@ -2350,6 +2478,8 @@
             const metricas = calcularMetricasMes(mesSelecionadoGlobal, anoSelecionadoGlobal);
             const ehMesAtual = (mesSelecionadoGlobal === dataReferenciaGlobal.getMonth() && anoSelecionadoGlobal === dataReferenciaGlobal.getFullYear());
             const mesNomeLower = NOMES_MESES_PT[mesSelecionadoGlobal].toLowerCase();
+            const ymSelecionado = `${anoSelecionadoGlobal}-${String(mesSelecionadoGlobal + 1).padStart(2, '0')}`;
+            const registrosCartao = obterTodosRegistrosUnificados();
 
             if (proxDataEl) {
                 proxDataEl.textContent = `5 de ${mesNomeLower} de ${anoSelecionadoGlobal}`;
@@ -2381,6 +2511,14 @@
                     somaLimiteDisponivel += disponivel;
                 }
 
+                const pagamentoFatura = registrosCartao.find(i => i.tipo === 'Transferência' && String(i.tag || '') === `FATURA|${c.nome}|${ymSelecionado}`);
+                const valorFaturaMes = metricas.faturasPorCartao[c.nome] || 0;
+                const badgeFatura = pagamentoFatura
+                    ? `<span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-oliva-100 text-oliva-700 border border-oliva-200">Paga em ${escaparHtmlModal(formatarDataExibicao(pagamentoFatura.dataGasto).slice(0, 5))}</span>`
+                    : `<span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-ocre-50 text-ocre-600 border border-ocre-200">Fatura Aberta</span>`;
+                const botaoPagar = (!pagamentoFatura && valorFaturaMes > 0)
+                    ? `<button type="button" onclick="abrirPagarFatura(${argJs(c.nome)})" class="text-[11px] font-bold uppercase tracking-wider text-white bg-terracota-500 hover:bg-terracota-600 px-3 py-1.5 rounded-full transition">Pagar fatura</button>`
+                    : '<span></span>';
                 let barraHtml = '';
                 if (limite > 0) {
                     const corBarra = pctUso >= 85 ? 'bg-terracota-500' : (pctUso >= 60 ? 'bg-ocre-500' : 'bg-oliva-600');
@@ -2413,7 +2551,7 @@
                                         <p class="text-[10px] text-areia-400 font-medium">${escaparHtmlModal(c.banco || 'Cartão de Crédito')}</p>
                                     </div>
                                 </div>
-                                <span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-oliva-50 text-oliva-700 border border-oliva-200">Fatura Aberta</span>
+                                ${badgeFatura}
                             </div>
 
                             <div class="pt-3 space-y-1.5 text-xs">
@@ -2429,7 +2567,8 @@
                             ${barraHtml}
                         </div>
 
-                        <div class="pt-3 border-t border-areia-100 flex justify-end">
+                        <div class="pt-3 border-t border-areia-100 flex justify-between items-center">
+                            ${botaoPagar}
                             <button type="button" onclick="abrirNovoGastoCartao(${argJs(c.nome)})" class="text-[11px] font-bold uppercase tracking-wider text-oliva-700 hover:text-oliva-600 transition">+ Adicionar Despesa</button>
                         </div>
                     </div>
@@ -2781,6 +2920,7 @@
             const modal = document.getElementById('modalCategoriaApp');
             if (r && r.result === 'success') {
                 if (modal) modal.remove();
+                invalidarPeriodos();
                 sincronizarConfiguracoesPlanilha();
                 puxarExtratoReal(true);
             } else {
@@ -2952,6 +3092,7 @@
                 status.textContent = "SYNC...";
                 status.className = "text-[10px] bg-ocre-100 text-ocre-600 border border-ocre-200 px-2.5 py-0.5 rounded-full font-semibold tracking-wider animate-pulse";
             }
+            marcarPeriodosDesatualizados();
             puxarExtratoReal(true);
             sincronizarConfiguracoesPlanilha();
         }
@@ -3050,6 +3191,52 @@
             puxarExtratoReal(false);
         }
 
+        // O extrato traz só os 150 mais recentes. Para os totais de um mês antigo ficarem corretos,
+        // buscamos TODOS os lançamentos dos 6 meses até o mês selecionado (e o seguinte, p/ faturas pagas).
+        function janelaMesesNecessarios() {
+            const out = [];
+            for (let i = -5; i <= 1; i++) {
+                const dt = new Date(anoSelecionadoGlobal, mesSelecionadoGlobal + i, 1);
+                out.push(dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0'));
+            }
+            return out;
+        }
+        function invalidarPeriodos() { listaPeriodoGlobal = []; mesesPeriodoCarregados = new Set(); }
+        function marcarPeriodosDesatualizados() { mesesPeriodoCarregados = new Set(); }
+
+        function renderTudoDosLancamentos() {
+            atualizarFiltrosExtrato();
+            recalcularGastosAgrupadosOrcamento();
+            filtrarExtrato(ultimoFiltroFluxo);
+            renderDashboardExecutivo();
+            renderSparklinesTaxaPatrimonio();
+            renderTelaCartoes();
+            renderTelaRelatorios();
+            renderTelaOrcamentos();
+        }
+
+        function garantirMesesCarregados(forcar = false) {
+            if (!navigator.onLine) return;
+            const janela = janelaMesesNecessarios();
+            if (!forcar && janela.every(m => mesesPeriodoCarregados.has(m))) return;
+            const minhaSeq = ++seqPeriodo;
+            const nomeCb = 'renderPeriodo_' + minhaSeq;
+            const script = document.createElement('script');
+            const limpar = () => { delete window[nomeCb]; script.remove(); };
+            window[nomeCb] = function(r) {
+                limpar();
+                if (minhaSeq !== seqPeriodo) return; // resposta de um pedido antigo
+                if (r && r.result === 'success' && Array.isArray(r.dados)) {
+                    listaPeriodoGlobal = r.dados;
+                    mesesPeriodoCarregados = new Set(janela);
+                    renderTudoDosLancamentos();
+                }
+            };
+            script.onerror = limpar;
+            script.src = WEB_APP_URL + "?callback=" + nomeCb + "&acao=puxarPeriodo&meses=" + encodeURIComponent(janela.join(',')) + "&pin=" + meuPin + "&t=" + Date.now();
+            document.body.appendChild(script);
+        }
+
         window.renderExt = function(r) {
             const btnSheets = document.getElementById('btnCarregarMaisSheets');
             if (btnSheets) { btnSheets.disabled = false; btnSheets.textContent = "BUSCAR MAIS 150 LANÇAMENTOS ANTIGOS DO SHEETS"; }
@@ -3071,15 +3258,8 @@
 
                 offsetSheetsExtrato = (r.offset || 0) + r.dados.length;
                 temMaisNoSheets = Boolean(r.temMais);
-                atualizarFiltrosExtrato();
-                recalcularGastosAgrupadosOrcamento();
-
-                filtrarExtrato(ultimoFiltroFluxo);
-                renderDashboardExecutivo();
-                renderSparklinesTaxaPatrimonio();
-                renderTelaCartoes();
-                renderTelaRelatorios();
-                renderTelaOrcamentos();
+                renderTudoDosLancamentos();
+                if (!modoAppendExtrato) garantirMesesCarregados(false);
             }
         }
 
@@ -3219,7 +3399,7 @@
             const script = document.createElement('script'); script.src = WEB_APP_URL + "?callback=posExcluir&acao=excluir&pin=" + meuPin + "&idLinha=" + id;
             document.body.appendChild(script);
         }
-        window.posExcluir = function(r) { if(r.result === "success") { puxarExtratoReal(true); sincronizarConfiguracoesPlanilha(); } else alert("Erro ao excluir: " + (r.message || "Tente novamente.")); }
+        window.posExcluir = function(r) { if(r.result === "success") { invalidarPeriodos(); puxarExtratoReal(true); sincronizarConfiguracoesPlanilha(); } else alert("Erro ao excluir: " + (r.message || "Tente novamente.")); }
 
         function editarLinha(id) {
             const item = obterTodosRegistrosUnificados().find(x => String(x.id) === String(id));
@@ -3242,7 +3422,7 @@
                 <div class="flex items-center justify-between mb-4"><h3 class="text-xl font-semibold text-areia-900">Editar transação</h3><button type="button" id="fecharEditarTransacao" class="text-areia-400 text-2xl" aria-label="Fechar">&times;</button></div>
                 <form id="formEditarTransacao" class="space-y-3">
                     <div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Descrição</label><input id="editarDescricao" required value="${escaparHtmlModal(item.descricao)}" class="w-full p-3 border border-areia-200 rounded-xl text-sm"></div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Valor (R$)</label><input id="editarValor" type="number" min="0.01" step="0.01" required value="${Number(item.valor || 0).toFixed(2)}" class="w-full p-3 border border-areia-200 rounded-xl text-sm"></div><div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Data</label><input id="editarData" type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" oninput="mascaraData(this)" required value="${escaparHtmlModal(formatarDataExibicao(item.dataGasto))}" class="w-full p-3 border border-areia-200 rounded-xl text-sm"></div></div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Valor (R$)</label><input id="editarValor" type="number" min="0.01" step="0.01" required value="${Number(item.valor || 0).toFixed(2)}" class="w-full p-3 border border-areia-200 rounded-xl text-sm"></div><div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Data</label><input id="editarData" data-calendario type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" oninput="mascaraData(this)" required value="${escaparHtmlModal(formatarDataExibicao(item.dataGasto))}" class="w-full p-3 border border-areia-200 rounded-xl text-sm"></div></div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Grupo da categoria</label><select id="editarMacro" class="w-full p-3 border border-areia-200 rounded-xl text-sm">${optionsMacro}</select></div><div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Categoria / subcategoria</label><select id="editarMicro" class="w-full p-3 border border-areia-200 rounded-xl text-sm">${optionsMicro}</select></div></div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Conta</label><select id="editarConta" required class="w-full p-3 border border-areia-200 rounded-xl text-sm">${optionsConta}</select></div>
@@ -3256,6 +3436,7 @@
                     <div class="flex gap-3 pt-3"><button type="button" id="cancelarEditarTransacao" class="flex-1 py-3 rounded-full border border-terracota-200 text-terracota-500 font-semibold text-sm">Cancelar</button><button type="submit" id="salvarEditarTransacao" class="flex-1 py-3 rounded-full bg-terracota-500 text-white font-semibold text-sm">SALVAR ALTERAÇÕES</button></div>
                 </form></div>`;
             document.body.appendChild(modal);
+            ativarCalendarios(modal);
             const fechar = () => modal.remove();
             modal.querySelector('#fecharEditarTransacao').onclick = fechar;
             modal.querySelector('#cancelarEditarTransacao').onclick = fechar;
@@ -3285,7 +3466,7 @@
 
         window.posEditarTransacao = function(r) {
             const modal = document.getElementById('modalEditarTransacao');
-            if (r.result === 'success') { if (modal) modal.remove(); puxarExtratoReal(true); sincronizarConfiguracoesPlanilha(); }
+            if (r.result === 'success') { if (modal) modal.remove(); invalidarPeriodos(); puxarExtratoReal(true); sincronizarConfiguracoesPlanilha(); }
             else { const btn = document.getElementById('salvarEditarTransacao'); if (btn) { btn.disabled = false; btn.textContent = 'SALVAR ALTERAÇÕES'; } alert('Erro ao editar: ' + (r.message || 'Tente novamente.')); }
         };
 
@@ -3333,7 +3514,7 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
                                 <label class="block text-xs font-bold text-areia-400 uppercase mb-1">Data</label>
-                                <input id="efetivarData" type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" oninput="mascaraData(this)" required value="${escaparHtmlModal(formatarDataExibicao(item.dataGasto))}" class="w-full p-3 border border-areia-200 rounded-xl text-sm">
+                                <input id="efetivarData" data-calendario type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" oninput="mascaraData(this)" required value="${escaparHtmlModal(formatarDataExibicao(item.dataGasto))}" class="w-full p-3 border border-areia-200 rounded-xl text-sm">
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-areia-400 uppercase mb-1">Conta</label>
@@ -3347,6 +3528,7 @@
                     </form>
                 </div>`;
             document.body.appendChild(modal);
+            ativarCalendarios(modal);
 
             const fechar = () => modal.remove();
             modal.querySelector('#fecharModalEfetivar').onclick = fechar;
@@ -3377,6 +3559,7 @@
             if(r.result === "success") {
                 if (modal) modal.remove();
                 alert("Transação atualizada e efetuada com sucesso!");
+                invalidarPeriodos();
                 puxarExtratoReal(true);
                 sincronizarConfiguracoesPlanilha();
             } else {
@@ -3619,6 +3802,7 @@
             restaurarBotoesSalvar();
             if (envioEmAndamento && envioEmAndamento.estado === 'falhou') {
                 // chegou depois de irmos para a fila: o servidor já gravou; a cópia da fila será ignorada (sem duplicar)
+                invalidarPeriodos();
                 sincronizarConfiguracoesPlanilha();
                 puxarExtratoReal(true);
                 return;
@@ -3626,6 +3810,7 @@
             if (envioEmAndamento) envioEmAndamento.estado = 'ok';
             if(r && r.result === "success") {
                 limparFormularioPosEnvio();
+                invalidarPeriodos();
                 sincronizarConfiguracoesPlanilha();
                 puxarExtratoReal(true);
                 if(destinoPosSalvar === 'extrato') {
@@ -3678,6 +3863,7 @@
         }
 
         window.onload = function() {
+            ativarCalendarios(document);
             const hojeIso = obterDataHojeIsoLocal();
             gravarDataIso('dataGasto', hojeIso);
             gravarDataIso('dataFatura', hojeIso);
