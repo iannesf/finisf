@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v10.17</title>
+    <title>Finanças Ianne v10.18</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -145,7 +145,7 @@
         </nav>
 
         <div class="p-3 border-t border-areia-100 text-center">
-            <span class="text-[9px] font-mono text-areia-400">v10.17</span>
+            <span class="text-[9px] font-mono text-areia-400">v10.18</span>
         </div>
     </aside>
 
@@ -200,13 +200,43 @@
                             <p class="text-[11px] font-medium uppercase text-areia-300 tracking-widest">Patrimônio líquido</p>
                             <h2 id="dashPatrimonioLiquido" class="font-display text-2xl lg:text-3xl font-bold tracking-tight mt-1">R$ 0,00</h2>
                             <p class="text-[10px] text-areia-400 mt-1">Tudo o que você tem, menos o que você deve</p>
+                            <p class="text-[10px] text-areia-300 mt-0.5">Rendimento no mês: <span id="patRendimentoMes">R$ 0,00</span></p>
                         </div>
-                        <div class="grid grid-cols-2 md:grid-cols-5 gap-x-6 gap-y-2 text-xs">
+                        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-x-6 gap-y-2 text-xs">
                             <div><p class="text-areia-400 text-[10px] uppercase tracking-wider">Disponível agora</p><p id="patDisponivel" class="font-display font-bold">R$ 0,00</p></div>
+                            <div><p class="text-areia-400 text-[10px] uppercase tracking-wider">Provisões</p><p id="patProvisoes" class="font-display font-bold">R$ 0,00</p></div>
                             <div><p class="text-areia-400 text-[10px] uppercase tracking-wider">Investimentos</p><p id="patInvestimentos" class="font-display font-bold">R$ 0,00</p></div>
                             <div><p class="text-areia-400 text-[10px] uppercase tracking-wider">Poupança e patrimônio</p><p id="patPatrimonio" class="font-display font-bold">R$ 0,00</p></div>
                             <div><p class="text-areia-400 text-[10px] uppercase tracking-wider">Faturas abertas</p><p id="patFaturas" class="font-display font-bold text-terracota-200">R$ 0,00</p></div>
                             <div><p class="text-areia-400 text-[10px] uppercase tracking-wider">Dívidas</p><p id="patDividas" class="font-display font-bold text-terracota-200">R$ 0,00</p></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Metas e indicadores -->
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center">
+                        <h3 class="font-display text-xs font-bold uppercase tracking-widest text-areia-500">Metas e indicadores</h3>
+                        <button type="button" onclick="abrirConfigMetas()" class="text-[10px] font-bold uppercase tracking-wider text-terracota-600 hover:text-terracota-500 flex items-center space-x-1"><span class="material-icons text-sm">tune</span><span>Ajustar metas</span></button>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                        <div id="indReservaBox" class="bg-white p-5 rounded-2xl border border-areia-200/80 space-y-2">
+                            <p class="text-[11px] font-medium text-areia-500">Reserva de emergência</p>
+                            <h3 id="indReservaValor" class="font-display text-xl font-bold text-areia-900">—</h3>
+                            <div class="w-full bg-areia-100 rounded-full h-2"><div id="indReservaBarra" class="h-2 rounded-full bg-areia-300" style="width:0%"></div></div>
+                            <p id="indReservaDetalhe" class="text-[11px] font-semibold text-areia-700"></p>
+                            <p id="indReservaBase" class="text-[10px] text-areia-400"></p>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-areia-200/80 space-y-2">
+                            <p class="text-[11px] font-medium text-areia-500">Taxa de poupança do mês</p>
+                            <h3 id="indTaxaValor" class="font-display text-xl font-bold text-areia-900">0%</h3>
+                            <div class="w-full bg-areia-100 rounded-full h-2"><div id="indTaxaBarra" class="h-2 rounded-full bg-areia-300" style="width:0%"></div></div>
+                            <p id="indTaxaDetalhe" class="text-[11px] font-semibold text-areia-700"></p>
+                            <p id="indTaxaBase" class="text-[10px] text-areia-400"></p>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-areia-200/80 space-y-2">
+                            <p class="text-[11px] font-medium text-areia-500">Comparação <span id="indComparacaoTitulo" class="text-areia-400"></span></p>
+                            <div id="indComparacao" class="space-y-1.5 text-xs"></div>
                         </div>
                     </div>
                 </div>
@@ -474,6 +504,17 @@
                             <div id="listaSaldosPatrimonio" class="space-y-2 divide-y divide-areia-100">
                                 <p class="text-center text-xs p-4 text-areia-400 animate-pulse">A calcular...</p>
                             </div>
+                        </div>
+
+                        <div id="blocoProvisoes" class="hidden bg-white p-5 rounded-2xl border border-areia-200/80 space-y-3">
+                            <div class="flex justify-between items-center border-b border-areia-100 pb-2.5">
+                                <h3 class="font-display font-semibold text-xs uppercase tracking-widest text-areia-800 flex items-center space-x-1.5">
+                                    <span class="material-icons text-sm text-ocre-600">event_available</span>
+                                    <span>Provisões</span>
+                                </h3>
+                                <span id="subtotalProvisoes" class="font-display text-[11px] font-bold text-areia-800 bg-areia-100 px-2.5 py-0.5 rounded-lg">R$ 0,00</span>
+                            </div>
+                            <div id="listaSaldosProvisoes" class="space-y-2 divide-y divide-areia-100"></div>
                         </div>
 
                         <div class="bg-white p-5 rounded-2xl border border-areia-200/80 space-y-3">
@@ -1313,6 +1354,24 @@
         
         let fluxoAtual = 'Despesa'; let isParcelado = false; let isRecorrente = false;
         let destinoPosSalvar = 'extrato';
+        // ===== Metas e regras (guardadas na aba Config da planilha) =====
+        const CONFIG_PADRAO = { META_RESERVA_MESES: '12', META_TAXA_POUPANCA: '15', MESES_CUSTO_VIDA: '3', CONTAS_RESERVA: 'Reserva Financeira|Reserva Turbo', CATS_CUSTO_VIDA: '', CATS_RECEITA_BASE: '' };
+        let configApp = Object.assign({}, CONFIG_PADRAO, (() => { try { return JSON.parse(localStorage.getItem('cache_config_app') || '{}') || {}; } catch (e) { return {}; } })());
+        function cfgNum(chave) { const n = parseFloat(String(configApp[chave]).replace(',', '.')); return isFinite(n) ? n : parseFloat(CONFIG_PADRAO[chave]); }
+        function cfgLista(chave) { return String(configApp[chave] || '').split('|').map(s => s.trim()).filter(Boolean); }
+        function normCat(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim(); }
+        // entradas: "MACRO" ou "MACRO>MICRO". Sem entradas escolhidas, usa as palavras padrão.
+        function itemCasaCategoria(item, entradas, palavrasPadrao) {
+            const M = normCat(item.macro), m = normCat(item.micro);
+            if (entradas.length) {
+                return entradas.some(e => { const p = e.split('>'); if (normCat(p[0]) !== M) return false; return p.length < 2 || normCat(p[1]) === m; });
+            }
+            return palavrasPadrao.some(t => M.includes(t) || m.includes(t));
+        }
+        const PALAVRAS_CUSTO_VIDA = ['CUSTO DE VIDA FIXO', 'CUSTO DE VIDA VARIAVEL', 'CUSTO FIXO', 'CUSTO VARIAVEL', 'PSICOLOG'];
+        const PALAVRAS_RECEITA_BASE = ['SALARIO', 'ALUGUEL', 'EMPREST'];
+        function ehTipoProvisao(tipo) { const t = String(tipo || '').trim().toLowerCase(); return t === 'provisões' || t === 'provisoes' || t === 'provisão' || t === 'provisao'; }
+
         let saldoRealConsolidadoGlobal = 0; // = disponível agora (contas do dia a dia)
         let patrimonioLiquidoGlobal = 0;
         function ehTipoDivida(tipo) {
@@ -1449,6 +1508,10 @@
                     saldosVivosContas = JSON.parse(localStorage.getItem('cache_saldos')) || {};
                 }
                 
+                if (r.config && typeof r.config === 'object') {
+                    configApp = Object.assign({}, CONFIG_PADRAO, r.config);
+                    try { localStorage.setItem('cache_config_app', JSON.stringify(configApp)); } catch (e) {}
+                }
                 if(r.historicoPatrimonial) {
                     historicoPatrimonioNuvem = r.historicoPatrimonial;
                 }
@@ -1813,50 +1876,238 @@
 
         function ehContaDePatrimonioOuInvestimento(nomeConta) {
             if (!nomeConta) return false;
-            const c = bancoContas.find(x => x.nome === nomeConta);
+            const c = (bancoContas || []).find(x => x.nome === nomeConta) || (bancoContasArquivadas || []).find(x => x.nome === nomeConta);
             if (!c) return false;
             const t = (c.tipo || '').trim().toLowerCase();
+            // Provisões NÃO entram: guardar para viagem/fatura é gasto planejado, não patrimônio
             return t === 'patrimônio' || t === 'patrimonio' || t === 'investimento' || t === 'investimentos' || t === 'caixinha' || t === 'conta poupança' || t === 'conta poupanca' || t === 'previdência' || t === 'previdencia';
         }
 
+        // Taxa de poupança = aportes em patrimônio ÷ receita-base (salário, aluguel, empréstimos).
+        // Um único caminho de aporte: transferência de conta de uso para conta de patrimônio.
         function calcularTaxaPatrimonioMes(mesIdx, anoNum) {
             let receitasMes = 0;
             let aportesPatrimonio = 0;
+            const catsReceita = cfgLista('CATS_RECEITA_BASE');
 
-            const todosRegistros = obterTodosRegistrosUnificados();
-
-            todosRegistros.forEach(item => {
+            obterTodosRegistrosUnificados().forEach(item => {
                 if (item.status === 'Pendente') return;
                 if (item.tipo && item.tipo.startsWith('Ajuste')) return;
-
                 const dataRef = parseDataBr(item.dataGasto);
                 if (!dataRef || dataRef.getMonth() !== mesIdx || dataRef.getFullYear() !== anoNum) return;
-
                 const val = parseFloat(item.valor) || 0;
                 if (val <= 0) return;
 
                 if (item.tipo === 'Receita') {
-                    receitasMes += val;
-                }
-
-                if (item.tipo === 'Transferência') {
+                    if (itemCasaCategoria(item, catsReceita, PALAVRAS_RECEITA_BASE)) receitasMes += val;
+                } else if (item.tipo === 'Transferência') {
                     const origPat = ehContaDePatrimonioOuInvestimento(item.conta);
                     const destPat = ehContaDePatrimonioOuInvestimento(item.contaDestino);
-                    if (!origPat && destPat) {
-                        aportesPatrimonio += val;
-                    } else if (origPat && !destPat) {
-                        aportesPatrimonio -= val;
-                    }
-                } else if (item.tipo === 'Despesa' || item.tipo === 'Cartão') {
-                    const macroUp = (item.macro || '').trim().toUpperCase();
-                    if (macroUp === 'RESERVA' || macroUp === 'INVESTIMENTO' || macroUp === 'INVESTIMENTOS' || macroUp === 'PATRIMÔNIO' || macroUp === 'PATRIMONIO') {
-                        aportesPatrimonio += val;
-                    }
+                    if (!origPat && destPat) aportesPatrimonio += val;
+                    else if (origPat && !destPat) aportesPatrimonio -= val;
                 }
             });
 
             const taxaPct = receitasMes > 0 ? (aportesPatrimonio / receitasMes) * 100 : 0;
             return { receitasMes, aportesPatrimonio, taxaPct };
+        }
+
+        // Custo de vida médio dos N meses fechados antes do mês selecionado
+        function calcularCustoDeVidaMedio(mesIdx, anoNum) {
+            const n = Math.max(1, Math.min(5, Math.round(cfgNum('MESES_CUSTO_VIDA'))));
+            const cats = cfgLista('CATS_CUSTO_VIDA');
+            const alvos = [];
+            for (let k = 1; k <= n; k++) { const d = new Date(anoNum, mesIdx - k, 1); alvos.push(d.getFullYear() * 12 + d.getMonth()); }
+            const porMes = {};
+            obterTodosRegistrosUnificados().forEach(item => {
+                if (item.status === 'Pendente') return;
+                if (item.tipo !== 'Despesa' && item.tipo !== 'Cartão') return;
+                if (item.macro === 'TRANSFERÊNCIA') return;
+                const d = parseDataBr(item.dataGasto); if (!d) return;
+                const chave = d.getFullYear() * 12 + d.getMonth();
+                if (alvos.indexOf(chave) === -1) return;
+                if (!itemCasaCategoria(item, cats, PALAVRAS_CUSTO_VIDA)) return;
+                porMes[chave] = (porMes[chave] || 0) + (parseFloat(item.valor) || 0);
+            });
+            const meses = Object.keys(porMes).filter(k => porMes[k] > 0);
+            const total = meses.reduce((s, k) => s + porMes[k], 0);
+            return { media: meses.length ? total / meses.length : 0, mesesComDados: meses.length, janela: n };
+        }
+
+        function calcularReservaEmergencia() {
+            const contas = cfgLista('CONTAS_RESERVA');
+            const saldo = contas.reduce((s, nome) => s + (saldosVivosContas[nome] || 0), 0);
+            const custo = calcularCustoDeVidaMedio(mesSelecionadoGlobal, anoSelecionadoGlobal);
+            const meses = custo.media > 0 ? saldo / custo.media : null;
+            return { saldo, custo, meses, contas };
+        }
+
+        function classeMeta(pct) { return pct >= 100 ? 'bg-oliva-600' : (pct >= 50 ? 'bg-ocre-500' : 'bg-terracota-500'); }
+        function deltaTexto(atual, anterior, subirEhBom) {
+            if (!anterior) return '<span class="text-areia-400">—</span>';
+            const pct = (atual - anterior) / Math.abs(anterior) * 100;
+            if (Math.abs(pct) < 0.05) return '<span class="text-areia-500">igual</span>';
+            const bom = (pct > 0) === subirEhBom;
+            return `<span class="${bom ? 'text-oliva-600' : 'text-terracota-600'} font-semibold">${pct > 0 ? '▲' : '▼'} ${Math.abs(pct).toFixed(0)}%</span>`;
+        }
+
+        function renderIndicadoresMetas() {
+            const boxRes = document.getElementById('indReservaBox');
+            if (!boxRes) return;
+            const metaMeses = cfgNum('META_RESERVA_MESES');
+            const r = calcularReservaEmergencia();
+            const txtMeses = r.meses === null ? '—' : r.meses.toFixed(1).replace('.', ',');
+            const pctRes = r.meses === null ? 0 : Math.min(100, r.meses / metaMeses * 100);
+            document.getElementById('indReservaValor').textContent = r.meses === null ? '—' : `${txtMeses} meses`;
+            document.getElementById('indReservaBarra').className = `h-2 rounded-full transition-all ${classeMeta(pctRes)}`;
+            document.getElementById('indReservaBarra').style.width = pctRes + '%';
+            let detalhe;
+            if (r.meses === null) detalhe = 'Sem despesas de custo de vida nos meses anteriores. Confira as categorias em "Ajustar metas".';
+            else if (r.meses >= metaMeses) detalhe = `Meta de ${metaMeses.toString().replace('.', ',')} meses atingida.`;
+            else { const falta = (metaMeses - r.meses) * r.custo.media; detalhe = `Meta ${metaMeses.toString().replace('.', ',')} meses · faltam ${fmtMoeda(falta)}`; }
+            document.getElementById('indReservaDetalhe').textContent = detalhe;
+            document.getElementById('indReservaBase').textContent = `${fmtMoeda(r.saldo)} em reserva ÷ ${fmtMoeda(r.custo.media)} de custo de vida por mês (média de ${r.custo.mesesComDados || 0} ${r.custo.mesesComDados === 1 ? 'mês' : 'meses'})`;
+
+            const metaTx = cfgNum('META_TAXA_POUPANCA');
+            const tx = calcularTaxaPatrimonioMes(mesSelecionadoGlobal, anoSelecionadoGlobal);
+            const pctTx = metaTx > 0 ? Math.max(0, Math.min(100, tx.taxaPct / metaTx * 100)) : 0;
+            document.getElementById('indTaxaValor').textContent = `${tx.taxaPct.toFixed(1).replace('.', ',')}%`;
+            document.getElementById('indTaxaBarra').className = `h-2 rounded-full transition-all ${classeMeta(pctTx)}`;
+            document.getElementById('indTaxaBarra').style.width = pctTx + '%';
+            const alvoR = tx.receitasMes * metaTx / 100;
+            document.getElementById('indTaxaDetalhe').textContent = tx.receitasMes <= 0
+                ? 'Sem receita-base (salário, aluguel, empréstimos) neste mês.'
+                : (tx.aportesPatrimonio >= alvoR ? `Meta de ${metaTx.toString().replace('.', ',')}% atingida.` : `Meta ${metaTx.toString().replace('.', ',')}% · faltam ${fmtMoeda(alvoR - tx.aportesPatrimonio)} em aportes`);
+            document.getElementById('indTaxaBase').textContent = `${fmtMoeda(tx.aportesPatrimonio)} aportados ÷ ${fmtMoeda(tx.receitasMes)} de receita-base`;
+
+            const dAnt = new Date(anoSelecionadoGlobal, mesSelecionadoGlobal - 1, 1);
+            const mAtual = calcularMetricasMes(mesSelecionadoGlobal, anoSelecionadoGlobal);
+            const mAnt = calcularMetricasMes(dAnt.getMonth(), dAnt.getFullYear());
+            const txAnt = calcularTaxaPatrimonioMes(dAnt.getMonth(), dAnt.getFullYear());
+            document.getElementById('indComparacao').innerHTML = `
+                <div class="flex justify-between"><span class="text-areia-500">Receitas</span><span>${fmtMoeda(mAtual.receitasMes)} ${deltaTexto(mAtual.receitasMes, mAnt.receitasMes, true)}</span></div>
+                <div class="flex justify-between"><span class="text-areia-500">Despesas</span><span>${fmtMoeda(mAtual.despesasMes)} ${deltaTexto(mAtual.despesasMes, mAnt.despesasMes, false)}</span></div>
+                <div class="flex justify-between"><span class="text-areia-500">Aportes</span><span>${fmtMoeda(tx.aportesPatrimonio)} ${deltaTexto(tx.aportesPatrimonio, txAnt.aportesPatrimonio, true)}</span></div>`;
+            document.getElementById('indComparacaoTitulo').textContent = `vs ${NOMES_MESES_PT[dAnt.getMonth()]}`;
+        }
+
+        // ----- janela "Ajustar metas e regras" -----
+        function abrirConfigMetas() {
+            const velho = document.getElementById('modalConfigMetas'); if (velho) velho.remove();
+            const contasSel = new Set(cfgLista('CONTAS_RESERVA'));
+            const contasHtml = (bancoContas || []).filter(c => !ehTipoCartao(c.tipo) && !ehTipoDivida(c.tipo)).map(c => `<label class="flex items-center space-x-2 text-xs py-1"><input type="checkbox" class="cfg-conta" value="${escaparHtmlModal(c.nome)}" ${contasSel.has(c.nome) ? 'checked' : ''}><span>${escaparHtmlModal(c.nome)}</span> <span class="text-areia-400 text-[10px]">${escaparHtmlModal(c.tipo || '')}</span></label>`).join('');
+            const listaCats = (dados, marcadas, classe) => {
+                const set = new Set(marcadas); const out = [];
+                Object.keys(dados || {}).sort((a, b) => a.localeCompare(b, 'pt-BR')).forEach(macro => {
+                    out.push(`<label class="flex items-center space-x-2 text-xs py-1 cfg-item" data-txt="${escaparHtmlModal(normCat(macro))}"><input type="checkbox" class="${classe}" value="${escaparHtmlModal(macro)}" ${set.has(macro) ? 'checked' : ''}><span class="font-semibold">${escaparHtmlModal(macro)}</span> <span class="text-areia-400 text-[10px]">(toda a categoria)</span></label>`);
+                    (dados[macro] || []).forEach(micro => { const v = macro + '>' + micro; out.push(`<label class="flex items-center space-x-2 text-xs py-1 pl-5 cfg-item" data-txt="${escaparHtmlModal(normCat(macro + ' ' + micro))}"><input type="checkbox" class="${classe}" value="${escaparHtmlModal(v)}" ${set.has(v) ? 'checked' : ''}><span>${escaparHtmlModal(micro)}</span></label>`); });
+                });
+                return out.join('') || '<p class="text-xs text-areia-400 italic">Nenhuma categoria carregada.</p>';
+            };
+            const modal = document.createElement('div');
+            modal.id = 'modalConfigMetas';
+            modal.className = 'fixed inset-0 z-[100] bg-black/50 flex items-center justify-center p-4';
+            modal.innerHTML = `
+                <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 md:p-8 space-y-5" role="dialog" aria-modal="true">
+                    <div class="flex justify-between items-center"><h3 class="font-display text-lg font-bold text-areia-900">Metas e regras</h3><button type="button" id="cfgFechar" class="material-icons text-areia-400 hover:text-areia-700">close</button></div>
+                    <div class="grid grid-cols-3 gap-3">
+                        <label class="text-[10px] font-bold uppercase text-areia-400">Meta de reserva (meses)<input id="cfgMetaReserva" type="number" min="1" max="60" step="0.5" value="${escaparHtmlModal(String(configApp.META_RESERVA_MESES))}" class="mt-1 w-full p-2 border border-areia-200 rounded-xl text-xs font-normal"></label>
+                        <label class="text-[10px] font-bold uppercase text-areia-400">Meta de poupança (%)<input id="cfgMetaTaxa" type="number" min="0" max="100" step="0.5" value="${escaparHtmlModal(String(configApp.META_TAXA_POUPANCA))}" class="mt-1 w-full p-2 border border-areia-200 rounded-xl text-xs font-normal"></label>
+                        <label class="text-[10px] font-bold uppercase text-areia-400">Meses p/ custo de vida (1 a 5)<input id="cfgMesesCusto" type="number" min="1" max="5" step="1" value="${escaparHtmlModal(String(configApp.MESES_CUSTO_VIDA))}" class="mt-1 w-full p-2 border border-areia-200 rounded-xl text-xs font-normal"></label>
+                    </div>
+                    <div><h4 class="text-[11px] font-bold uppercase text-areia-500 mb-1">Contas que formam a reserva de emergência</h4><div class="border border-areia-200 rounded-xl p-3 max-h-40 overflow-y-auto">${contasHtml}</div></div>
+                    <div><h4 class="text-[11px] font-bold uppercase text-areia-500 mb-1">O que conta como custo de vida (despesas)</h4><p class="text-[10px] text-areia-400 mb-1">Sem nenhuma marcada, o app usa categorias com "custo de vida fixo", "custo de vida variável" ou "psicólog" no nome.</p><input type="text" id="cfgBuscaCusto" placeholder="Buscar categoria..." class="w-full p-2 mb-1 border border-areia-200 rounded-xl text-xs"><div id="cfgListaCusto" class="border border-areia-200 rounded-xl p-3 max-h-48 overflow-y-auto">${listaCats(dadosCategorias, cfgLista('CATS_CUSTO_VIDA'), 'cfg-custo')}</div></div>
+                    <div><h4 class="text-[11px] font-bold uppercase text-areia-500 mb-1">O que conta como receita para a taxa de poupança</h4><p class="text-[10px] text-areia-400 mb-1">Sem nenhuma marcada, o app usa categorias com "salário", "aluguel" ou "empréstimo" no nome.</p><div id="cfgListaReceita" class="border border-areia-200 rounded-xl p-3 max-h-40 overflow-y-auto">${listaCats(dadosCategoriasReceitas, cfgLista('CATS_RECEITA_BASE'), 'cfg-receita')}</div></div>
+                    <div class="flex justify-end space-x-2"><button type="button" id="cfgCancelar" class="px-4 py-2 rounded-xl text-xs font-semibold text-areia-600 border border-areia-200">Cancelar</button><button type="button" id="cfgSalvar" class="px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider text-white bg-terracota-500 hover:bg-terracota-600">Salvar</button></div>
+                </div>`;
+            document.body.appendChild(modal);
+            const fechar = () => modal.remove();
+            modal.querySelector('#cfgFechar').onclick = fechar; modal.querySelector('#cfgCancelar').onclick = fechar;
+            modal.querySelector('#cfgBuscaCusto').oninput = e => { const t = normCat(e.target.value); modal.querySelectorAll('#cfgListaCusto .cfg-item').forEach(el => { el.style.display = (!t || el.dataset.txt.includes(t)) ? '' : 'none'; }); };
+            modal.querySelector('#cfgSalvar').onclick = () => {
+                if (!navigator.onLine) { alert('Você está sem conexão.'); return; }
+                const pegar = sel => [...modal.querySelectorAll(sel)].filter(i => i.checked).map(i => i.value);
+                const novo = {
+                    META_RESERVA_MESES: String(parseFloat(modal.querySelector('#cfgMetaReserva').value) || 12),
+                    META_TAXA_POUPANCA: String(parseFloat(modal.querySelector('#cfgMetaTaxa').value) || 15),
+                    MESES_CUSTO_VIDA: String(Math.max(1, Math.min(5, parseInt(modal.querySelector('#cfgMesesCusto').value, 10) || 3))),
+                    CONTAS_RESERVA: pegar('.cfg-conta').join('|'),
+                    CATS_CUSTO_VIDA: pegar('.cfg-custo').join('|'),
+                    CATS_RECEITA_BASE: pegar('.cfg-receita').join('|')
+                };
+                const btn = modal.querySelector('#cfgSalvar'); btn.disabled = true; btn.textContent = 'SALVANDO...';
+                window.__cfgPendente = novo;
+                const script = document.createElement('script');
+                script.onerror = () => { btn.disabled = false; btn.textContent = 'SALVAR'; alert('Não consegui falar com o servidor. Tente de novo.'); };
+                script.src = WEB_APP_URL + '?' + new URLSearchParams({ callback: 'posSalvarConfig', acao: 'salvarConfig', pin: meuPin, config: JSON.stringify(novo) }).toString();
+                document.body.appendChild(script);
+            };
+        }
+
+        window.posSalvarConfig = function(r) {
+            const modal = document.getElementById('modalConfigMetas');
+            if (r && r.result === 'success') {
+                configApp = Object.assign({}, CONFIG_PADRAO, r.config || window.__cfgPendente || {});
+                try { localStorage.setItem('cache_config_app', JSON.stringify(configApp)); } catch (e) {}
+                if (modal) modal.remove();
+                renderSparklinesTaxaPatrimonio(); renderIndicadoresMetas();
+            } else {
+                const btn = document.getElementById('cfgSalvar'); if (btn) { btn.disabled = false; btn.textContent = 'SALVAR'; }
+                alert('Erro ao salvar: ' + ((r && r.message) || 'Tente novamente.'));
+            }
+        };
+
+        // ----- rendimento de investimentos -----
+        function abrirRendimento(nomeConta) {
+            const velho = document.getElementById('modalRendimento'); if (velho) velho.remove();
+            const saldoApp = saldosVivosContas[nomeConta] || 0;
+            const modal = document.createElement('div');
+            modal.id = 'modalRendimento';
+            modal.className = 'fixed inset-0 z-[100] bg-black/50 flex items-center justify-center p-4';
+            modal.innerHTML = `
+                <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md p-6 space-y-4" role="dialog" aria-modal="true">
+                    <div class="flex justify-between items-center"><h3 class="font-display text-lg font-bold text-areia-900">Registrar rendimento</h3><button type="button" id="rendFechar" class="material-icons text-areia-400 hover:text-areia-700">close</button></div>
+                    <p class="text-xs text-areia-500">${escaparHtmlModal(nomeConta)} · saldo no app: <strong>${formatarBrl(saldoApp)}</strong></p>
+                    <label class="block text-[10px] font-bold uppercase text-areia-400">Saldo atual no banco (R$)<input id="rendSaldo" type="text" inputmode="decimal" placeholder="0,00" class="mt-1 w-full p-3 border border-areia-200 rounded-xl text-sm font-normal"></label>
+                    <label class="block text-[10px] font-bold uppercase text-areia-400">Data<input id="rendData" type="text" data-calendario inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" oninput="mascaraData(this)" class="mt-1 w-full p-3 border border-areia-200 rounded-xl text-sm font-normal"></label>
+                    <p id="rendPrevia" class="text-xs font-semibold text-areia-500">Informe o saldo para ver o rendimento.</p>
+                    <p class="text-[10px] text-areia-400">A diferença entre o saldo do banco e o do app é registrada como rendimento. Ela não conta como aporte, nem como receita ou despesa do mês.</p>
+                    <button type="button" id="rendSalvar" class="w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider text-white bg-terracota-500 hover:bg-terracota-600">Registrar</button>
+                </div>`;
+            document.body.appendChild(modal);
+            gravarDataIso('rendData', obterDataHojeIsoLocal());
+            if (typeof ativarCalendarios === 'function') ativarCalendarios();
+            const lerSaldo = () => { const t = modal.querySelector('#rendSaldo').value.replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'); const n = parseFloat(t); return isFinite(n) ? n : null; };
+            modal.querySelector('#rendSaldo').oninput = () => {
+                const s = lerSaldo(); const el = modal.querySelector('#rendPrevia');
+                if (s === null) { el.textContent = 'Informe o saldo para ver o rendimento.'; el.className = 'text-xs font-semibold text-areia-500'; return; }
+                const dif = Math.round((s - saldoApp) * 100) / 100;
+                el.textContent = dif === 0 ? 'Sem diferença.' : (dif > 0 ? `Rendimento: + ${formatarBrl(dif)}` : `Perda de valor: - ${formatarBrl(-dif)}`);
+                el.className = 'text-xs font-semibold ' + (dif >= 0 ? 'text-oliva-600' : 'text-terracota-600');
+            };
+            modal.querySelector('#rendFechar').onclick = () => modal.remove();
+            modal.querySelector('#rendSalvar').onclick = () => {
+                const s = lerSaldo(); const dataIso = lerDataIso('rendData');
+                if (s === null) { alert('Informe o saldo atual do banco.'); return; }
+                if (!dataIso) { alert('Data inválida. Use o formato DD/MM/AAAA.'); return; }
+                const dif = Math.round((s - saldoApp) * 100) / 100;
+                if (Math.abs(dif) < 0.01) { alert('O saldo do banco já é igual ao do app.'); return; }
+                const params = { descricao: 'Rendimento', valor: Math.abs(dif).toFixed(2), macro: 'RENDIMENTO', micro: '', tipo: dif > 0 ? 'Ajuste +' : 'Ajuste -', contaOrigem: nomeConta, contaDestino: '', dataGasto: dataIso, dataFatura: '', parcelado: 'NÃO', qtdParcelas: '1', recorrente: 'NÃO', status: 'Efetivado', idCliente: gerarIdCliente() };
+                const fila = obterFila(); fila.push(params); salvarFila(fila);
+                modal.remove();
+                processarFilaOffline();
+            };
+        }
+
+        function rendimentoDoMes(mesIdx, anoNum) {
+            let total = 0;
+            obterTodosRegistrosUnificados().forEach(i => {
+                if (i.macro !== 'RENDIMENTO' || !i.tipo || !i.tipo.startsWith('Ajuste')) return;
+                if (i.status === 'Pendente') return;
+                const d = parseDataBr(i.dataGasto); if (!d || d.getMonth() !== mesIdx || d.getFullYear() !== anoNum) return;
+                const v = parseFloat(i.valor) || 0; total += (i.tipo === 'Ajuste +') ? v : -v;
+            });
+            return total;
         }
 
         function renderSparklinesTaxaPatrimonio() {
@@ -1878,7 +2129,7 @@
                 const anoN = d.getFullYear();
                 const met = calcularTaxaPatrimonioMes(mIdx, anoN);
                 const labelCurta = `${NOMES_MESES_PT[mIdx].substring(0, 3)}/${String(anoN).slice(-2)}`;
-                const colBarra = met.taxaPct >= 15 ? "bg-oliva-600" : (met.taxaPct <= 0 ? "bg-terracota-500" : "bg-ocre-500");
+                const colBarra = met.taxaPct >= cfgNum('META_TAXA_POUPANCA') ? "bg-oliva-600" : (met.taxaPct <= 0 ? "bg-terracota-500" : "bg-ocre-500");
 
                 container.innerHTML += `
                     <div class="flex items-center space-x-2">
@@ -1890,6 +2141,7 @@
                     </div>
                 `;
             }
+            renderIndicadoresMetas();
         }
 
         function renderSparklinesPatrimonio() {
@@ -2477,6 +2729,9 @@
             let subPatrimonio = 0;
             let subCartoes = 0;
             let subDividas = 0;
+            let subProvisoes = 0;
+            const cProv = document.getElementById('listaSaldosProvisoes');
+            if (cProv) cProv.innerHTML = '';
             const cDividas = document.getElementById('listaSaldosDividas');
             if (cDividas) cDividas.innerHTML = '';
 
@@ -2488,6 +2743,7 @@
                 const ehPatrimonio = tipoNorm === 'patrimônio' || tipoNorm === 'patrimonio' || tipoNorm === 'conta poupança' || tipoNorm === 'conta poupanca' || tipoNorm === 'previdência' || tipoNorm === 'previdencia';
                 const ehInvestimento = tipoNorm === 'investimento' || tipoNorm === 'investimentos' || tipoNorm === 'caixinha';
                 const ehDivida = ehTipoDivida(c.tipo);
+                const ehProvisao = ehTipoProvisao(c.tipo);
 
                 if (!ehCartao && !ehDivida) {
                     totalConsolidado += saldoVal;
@@ -2513,6 +2769,10 @@
                     corTextoSaldo = "text-ocre-600 font-semibold";
                     formatador = "Fatura: " + fmtMoeda(Math.abs(saldoVal));
                     subCartoes += Math.abs(saldoVal);
+                } else if (ehProvisao) {
+                    icone = "event_available";
+                    corIcone = "text-ocre-600";
+                    subProvisoes += saldoVal;
                 } else if (ehPatrimonio) {
                     icone = "savings";
                     corIcone = "text-oliva-600";
@@ -2531,12 +2791,14 @@
                     metaBadge = `<span class="text-[9px] text-oliva-700 bg-oliva-50 border border-oliva-200 px-1.5 py-0.5 rounded ml-1.5 font-semibold">${pctMeta}% da meta</span>`;
                 }
                 
-                div.innerHTML = `<div class="flex items-center space-x-3"><span class="material-icons ${corIcone} text-xl">${icone}</span><div><p class="text-xs font-semibold text-areia-800 leading-tight flex items-center">${escaparHtmlModal(c.nome)}${metaBadge}</p><p class="text-[10px] text-areia-400 font-medium">${escaparHtmlModal(c.banco || c.tipo)}</p></div></div><div class="flex items-center space-x-2"><p class="font-display text-xs ${corTextoSaldo}">${formatador}</p><button type="button" onclick="arquivarConta(${argJs(c.nome)}, true)" title="Arquivar" aria-label="Arquivar ${escaparHtmlModal(c.nome)}" class="material-icons text-base text-areia-300 hover:text-areia-600 transition">inventory_2</button></div>`;
+                div.innerHTML = `<div class="flex items-center space-x-3"><span class="material-icons ${corIcone} text-xl">${icone}</span><div><p class="text-xs font-semibold text-areia-800 leading-tight flex items-center">${escaparHtmlModal(c.nome)}${metaBadge}</p><p class="text-[10px] text-areia-400 font-medium">${escaparHtmlModal(c.banco || c.tipo)}</p></div></div><div class="flex items-center space-x-2"><p class="font-display text-xs ${corTextoSaldo}">${formatador}</p>${(ehPatrimonio || ehInvestimento || ehProvisao) ? `<button type="button" onclick="abrirRendimento(${argJs(c.nome)})" title="Registrar rendimento" aria-label="Registrar rendimento de ${escaparHtmlModal(c.nome)}" class="material-icons text-base text-areia-300 hover:text-oliva-600 transition">trending_up</button>` : ''}<button type="button" onclick="arquivarConta(${argJs(c.nome)}, true)" title="Arquivar" aria-label="Arquivar ${escaparHtmlModal(c.nome)}" class="material-icons text-base text-areia-300 hover:text-areia-600 transition">inventory_2</button></div>`;
                 
                 if (ehDivida) {
                     if (cDividas) cDividas.appendChild(div);
                 } else if (ehCartao) {
                     cCartoes.appendChild(div);
+                } else if (ehProvisao && cProv) {
+                    cProv.appendChild(div);
                 } else if (ehPatrimonio && cPatrimonio) {
                     cPatrimonio.appendChild(div);
                 } else if (ehInvestimento && cInvestimentos) {
@@ -2568,6 +2830,11 @@
             setTxt('patPatrimonio', fmtMoeda(subPatrimonio));
             setTxt('patFaturas', fmtMoeda(subCartoes));
             setTxt('patDividas', fmtMoeda(subDividas));
+            setTxt('patProvisoes', fmtMoeda(subProvisoes));
+            setTxt('subtotalProvisoes', fmtMoeda(subProvisoes));
+            const blocoProv = document.getElementById('blocoProvisoes'); if (blocoProv) blocoProv.classList.toggle('hidden', !(cProv && cProv.children.length));
+            { const rm = rendimentoDoMes(mesSelecionadoGlobal, anoSelecionadoGlobal); setTxt('patRendimentoMes', (rm > 0 ? '+ ' : (rm < 0 ? '- ' : '')) + fmtMoeda(Math.abs(rm))); }
+            renderIndicadoresMetas();
             setTxt('subtotalDividas', fmtMoeda(subDividas));
             const blocoDiv = document.getElementById('blocoDividas'); if (blocoDiv) blocoDiv.classList.toggle('hidden', !(cDividas && cDividas.children.length));
             if (document.getElementById('subtotalContaCorrente')) document.getElementById('subtotalContaCorrente').textContent = fmtMoeda(subCorrente);
