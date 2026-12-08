@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v10.9</title>
+    <title>Finanças Ianne v10.11</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -145,7 +145,7 @@
         </nav>
 
         <div class="p-3 border-t border-areia-100 text-center">
-            <span class="text-[9px] font-mono text-areia-400">v10.9</span>
+            <span class="text-[9px] font-mono text-areia-400">v10.11</span>
         </div>
     </aside>
 
@@ -902,7 +902,7 @@
 
         let meuPin = localStorage.getItem('finisf_pin');
         if (!meuPin) {
-            meuPin = prompt("Insira o seu PIN de 4 dígitos:");
+            meuPin = prompt("Insira o seu PIN:");
             if (meuPin) localStorage.setItem('finisf_pin', meuPin);
             else { alert("Bloqueado."); window.stop(); }
         }
@@ -1285,25 +1285,62 @@
             }
         }
 
+        // ID único gerado no aparelho: se o envio for repetido, o servidor reconhece e não duplica
+        function gerarIdCliente() {
+            let hex = '';
+            if (window.crypto && crypto.randomUUID) hex = crypto.randomUUID().replace(/-/g, '');
+            else hex = Date.now().toString(16) + Math.random().toString(16).slice(2) + Math.random().toString(16).slice(2);
+            return 'L' + hex.slice(0, 40);
+        }
+
+        let envioEmAndamento = null;
         let processandoFilaAtiva = false;
+        let timerFilaAtiva = null;
+        const MAX_TENTATIVAS_FILA = 3;
+
+        function liberarFila() {
+            processandoFilaAtiva = false;
+            if (timerFilaAtiva) { clearTimeout(timerFilaAtiva); timerFilaAtiva = null; }
+        }
+
         function processarFilaOffline() {
             if (!navigator.onLine || processandoFilaAtiva) return;
             let fila = obterFila(); if (fila.length === 0) return;
             processandoFilaAtiva = true;
-            const item = fila[0];
+            const { _tentativas, ...item } = fila[0];
             const p = new URLSearchParams({ pin: meuPin, ...item });
             const script = document.createElement('script');
+            const falhaDeRede = () => { script.remove(); liberarFila(); setTimeout(processarFilaOffline, 30000); };
+            script.onerror = falhaDeRede;
             script.src = WEB_APP_URL + "?" + p.toString() + "&callback=window.posProcessarFilaElemento&t=" + Date.now();
             document.body.appendChild(script);
+            timerFilaAtiva = setTimeout(falhaDeRede, 25000);
         }
 
         window.posProcessarFilaElemento = function(r) {
-            processandoFilaAtiva = false;
-            if(r && r.result === "success") {
-                let fila = obterFila(); fila.shift(); salvarFila(fila);
+            liberarFila();
+            let fila = obterFila();
+            if (fila.length === 0) return;
+            if (r && r.result === "success") {
+                fila.shift(); salvarFila(fila);
                 if (fila.length > 0) setTimeout(processarFilaOffline, 300);
                 else sincronizarConfiguracoesPlanilha();
+                return;
             }
+            const msg = (r && r.message) || '';
+            // Erros de acesso/ocupação não são culpa do lançamento: mantém na fila sem contar tentativa
+            if (msg.indexOf('Acesso negado') !== -1 || msg.indexOf('sem senha') !== -1) return;
+            if (msg.indexOf('ocupado') !== -1) { setTimeout(processarFilaOffline, 5000); return; }
+            fila[0]._tentativas = (fila[0]._tentativas || 0) + 1;
+            if (fila[0]._tentativas >= MAX_TENTATIVAS_FILA) {
+                const erros = JSON.parse(localStorage.getItem('fila_financeiro_erros') || '[]');
+                erros.push({ item: fila[0], motivo: msg || 'Sem resposta', em: new Date().toISOString() });
+                localStorage.setItem('fila_financeiro_erros', JSON.stringify(erros));
+                fila.shift();
+                alert("Um lançamento da fila foi recusado pelo servidor após várias tentativas (" + (msg || 'sem detalhes') + "). Ele foi separado para você conferir.");
+            }
+            salvarFila(fila);
+            if (fila.length > 0) setTimeout(processarFilaOffline, 2000);
         };
 
         window.addEventListener('online', () => { processarFilaOffline(); });
@@ -1326,7 +1363,7 @@
         }
 
         window.processarConfiguracoes = function(r) {
-            if(r.result === "error" && r.message.includes("PIN")) { localStorage.clear(); alert("PIN Incorreto!"); location.reload(); return; }
+            if(r.result === "error" && r.message && r.message.indexOf("Acesso negado") !== -1) { localStorage.removeItem('finisf_pin'); alert("PIN incorreto! Seus dados salvos neste aparelho foram preservados. Informe o PIN novamente."); location.reload(); return; }
             if(r.result === "success") {
                 const status = document.getElementById('statusApp');
                 if (status) { status.textContent = "ON"; status.className = "text-[10px] bg-oliva-100 text-oliva-700 border border-oliva-200 px-2.5 py-0.5 rounded-full font-semibold tracking-wider"; }
@@ -1591,30 +1628,18 @@
         // 📊 CONSOLIDAÇÃO UNIFICADA E TAXA PATRIMÔNIO
         // ==========================================
         function obterTodosRegistrosUnificados() {
-    const mapaUnico = new Map();
-
-    const registrarItem = (item) => {
-        if (!item) return;
-        const idLimpo = item.id !== undefined && item.id !== null ? String(item.id).trim() : "";
-        // Se tiver ID, usa o ID como texto puro; se não tiver, cria uma assinatura única
-        const chave = idLimpo !== ""
-            ? "ID_" + idLimpo
-            : `SIG_${item.dataGasto}_${item.descricao}_${parseFloat(item.valor) || 0}_${item.conta}_${item.tipo}`;
-
-        if (!mapaUnico.has(chave)) {
-            mapaUnico.set(chave, { ...item, id: idLimpo });
-        } else if (item.status === "Efetivado") {
-            // Prioriza o status mais atualizado caso o cache de pendentes esteja atrasado
-            mapaUnico.set(chave, { ...item, id: idLimpo });
+            const mapaIds = new Set();
+            const todos = [];
+            [...listaExtratoGlobal, ...pendentesGlobais].forEach(item => {
+                if (item.id && !mapaIds.has(item.id)) {
+                    mapaIds.add(item.id);
+                    todos.push(item);
+                } else if (!item.id) {
+                    todos.push(item);
+                }
+            });
+            return todos;
         }
-    };
-
-    // Prioriza o extrato mais recente primeiro e completa com os pendentes antigos
-    (listaExtratoGlobal || []).forEach(registrarItem);
-    (pendentesGlobais || []).forEach(registrarItem);
-
-    return Array.from(mapaUnico.values());
-}
 
         function recalcularGastosAgrupadosOrcamento() {
             const localGastos = {};
@@ -3402,7 +3427,8 @@
                 contaDestino: document.getElementById('contaDestino').value, dataGasto: document.getElementById('dataGasto').value,
                 dataFatura: document.getElementById('dataFatura').value, parcelado: isParcelado ? "SIM" : "NÃO",
                 qtdParcelas: document.getElementById('numParcelas').value, recorrente: isRecorrente ? "SIM" : "NÃO",
-                status: document.getElementById('statusInput').value
+                status: document.getElementById('statusInput').value,
+                idCliente: gerarIdCliente()
             };
 
             if(!navigator.onLine) {
@@ -3413,8 +3439,24 @@
                 if(destinoPosSalvar === 'extrato') selecionarMenu('pagExtrato', 'Transações');
                 return;
             }
-            const script = document.createElement('script'); script.src = WEB_APP_URL + "?callback=posEnv&pin=" + meuPin + "&" + new URLSearchParams(params).toString();
-            document.body.appendChild(script);
+            const envio = { estado: 'aguardando', params: params };
+            envioEmAndamento = envio;
+            const scriptEnv = document.createElement('script');
+            const falharEnvio = () => {
+                if (envio.estado !== 'aguardando') return;
+                envio.estado = 'falhou';
+                scriptEnv.remove();
+                let fila = obterFila(); fila.push(envio.params); salvarFila(fila);
+                limparFormularioPosEnvio();
+                restaurarBotoesSalvar();
+                alert("Não consegui confirmar o envio. O lançamento ficou na fila e será reenviado automaticamente, sem duplicar.");
+                if (destinoPosSalvar === 'extrato') selecionarMenu('pagExtrato', 'Transações');
+                setTimeout(processarFilaOffline, 3000);
+            };
+            scriptEnv.onerror = falharEnvio;
+            setTimeout(falharEnvio, 25000);
+            scriptEnv.src = WEB_APP_URL + "?callback=posEnv&pin=" + meuPin + "&" + new URLSearchParams(params).toString();
+            document.body.appendChild(scriptEnv);
         }
 
         function restaurarBotoesSalvar() {
@@ -3436,6 +3478,13 @@
 
         window.posEnv = function(r) {
             restaurarBotoesSalvar();
+            if (envioEmAndamento && envioEmAndamento.estado === 'falhou') {
+                // chegou depois de irmos para a fila: o servidor já gravou; a cópia da fila será ignorada (sem duplicar)
+                sincronizarConfiguracoesPlanilha();
+                puxarExtratoReal(true);
+                return;
+            }
+            if (envioEmAndamento) envioEmAndamento.estado = 'ok';
             if(r && r.result === "success") {
                 limparFormularioPosEnvio();
                 sincronizarConfiguracoesPlanilha();
