@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v10.14</title>
+    <title>Finanças Ianne v10.15</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -145,7 +145,7 @@
         </nav>
 
         <div class="p-3 border-t border-areia-100 text-center">
-            <span class="text-[9px] font-mono text-areia-400">v10.14</span>
+            <span class="text-[9px] font-mono text-areia-400">v10.15</span>
         </div>
     </aside>
 
@@ -579,10 +579,18 @@
                             <select id="filtroMicroExtrato" onchange="resgatarLimiteEDecorar(); filtrarExtrato(ultimoFiltroFluxo);" class="w-full min-w-0 p-2 border border-areia-200 rounded-xl text-[11px] font-semibold bg-areia-50 text-areia-800 focus:outline-none">
                                 <option value="TODAS">Todas as subcategorias</option>
                             </select>
+                            <select id="filtroStatusExtrato" onchange="resgatarLimiteEDecorar(); filtrarExtrato(ultimoFiltroFluxo);" class="w-full min-w-0 p-2 border border-areia-200 rounded-xl text-[11px] font-semibold bg-areia-50 text-areia-800 focus:outline-none">
+                                <option value="TODOS">Todos os status</option>
+                                <option value="Pendente">Só pendentes</option>
+                                <option value="Efetivado">Só efetuadas</option>
+                            </select>
                             <label id="wrapDataInicioExtrato" class="hidden min-w-0 text-[9px] font-bold uppercase tracking-wide text-areia-400">De<input id="filtroDataInicioExtrato" data-calendario type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" aria-label="Data inicial" title="Data inicial" oninput="mascaraData(this); if(this.value.length===10||this.value.length===0){ resgatarLimiteEDecorar(); filtrarExtrato(ultimoFiltroFluxo); }" onchange="resgatarLimiteEDecorar(); filtrarExtrato(ultimoFiltroFluxo);" class="mt-1 w-full min-w-0 p-2 border border-areia-200 rounded-xl text-[11px] font-normal normal-case bg-areia-50 text-areia-800"></label>
                             <label id="wrapDataFimExtrato" class="hidden min-w-0 text-[9px] font-bold uppercase tracking-wide text-areia-400">Até<input id="filtroDataFimExtrato" data-calendario type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" aria-label="Data final" title="Data final" oninput="mascaraData(this); if(this.value.length===10||this.value.length===0){ resgatarLimiteEDecorar(); filtrarExtrato(ultimoFiltroFluxo); }" onchange="resgatarLimiteEDecorar(); filtrarExtrato(ultimoFiltroFluxo);" class="mt-1 w-full min-w-0 p-2 border border-areia-200 rounded-xl text-[11px] font-normal normal-case bg-areia-50 text-areia-800"></label>
                         </div>
 
+                        <div class="flex items-center justify-center gap-2 flex-wrap">
+                        <button type="button" onclick="limparFiltrosExtrato()" class="px-3 py-1.5 rounded-full bg-white border border-areia-200 text-[10px] font-bold uppercase tracking-wider text-areia-600 hover:bg-areia-100 transition flex items-center space-x-1"><span class="material-icons text-sm">filter_alt_off</span><span>Limpar filtros</span></button>
+                        <button type="button" id="btnVoltarMesAtualExtrato" onclick="irParaMesAtualOrcamento()" class="hidden px-3 py-1.5 rounded-full bg-terracota-500 text-[10px] font-bold uppercase tracking-wider text-white hover:bg-terracota-600 transition">Mês atual</button>
                         <div id="wrapperSeletorMesExtrato" class="flex items-center justify-center">
                             <div class="inline-flex items-center border border-terracota-200 bg-terracota-50/40 rounded-full px-2 py-1 space-x-3">
                                 <button type="button" onclick="mudarMesGlobal(-1)" class="w-6 h-6 rounded-full hover:bg-terracota-100 flex items-center justify-center text-terracota-600 transition">
@@ -594,6 +602,7 @@
                                 </button>
                             </div>
                         </div>
+                    </div>
 
                         <div class="hidden lg:block text-right lg:w-80">
                             <span id="contadorItensExtrato" class="text-[11px] font-semibold text-areia-400">0 lançamentos</span>
@@ -694,7 +703,8 @@
 
                 <div class="bg-white p-6 rounded-2xl border border-areia-200/80 space-y-3">
                     <div class="flex justify-between items-center border-b border-areia-100 pb-3">
-                        <h3 class="font-display text-sm font-bold text-areia-900">Compras & Parcelas na Fatura do Mês</h3>
+                        <h3 id="tituloListaFatura" class="font-display text-sm font-bold text-areia-900">Compras & Parcelas na Fatura do Mês</h3>
+                        <button type="button" id="btnVerTodasFaturas" onclick="selecionarCartaoFatura(cartaoFaturaSelecionado)" class="hidden text-[10px] font-bold uppercase tracking-wider text-terracota-600 hover:text-terracota-500">Ver todos os cartões</button>
                         <span id="qtdComprasFaturaMes" class="text-[11px] font-semibold text-areia-400">0 itens</span>
                     </div>
                     <div id="listaLancamentosCartaoMes" class="divide-y divide-areia-100">
@@ -964,6 +974,8 @@
                 const el = document.getElementById(id);
                 if (el) el.textContent = texto;
             });
+            const btnHojeExt = document.getElementById('btnVoltarMesAtualExtrato');
+            if (btnHojeExt) { const hj = new Date(); btnHojeExt.classList.toggle('hidden', mesSelecionadoGlobal === hj.getMonth() && anoSelecionadoGlobal === hj.getFullYear()); }
             const btnHoje = document.getElementById('btnVoltarMesAtualOrc');
             if (btnHoje) {
                 const hoje = new Date();
@@ -1381,7 +1393,7 @@
                 if (status) { status.textContent = "ON"; status.className = "text-[10px] bg-oliva-100 text-oliva-700 border border-oliva-200 px-2.5 py-0.5 rounded-full font-semibold tracking-wider"; }
 
                 if(r.contas && r.contas.length > 0) {
-                    bancoContas = r.contas.map(c => ({ nome: c.Nome, tipo: c.Tipo, banco: c.Banco, meta: parseFloat(c.Meta) || 0 }));
+                    bancoContas = r.contas.map(c => ({ nome: c.Nome, tipo: c.Tipo, banco: c.Banco, meta: parseFloat(c.Meta) || 0, fechamento: parseInt(c.Fechamento, 10) || 0, vencimento: parseInt(c.Vencimento, 10) || 0 }));
                     saldosVivosContas = r.saldos || {};
                     localStorage.setItem('cache_contas', JSON.stringify(bancoContas));
                     localStorage.setItem('cache_saldos', JSON.stringify(saldosVivosContas));
@@ -1663,11 +1675,34 @@
             campoStatus.value = dataIsoCampo > hojeIso ? 'Pendente' : 'Efetivado';
         }
 
+        // Fechamento/vencimento do cartão (colunas da aba Contas); padrão: fecha 29, vence 5
+        function configCartao(nome) {
+            const c = bancoContas.find(x => x.nome === nome) || {};
+            return { fech: (c.fechamento >= 1 && c.fechamento <= 31) ? c.fechamento : 29, venc: (c.vencimento >= 1 && c.vencimento <= 31) ? c.vencimento : 5 };
+        }
+        function calcularVencimentoFaturaData(dt, nomeCartao) {
+            const cfg = configCartao(nomeCartao);
+            const mesFech = dt.getMonth() + (dt.getDate() >= cfg.fech ? 1 : 0);
+            const mesVenc = mesFech + (cfg.venc > cfg.fech ? 0 : 1);
+            const ult = new Date(dt.getFullYear(), mesVenc + 1, 0).getDate();
+            return new Date(dt.getFullYear(), mesVenc, Math.min(cfg.venc, ult));
+        }
+        // Datas da fatura cujo vencimento cai no mês/ano informados
+        function datasFatura(nomeCartao, mesIdx, ano) {
+            const cfg = configCartao(nomeCartao);
+            const ult = new Date(ano, mesIdx + 1, 0).getDate();
+            const venc = new Date(ano, mesIdx, Math.min(cfg.venc, ult));
+            const mesFech = mesIdx - (cfg.venc > cfg.fech ? 0 : 1);
+            const ultF = new Date(ano, mesFech + 1, 0).getDate();
+            const fecha = new Date(ano, mesFech, Math.min(cfg.fech, ultF));
+            return { fecha, venc };
+        }
         function autoAjustarVencimento() {
             const d = lerDataIso('dataGasto'); if (!d) return;
             if (fluxoAtual === 'Cartão') {
-                const dt = new Date(d + "T00:00:00"); let m = dt.getMonth() + 1; if (dt.getDate() >= 29) m++;
-                gravarDataIso('dataFatura', dataLocalParaIso(new Date(dt.getFullYear(), m, 5)));
+                const dt = new Date(d + "T00:00:00");
+                const conta = document.getElementById('contaOrigem') ? document.getElementById('contaOrigem').value : '';
+                gravarDataIso('dataFatura', dataLocalParaIso(calcularVencimentoFaturaData(dt, conta)));
             } else { gravarDataIso('dataFatura', d); }
         }
 
@@ -2255,7 +2290,7 @@
                                 </div>
                                 <div>
                                     <p class="text-xs font-bold text-areia-900">${escaparHtmlModal(c.nome)}</p>
-                                    <p class="text-[10px] text-areia-400">Vence dia 05 · ${escaparHtmlModal(c.banco || 'Cartão')}</p>
+                                    <p class="text-[10px] text-areia-400">Vence dia ${String(configCartao(c.nome).venc).padStart(2, '0')} · ${escaparHtmlModal(c.banco || 'Cartão')}</p>
                                 </div>
                             </div>
                             <p class="font-display text-xs font-bold text-terracota-600">${fmtMoeda(valFatura)}</p>
@@ -2466,6 +2501,14 @@
             }
         };
 
+        let cartaoFaturaSelecionado = null;
+        function selecionarCartaoFatura(nome) {
+            cartaoFaturaSelecionado = (cartaoFaturaSelecionado === nome) ? null : nome;
+            renderTelaCartoes();
+            const lista = document.getElementById('tituloListaFatura');
+            if (lista && cartaoFaturaSelecionado && lista.scrollIntoView) lista.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
         function renderTelaCartoes() {
             const grid = document.getElementById('gridCardsCartoes');
             const totalEl = document.getElementById('totalFaturasCartoesPage');
@@ -2482,7 +2525,9 @@
             const registrosCartao = obterTodosRegistrosUnificados();
 
             if (proxDataEl) {
-                proxDataEl.textContent = `5 de ${mesNomeLower} de ${anoSelecionadoGlobal}`;
+                const cartsProx = bancoContas.filter(c => { const t = (c.tipo || '').trim().toLowerCase(); return t === 'cartão de crédito' || t === 'cartao de credito'; });
+                const diasVenc = cartsProx.map(c => datasFatura(c.nome, mesSelecionadoGlobal, anoSelecionadoGlobal).venc.getDate());
+                proxDataEl.textContent = diasVenc.length ? `${Math.min(...diasVenc)} de ${mesNomeLower} de ${anoSelecionadoGlobal}` : '—';
             }
 
             grid.innerHTML = '';
@@ -2513,11 +2558,21 @@
 
                 const pagamentoFatura = registrosCartao.find(i => i.tipo === 'Transferência' && String(i.tag || '') === `FATURA|${c.nome}|${ymSelecionado}`);
                 const valorFaturaMes = metricas.faturasPorCartao[c.nome] || 0;
-                const badgeFatura = pagamentoFatura
-                    ? `<span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-oliva-100 text-oliva-700 border border-oliva-200">Paga em ${escaparHtmlModal(formatarDataExibicao(pagamentoFatura.dataGasto).slice(0, 5))}</span>`
-                    : `<span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-ocre-50 text-ocre-600 border border-ocre-200">Fatura Aberta</span>`;
+                const dtsFat = datasFatura(c.nome, mesSelecionadoGlobal, anoSelecionadoGlobal);
+                const hojeZero = new Date(); hojeZero.setHours(0, 0, 0, 0);
+                let badgeFatura;
+                if (pagamentoFatura) {
+                    badgeFatura = `<span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-oliva-100 text-oliva-700 border border-oliva-200" title="Paga em ${escaparHtmlModal(formatarDataExibicao(pagamentoFatura.dataGasto))}">Fatura paga</span>`;
+                } else if (hojeZero >= dtsFat.fecha) {
+                    badgeFatura = `<span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-terracota-50 text-terracota-600 border border-terracota-200">Fatura fechada</span>`;
+                } else {
+                    badgeFatura = `<span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-ocre-50 text-ocre-600 border border-ocre-200">Fatura aberta</span>`;
+                }
+                const vencTxt = `${dtsFat.venc.getDate()} de ${mesNomeLower} de ${anoSelecionadoGlobal}`;
+                const fechaTxt = `${String(dtsFat.fecha.getDate()).padStart(2, '0')}/${String(dtsFat.fecha.getMonth() + 1).padStart(2, '0')}`;
+                const selecionado = cartaoFaturaSelecionado === c.nome;
                 const botaoPagar = (!pagamentoFatura && valorFaturaMes > 0)
-                    ? `<button type="button" onclick="abrirPagarFatura(${argJs(c.nome)})" class="text-[11px] font-bold uppercase tracking-wider text-white bg-terracota-500 hover:bg-terracota-600 px-3 py-1.5 rounded-full transition">Pagar fatura</button>`
+                    ? `<button type="button" onclick="event.stopPropagation(); abrirPagarFatura(${argJs(c.nome)})" class="text-[11px] font-bold uppercase tracking-wider text-white bg-terracota-500 hover:bg-terracota-600 px-3 py-1.5 rounded-full transition">Pagar fatura</button>`
                     : '<span></span>';
                 let barraHtml = '';
                 if (limite > 0) {
@@ -2539,7 +2594,7 @@
                 }
 
                 grid.innerHTML += `
-                    <div class="bg-white p-5 rounded-2xl border border-areia-200/80 space-y-3 flex flex-col justify-between">
+                    <div onclick="selecionarCartaoFatura(${argJs(c.nome)})" title="Ver compras desta fatura" class="bg-white p-5 rounded-2xl border ${selecionado ? 'border-terracota-400 ring-1 ring-terracota-300' : 'border-areia-200/80'} space-y-3 flex flex-col justify-between cursor-pointer hover:border-terracota-300 transition">
                         <div>
                             <div class="flex justify-between items-center border-b border-areia-100 pb-3">
                                 <div class="flex items-center space-x-2.5">
@@ -2561,7 +2616,11 @@
                                 </div>
                                 <div class="flex justify-between items-center">
                                     <span class="text-areia-500">Data de vencimento</span>
-                                    <span class="font-semibold text-areia-800">5 de ${mesNomeLower} de ${anoSelecionadoGlobal}</span>
+                                    <span class="font-semibold text-areia-800">${vencTxt}</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-areia-500">Fechamento</span>
+                                    <span class="font-semibold text-areia-800">${fechaTxt}</span>
                                 </div>
                             </div>
                             ${barraHtml}
@@ -2569,7 +2628,7 @@
 
                         <div class="pt-3 border-t border-areia-100 flex justify-between items-center">
                             ${botaoPagar}
-                            <button type="button" onclick="abrirNovoGastoCartao(${argJs(c.nome)})" class="text-[11px] font-bold uppercase tracking-wider text-oliva-700 hover:text-oliva-600 transition">+ Adicionar Despesa</button>
+                            <button type="button" onclick="event.stopPropagation(); abrirNovoGastoCartao(${argJs(c.nome)})" class="text-[11px] font-bold uppercase tracking-wider text-oliva-700 hover:text-oliva-600 transition">+ Adicionar Despesa</button>
                         </div>
                     </div>
                 `;
@@ -2582,13 +2641,17 @@
             if (dispTotalEl) dispTotalEl.textContent = temAlgumLimiteConfigurado ? fmtMoeda(somaLimiteDisponivel) : "Defina na Meta";
 
             if (listaMesEl && qtdItensEl) {
-                const itensOrdenados = [...metricas.lancamentosCartaoMes].sort((a, b) => {
+                const itensOrdenados = metricas.lancamentosCartaoMes.filter(i => !cartaoFaturaSelecionado || i.conta === cartaoFaturaSelecionado).sort((a, b) => {
                     const da = parseDataBr(a.dataGasto) || new Date(0);
                     const db = parseDataBr(b.dataGasto) || new Date(0);
                     return db - da;
                 });
 
                 qtdItensEl.textContent = `${itensOrdenados.length} ${itensOrdenados.length === 1 ? 'item' : 'itens'}`;
+                const tituloLista = document.getElementById('tituloListaFatura');
+                if (tituloLista) tituloLista.textContent = cartaoFaturaSelecionado ? `Fatura ${cartaoFaturaSelecionado} · ${NOMES_MESES_PT[mesSelecionadoGlobal]}` : 'Compras & Parcelas na Fatura do Mês';
+                const btnTodas = document.getElementById('btnVerTodasFaturas');
+                if (btnTodas) btnTodas.classList.toggle('hidden', !cartaoFaturaSelecionado);
                 listaMesEl.innerHTML = '';
 
                 if (itensOrdenados.length === 0) {
@@ -3266,6 +3329,16 @@
         function resgatarLimiteEDecorar() { limiteLinhasExibidas = 30; }
         function incrementarPaginaExtrato() { limiteLinhasExibidas += 30; filtrarExtrato(ultimoFiltroFluxo); }
 
+        function limparFiltrosExtrato() {
+            ['filtroContaExtrato', 'filtroMacroExtrato', 'filtroMicroExtrato'].forEach(id => { const el = document.getElementById(id); if (el) el.value = 'TODAS'; });
+            const st = document.getElementById('filtroStatusExtrato'); if (st) st.value = 'TODOS';
+            ['buscaExtratoTexto', 'filtroDataInicioExtrato', 'filtroDataFimExtrato'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+            const modo = document.getElementById('modoPeriodoExtrato'); if (modo) modo.value = 'mes';
+            if (typeof atualizarFiltroMicroExtrato === 'function') atualizarFiltroMicroExtrato();
+            alterarModoPeriodoExtrato('mes');
+            filtrarExtrato('TODOS');
+        }
+
         function registroPassaPeriodoExtrato(item) {
             const d = parseDataBr(item.dataGasto);
             if (modoPeriodoExtrato === 'historico') return true;
@@ -3285,6 +3358,7 @@
             const macroSel = document.getElementById('filtroMacroExtrato') ? document.getElementById('filtroMacroExtrato').value : 'TODAS';
             const microSel = document.getElementById('filtroMicroExtrato') ? document.getElementById('filtroMicroExtrato').value : 'TODAS';
             const termo = document.getElementById('buscaExtratoTexto') ? document.getElementById('buscaExtratoTexto').value.toLowerCase().trim() : '';
+            const statusSel = document.getElementById('filtroStatusExtrato') ? document.getElementById('filtroStatusExtrato').value : 'TODOS';
 
             document.querySelectorAll('#pagExtrato button[id^="f_btn_"]').forEach(b => b.className = "px-4 py-2 rounded-full bg-white text-areia-600 border border-areia-200 hover:bg-areia-100 transition");
             const btnAtivo = document.getElementById('f_btn_' + (tipoFluxo === 'Cartão' ? 'Cartao' : tipoFluxo));
@@ -3324,7 +3398,9 @@
                 const passaMacro = (macroSel === 'TODAS' || i.macro === macroSel);
                 const passaMicro = (microSel === 'TODAS' || i.micro === microSel);
                 const passaTermo = (!termo || (i.descricao && i.descricao.toLowerCase().includes(termo)));
-                return passaMes && passaTipo && passaConta && passaMacro && passaMicro && passaTermo;
+                const ehPend = i.status === 'Pendente';
+                const passaStatus = (statusSel === 'TODOS') || (statusSel === 'Pendente' ? ehPend : !ehPend);
+                return passaMes && passaTipo && passaConta && passaMacro && passaMicro && passaTermo && passaStatus;
             });
 
             const contItens = document.getElementById('contadorItensExtrato');
