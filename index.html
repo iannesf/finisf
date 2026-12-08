@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v10.15</title>
+    <title>Finanças Ianne v10.16</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -145,7 +145,7 @@
         </nav>
 
         <div class="p-3 border-t border-areia-100 text-center">
-            <span class="text-[9px] font-mono text-areia-400">v10.15</span>
+            <span class="text-[9px] font-mono text-areia-400">v10.16</span>
         </div>
     </aside>
 
@@ -473,6 +473,13 @@
                     </div>
                 </div>
 
+                <div id="blocoContasArquivadas" class="hidden max-w-3xl mx-auto w-full">
+                    <details class="bg-white rounded-2xl border border-areia-200/80 p-5">
+                        <summary class="cursor-pointer text-xs font-semibold uppercase tracking-widest text-areia-500 flex items-center space-x-1.5"><span class="material-icons text-sm">inventory_2</span><span>Contas e cartões arquivados (<span id="qtdContasArquivadas">0</span>)</span></summary>
+                        <div id="listaContasArquivadas" class="divide-y divide-areia-100 mt-3"></div>
+                    </details>
+                </div>
+
                 <div id="blocoProjecao" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
                     <div class="lg:col-span-5 bg-oliva-700 text-areia-50 p-6 rounded-2xl text-center relative">
                         <p class="text-[11px] font-medium uppercase text-oliva-200 tracking-widest">Saldo Projetado</p>
@@ -735,6 +742,8 @@
                     </div>
 
                     <div class="flex items-center space-x-2 self-start md:self-auto">
+                        <button type="button" onclick="baixarRelatorioCsv()" class="px-3.5 py-2 rounded-full bg-white border border-areia-200 text-xs font-semibold text-areia-700 hover:bg-areia-100 transition flex items-center space-x-1"><span class="material-icons text-sm">download</span><span>CSV do mês</span></button>
+                        <button type="button" onclick="abrirRelatorioImpressao()" class="px-3.5 py-2 rounded-full bg-terracota-500 text-white text-xs font-semibold hover:bg-terracota-600 transition flex items-center space-x-1"><span class="material-icons text-sm">picture_as_pdf</span><span>PDF do mês</span></button>
                         <select id="filtroStatusRelatorio" onchange="renderTelaRelatorios()" class="px-3.5 py-2 rounded-full bg-white border border-areia-200 text-xs font-semibold text-areia-700 outline-none">
                             <option value="TODOS">Efetuados + Pendentes</option>
                             <option value="Efetivado">Somente Efetuados</option>
@@ -1110,7 +1119,7 @@
             if (conta) {
                 const anterior = conta.value;
                 conta.innerHTML = '<option value="TODAS">Todas as contas</option>';
-                const contas = new Set((bancoContas || []).map(c => c.nome).filter(Boolean));
+                const contas = new Set([...(bancoContas || []), ...(bancoContasArquivadas || [])].map(c => c.nome).filter(Boolean));
                 obterTodosRegistrosUnificados().forEach(i => { if (i.conta) contas.add(i.conta); if (i.contaDestino) contas.add(i.contaDestino); });
                 [...contas].sort((a,b) => a.localeCompare(b, 'pt-BR')).forEach(c => conta.innerHTML += `<option value="${escaparHtmlModal(c)}">${escaparHtmlModal(c)}</option>`);
                 if ([...conta.options].some(o => o.value === anterior)) conta.value = anterior;
@@ -1252,6 +1261,7 @@
         }
 
         let bancoContas = JSON.parse(localStorage.getItem('cache_contas')) || []; 
+        let bancoContasArquivadas = JSON.parse(localStorage.getItem('cache_contas_arquivadas') || '[]') || [];
         let dadosCategorias = JSON.parse(localStorage.getItem('cache_cats')) || {}; 
         let dadosCategoriasReceitas = JSON.parse(localStorage.getItem('cache_cats_receitas')) || {};
         let orcamentosBase = JSON.parse(localStorage.getItem('cache_base_orc')) || {}; 
@@ -1393,9 +1403,12 @@
                 if (status) { status.textContent = "ON"; status.className = "text-[10px] bg-oliva-100 text-oliva-700 border border-oliva-200 px-2.5 py-0.5 rounded-full font-semibold tracking-wider"; }
 
                 if(r.contas && r.contas.length > 0) {
-                    bancoContas = r.contas.map(c => ({ nome: c.Nome, tipo: c.Tipo, banco: c.Banco, meta: parseFloat(c.Meta) || 0, fechamento: parseInt(c.Fechamento, 10) || 0, vencimento: parseInt(c.Vencimento, 10) || 0 }));
+                    const todasContas = r.contas.map(c => ({ nome: c.Nome, tipo: c.Tipo, banco: c.Banco, meta: parseFloat(c.Meta) || 0, fechamento: parseInt(c.Fechamento, 10) || 0, vencimento: parseInt(c.Vencimento, 10) || 0, arquivada: String(c.Arquivada || '').trim().toUpperCase() === 'SIM' }));
+                    bancoContas = todasContas.filter(c => !c.arquivada);
+                    bancoContasArquivadas = todasContas.filter(c => c.arquivada);
                     saldosVivosContas = r.saldos || {};
                     localStorage.setItem('cache_contas', JSON.stringify(bancoContas));
+                    localStorage.setItem('cache_contas_arquivadas', JSON.stringify(bancoContasArquivadas));
                     localStorage.setItem('cache_saldos', JSON.stringify(saldosVivosContas));
                 } else {
                     bancoContas = JSON.parse(localStorage.getItem('cache_contas')) || [];
@@ -1941,6 +1954,80 @@
             renderTelaRelatorios();
         }
 
+        // Lançamentos do mês selecionado (pela data da compra), respeitando o filtro de status dos relatórios
+        function registrosDoMesRelatorio() {
+            const st = document.getElementById('filtroStatusRelatorio');
+            const soEfetuados = st && st.value === 'Efetivado';
+            return obterTodosRegistrosUnificados().filter(i => {
+                const d = parseDataBr(i.dataGasto);
+                if (!d || d.getMonth() !== mesSelecionadoGlobal || d.getFullYear() !== anoSelecionadoGlobal) return false;
+                if (soEfetuados && i.status === 'Pendente') return false;
+                return true;
+            }).sort((a, b) => (parseDataBr(a.dataGasto) - parseDataBr(b.dataGasto)));
+        }
+
+        function resumoRelatorioMes(lista) {
+            let rec = 0, desp = 0; const porDesp = {}, porRec = {};
+            lista.forEach(i => {
+                if (i.macro === 'TRANSFERÊNCIA' || i.tipo === 'Transferência' || (i.tipo && i.tipo.startsWith('Ajuste'))) return;
+                const v = parseFloat(i.valor) || 0; const m = i.macro || 'Sem categoria';
+                if (i.tipo === 'Receita') { rec += v; porRec[m] = (porRec[m] || 0) + v; }
+                else if (i.tipo === 'Despesa' || i.tipo === 'Cartão') { desp += v; porDesp[m] = (porDesp[m] || 0) + v; }
+            });
+            return { rec, desp, porDesp, porRec };
+        }
+
+        function baixarRelatorioCsv() {
+            const lista = registrosDoMesRelatorio();
+            if (lista.length === 0) { alert('Não há lançamentos neste mês para baixar.'); return; }
+            const esc = v => { const s = String(v === null || v === undefined ? '' : v); return /[;"\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+            const num = v => (Number(v) || 0).toFixed(2).replace('.', ',');
+            const linhas = [['Data', 'Descrição', 'Tipo', 'Categoria', 'Subcategoria', 'Conta', 'Conta destino', 'Valor', 'Status', 'Vencimento da fatura']];
+            lista.forEach(i => {
+                const v = parseFloat(i.valor) || 0;
+                const assinado = (i.tipo === 'Despesa' || i.tipo === 'Cartão') ? -v : v;
+                linhas.push([formatarDataExibicao(i.dataGasto), i.descricao, i.tipo, i.macro, i.micro, i.conta, i.contaDestino || '', num(assinado), i.status === 'Pendente' ? 'Pendente' : 'Efetuado', i.tipo === 'Cartão' ? formatarDataExibicao(i.dataFatura) : '']);
+            });
+            const csv = '\uFEFF' + linhas.map(l => l.map(esc).join(';')).join('\r\n');
+            const nome = `relatorio-${anoSelecionadoGlobal}-${String(mesSelecionadoGlobal + 1).padStart(2, '0')}.csv`;
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob); a.download = nome;
+            document.body.appendChild(a); a.click();
+            setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+        }
+
+        function montarHtmlRelatorioMes() {
+            const lista = registrosDoMesRelatorio();
+            const r = resumoRelatorioMes(lista);
+            const titulo = `${NOMES_MESES_PT[mesSelecionadoGlobal]} de ${anoSelecionadoGlobal}`;
+            const m = calcularMetricasMes(mesSelecionadoGlobal, anoSelecionadoGlobal);
+            const tabCat = (obj, total) => Object.entries(obj).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<tr><td>${escaparHtmlModal(k)}</td><td class="n">${formatarBrl(v)}</td><td class="n">${total > 0 ? (v / total * 100).toFixed(1) : '0.0'}%</td></tr>`).join('') || '<tr><td colspan="3">—</td></tr>';
+            const faturas = Object.entries(m.faturasPorCartao).map(([k, v]) => `<tr><td>${escaparHtmlModal(k)}</td><td class="n">${formatarBrl(v)}</td></tr>`).join('') || '<tr><td colspan="2">—</td></tr>';
+            const linhas = lista.map(i => {
+                const v = parseFloat(i.valor) || 0; const neg = (i.tipo === 'Despesa' || i.tipo === 'Cartão');
+                return `<tr><td>${formatarDataExibicao(i.dataGasto)}</td><td>${escaparHtmlModal(i.descricao)}${i.status === 'Pendente' ? ' <em>(pendente)</em>' : ''}</td><td>${escaparHtmlModal(i.macro || '')}${i.micro ? ' / ' + escaparHtmlModal(i.micro) : ''}</td><td>${escaparHtmlModal(i.conta || '')}</td><td class="n ${neg ? 'neg' : 'pos'}">${neg ? '-' : ''}${formatarBrl(v)}</td></tr>`;
+            }).join('');
+            return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Relatório ${escaparHtmlModal(titulo)}</title>
+<style>body{font-family:Arial,sans-serif;color:#292524;margin:24px;font-size:12px}h1{font-size:20px;margin:0 0 4px}h2{font-size:14px;margin:22px 0 6px;border-bottom:1px solid #d6d3d1;padding-bottom:4px}table{width:100%;border-collapse:collapse}td,th{padding:4px 6px;border-bottom:1px solid #eee;text-align:left}th{background:#f5f5f4}.n{text-align:right;white-space:nowrap}.neg{color:#b4472f}.pos{color:#3b6b4f}.resumo{display:flex;gap:24px;margin:10px 0}.resumo div{border:1px solid #d6d3d1;border-radius:8px;padding:8px 14px}.resumo b{display:block;font-size:16px}@media print{body{margin:10mm}}</style></head><body>
+<h1>Relatório financeiro — ${escaparHtmlModal(titulo)}</h1><p>${lista.length} lançamentos${document.getElementById('filtroStatusRelatorio') && document.getElementById('filtroStatusRelatorio').value === 'Efetivado' ? ' (somente efetuados)' : ' (efetuados + pendentes)'}</p>
+<div class="resumo"><div>Receitas<b class="pos">${formatarBrl(r.rec)}</b></div><div>Despesas<b class="neg">${formatarBrl(r.desp)}</b></div><div>Balanço<b>${formatarBrl(r.rec - r.desp)}</b></div></div>
+<h2>Despesas por categoria</h2><table><tr><th>Categoria</th><th class="n">Valor</th><th class="n">%</th></tr>${tabCat(r.porDesp, r.desp)}</table>
+<h2>Receitas por categoria</h2><table><tr><th>Categoria</th><th class="n">Valor</th><th class="n">%</th></tr>${tabCat(r.porRec, r.rec)}</table>
+<h2>Faturas de cartão com vencimento no mês</h2><table><tr><th>Cartão</th><th class="n">Valor</th></tr>${faturas}</table>
+<h2>Lançamentos</h2><table><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Conta</th><th class="n">Valor</th></tr>${linhas}</table>
+</body></html>`;
+        }
+
+        function abrirRelatorioImpressao() {
+            if (registrosDoMesRelatorio().length === 0) { alert('Não há lançamentos neste mês para o relatório.'); return; }
+            const win = window.open('', '_blank');
+            if (!win) { alert('O navegador bloqueou a janela. Libere pop-ups para este site e tente de novo.'); return; }
+            win.document.open(); win.document.write(montarHtmlRelatorioMes()); win.document.close();
+            win.focus();
+            setTimeout(() => { try { win.print(); } catch (e) {} }, 400);
+        }
+
         function renderTelaRelatorios() {
             const viewDonut = document.getElementById('viewDonutRelatorio');
             const viewBarras = document.getElementById('viewBarras6M');
@@ -2303,6 +2390,41 @@
         // ==========================================
         // 🏦 RENDERIZAÇÃO DAS SEÇÕES DE CONTAS
         // ==========================================
+        function arquivarConta(nome, arquivar) {
+            if (!navigator.onLine) { alert('Você está sem conexão.'); return; }
+            const saldo = saldosVivosContas[nome] || 0;
+            let msg = arquivar
+                ? `Arquivar "${nome}"? Ela some das telas e dos totais, mas o histórico continua guardado e você pode desarquivar depois.`
+                : `Desarquivar "${nome}"? Ela volta para as telas e para os totais.`;
+            if (arquivar && Math.abs(saldo) >= 0.01) msg += `\n\nATENÇÃO: o saldo atual dela é ${formatarBrl(saldo)}. Arquivar não zera esse valor; ele só deixa de aparecer nos totais.`;
+            if (!confirm(msg)) return;
+            const params = { callback: 'posArquivarConta', acao: 'arquivarConta', pin: meuPin, nome: nome, arquivar: arquivar ? 'SIM' : 'NAO' };
+            const script = document.createElement('script');
+            script.onerror = () => alert('Não consegui falar com o servidor. Tente de novo.');
+            script.src = WEB_APP_URL + '?' + new URLSearchParams(params).toString();
+            document.body.appendChild(script);
+        }
+
+        window.posArquivarConta = function(r) {
+            if (r && r.result === 'success') sincronizarConfiguracoesPlanilha();
+            else alert('Erro ao arquivar: ' + ((r && r.message) || 'Tente novamente.'));
+        };
+
+        function renderContasArquivadas() {
+            const box = document.getElementById('listaContasArquivadas');
+            const wrap = document.getElementById('blocoContasArquivadas');
+            if (!box || !wrap) return;
+            const lista = bancoContasArquivadas || [];
+            wrap.classList.toggle('hidden', lista.length === 0);
+            const qtd = document.getElementById('qtdContasArquivadas');
+            if (qtd) qtd.textContent = String(lista.length);
+            box.innerHTML = lista.map(c => {
+                const saldo = saldosVivosContas[c.nome] || 0;
+                const cartao = ehTipoCartao(c.tipo);
+                return `<div class="py-3 flex justify-between items-center"><div class="flex items-center space-x-3"><span class="material-icons text-areia-300 text-xl">${cartao ? 'credit_card' : 'account_balance'}</span><div><p class="text-xs font-semibold text-areia-600">${escaparHtmlModal(c.nome)}</p><p class="text-[10px] text-areia-400">${escaparHtmlModal(c.banco || c.tipo || '')} · ${cartao ? 'Fatura' : 'Saldo'} ${fmtMoeda(cartao ? Math.abs(saldo) : saldo)}</p></div></div><button type="button" onclick="arquivarConta(${argJs(c.nome)}, false)" class="text-[10px] font-bold uppercase tracking-wider text-oliva-700 hover:text-oliva-600 transition">Desarquivar</button></div>`;
+            }).join('');
+        }
+
         function renderTelaSaldos() {
             const cCorrente = document.getElementById('listaSaldosContaCorrente');
             const cInvestimentos = document.getElementById('listaSaldosInvestimentos');
@@ -2365,7 +2487,7 @@
                     metaBadge = `<span class="text-[9px] text-oliva-700 bg-oliva-50 border border-oliva-200 px-1.5 py-0.5 rounded ml-1.5 font-semibold">${pctMeta}% da meta</span>`;
                 }
                 
-                div.innerHTML = `<div class="flex items-center space-x-3"><span class="material-icons ${corIcone} text-xl">${icone}</span><div><p class="text-xs font-semibold text-areia-800 leading-tight flex items-center">${escaparHtmlModal(c.nome)}${metaBadge}</p><p class="text-[10px] text-areia-400 font-medium">${escaparHtmlModal(c.banco || c.tipo)}</p></div></div><p class="font-display text-xs ${corTextoSaldo}">${formatador}</p>`;
+                div.innerHTML = `<div class="flex items-center space-x-3"><span class="material-icons ${corIcone} text-xl">${icone}</span><div><p class="text-xs font-semibold text-areia-800 leading-tight flex items-center">${escaparHtmlModal(c.nome)}${metaBadge}</p><p class="text-[10px] text-areia-400 font-medium">${escaparHtmlModal(c.banco || c.tipo)}</p></div></div><div class="flex items-center space-x-2"><p class="font-display text-xs ${corTextoSaldo}">${formatador}</p><button type="button" onclick="arquivarConta(${argJs(c.nome)}, true)" title="Arquivar" aria-label="Arquivar ${escaparHtmlModal(c.nome)}" class="material-icons text-base text-areia-300 hover:text-areia-600 transition">inventory_2</button></div>`;
                 
                 if (ehCartao) {
                     cCartoes.appendChild(div);
@@ -2383,6 +2505,7 @@
             if(cPatrimonio && cPatrimonio.children.length === 0) cPatrimonio.innerHTML = `<p class="text-center text-xs p-2 text-areia-400 italic">Nenhum item de património registado.</p>`;
             if(cCartoes.children.length === 0) cCartoes.innerHTML = `<p class="text-center text-xs p-2 text-areia-400 italic">Nenhum cartão registado.</p>`;
 
+            renderContasArquivadas();
             saldoRealConsolidadoGlobal = totalConsolidado;
             const saldoFormatado = fmtMoeda(totalConsolidado);
             if (document.getElementById('saldoGeralTotal')) document.getElementById('saldoGeralTotal').textContent = saldoFormatado;
@@ -2628,6 +2751,7 @@
 
                         <div class="pt-3 border-t border-areia-100 flex justify-between items-center">
                             ${botaoPagar}
+                            <button type="button" onclick="event.stopPropagation(); arquivarConta(${argJs(c.nome)}, true)" title="Arquivar cartão" aria-label="Arquivar cartão" class="material-icons text-base text-areia-300 hover:text-areia-600 transition">inventory_2</button>
                             <button type="button" onclick="event.stopPropagation(); abrirNovoGastoCartao(${argJs(c.nome)})" class="text-[11px] font-bold uppercase tracking-wider text-oliva-700 hover:text-oliva-600 transition">+ Adicionar Despesa</button>
                         </div>
                     </div>
@@ -3564,7 +3688,7 @@
             const item = obterTodosRegistrosUnificados().find(x => String(x.id) === String(id));
             if (!item) { alert("Não encontrei os dados deste lançamento. Atualize as transações e tente novamente."); return; }
 
-            const contasHtml = bancoContas.map(c => {
+            const contasHtml = [...bancoContas, ...(bancoContas.some(c => c.nome === item.conta) ? [] : [{ nome: item.conta }])].map(c => {
                 const nome = c.nome || '';
                 return `<option value="${escaparHtmlModal(nome)}" ${nome === item.conta ? 'selected' : ''}>${escaparHtmlModal(nome)}</option>`;
             }).join('');
