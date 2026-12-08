@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v10.11</title>
+    <title>Finanças Ianne v10.12</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -145,7 +145,7 @@
         </nav>
 
         <div class="p-3 border-t border-areia-100 text-center">
-            <span class="text-[9px] font-mono text-areia-400">v10.11</span>
+            <span class="text-[9px] font-mono text-areia-400">v10.12</span>
         </div>
     </aside>
 
@@ -1355,10 +1355,17 @@
             }, 1500);
         }
 
+        let seqConfiguracoes = 0;
         function sincronizarConfiguracoesPlanilha() {
             if(!navigator.onLine) { window.processarConfiguracoes({ result: "success", contas: [], categorias: [], saldos: {} }); return; }
+            // Cada pedido tem seu próprio retorno; resposta velha que chega atrasada é descartada
+            const minhaSeq = ++seqConfiguracoes;
+            const nomeCb = 'processarConfiguracoes_' + minhaSeq;
             const script = document.createElement('script');
-            script.src = WEB_APP_URL + "?callback=processarConfiguracoes&acao=puxarConfiguracoes&pin=" + meuPin + "&t=" + Date.now();
+            const limpar = () => { delete window[nomeCb]; script.remove(); };
+            window[nomeCb] = function(r) { limpar(); if (minhaSeq !== seqConfiguracoes) return; window.processarConfiguracoes(r); };
+            script.onerror = limpar;
+            script.src = WEB_APP_URL + "?callback=" + nomeCb + "&acao=puxarConfiguracoes&pin=" + meuPin + "&t=" + Date.now();
             document.body.appendChild(script);
         }
 
@@ -1390,10 +1397,10 @@
                     let novoOrcamentos = {};
                     let novoReceitasMestres = {};
                     Object.keys(r.metasSheets).forEach(chaveComposta => {
-                        const partes = chaveComposta.split('-');
-                        if(partes.length === 2) {
-                            const mesAlvo = partes[0].replace(/\s+/g, '').toLowerCase(); 
-                            const categoriaAlvo = partes[1];
+                        const posHifen = chaveComposta.indexOf('-'); // o mês nunca tem hífen; o que vem depois é a categoria inteira
+                        if(posHifen > 0) {
+                            const mesAlvo = chaveComposta.slice(0, posHifen).replace(/\s+/g, '').toLowerCase(); 
+                            const categoriaAlvo = chaveComposta.slice(posHifen + 1);
                             const valAlvo = r.metasSheets[chaveComposta];
                             
                             if(categoriaAlvo === 'RECEITA_MESTRE') {
@@ -1441,7 +1448,7 @@
                 const selectMacro = document.getElementById('macroCat');
                 if (selectMacro) {
                     selectMacro.innerHTML = '<option value="">Macro</option>';
-                    Object.keys(dadosCategorias).forEach(m => { selectMacro.innerHTML += `<option value="${m}">${m}</option>`; });
+                    Object.keys(dadosCategorias).forEach(m => { selectMacro.innerHTML += `<option value="${escaparHtmlModal(m)}">${escaparHtmlModal(m)}</option>`; });
                 }
 
                 atualizarFiltrosExtrato();
@@ -1949,7 +1956,7 @@
                             <div class="flex items-center space-x-2 min-w-0">
                                 <span class="text-areia-300 font-bold select-none">↳</span>
                                 <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${cor}; opacity: 0.75;"></span>
-                                <span class="font-medium text-areia-800 truncate">${mi.nome}</span>
+                                <span class="font-medium text-areia-800 truncate">${escaparHtmlModal(mi.nome)}</span>
                             </div>
                             <div class="text-right shrink-0 ml-3">
                                 <p class="font-display font-semibold ${corValor}">${fmtMoeda(mi.valor)}</p>
@@ -1967,7 +1974,7 @@
                                     <span class="material-icons text-base">${ehReceita ? 'payments' : 'category'}</span>
                                 </div>
                                 <div>
-                                    <h4 class="font-display font-bold text-xs uppercase tracking-wider text-areia-900">${m.nome}</h4>
+                                    <h4 class="font-display font-bold text-xs uppercase tracking-wider text-areia-900">${escaparHtmlModal(m.nome)}</h4>
                                     <p class="text-[10px] text-areia-400">Porcentagem do total</p>
                                 </div>
                             </div>
@@ -2110,11 +2117,11 @@
                         <div class="py-3 flex justify-between items-center first:pt-0 last:pb-0">
                             <div class="flex items-center space-x-3">
                                 <div class="w-9 h-9 rounded-full bg-areia-100 text-areia-800 font-display font-bold text-xs flex items-center justify-center shrink-0 border border-areia-200/70">
-                                    ${iniciais}
+                                    ${escaparHtmlModal(iniciais)}
                                 </div>
                                 <div>
-                                    <p class="text-xs font-bold text-areia-900">${c.nome}</p>
-                                    <p class="text-[10px] text-areia-400">Saldo atual · ${c.banco || c.tipo}</p>
+                                    <p class="text-xs font-bold text-areia-900">${escaparHtmlModal(c.nome)}</p>
+                                    <p class="text-[10px] text-areia-400">Saldo atual · ${escaparHtmlModal(c.banco || c.tipo)}</p>
                                 </div>
                             </div>
                             <p class="font-display text-xs font-bold ${corSaldo}">${fmtMoeda(saldoVal)}</p>
@@ -2146,7 +2153,7 @@
                                     <div class="w-8 h-8 rounded-full bg-ocre-50 text-ocre-600 flex items-center justify-center shrink-0 border border-ocre-200/60">
                                         <span class="material-icons text-base">savings</span>
                                     </div>
-                                    <span class="text-xs font-bold text-areia-900">${c.nome}</span>
+                                    <span class="text-xs font-bold text-areia-900">${escaparHtmlModal(c.nome)}</span>
                                 </div>
                                 <span class="text-[11px] font-bold text-oliva-700">${pct.toFixed(0)}%</span>
                             </div>
@@ -2183,8 +2190,8 @@
                                     <span class="material-icons text-base">credit_card</span>
                                 </div>
                                 <div>
-                                    <p class="text-xs font-bold text-areia-900">${c.nome}</p>
-                                    <p class="text-[10px] text-areia-400">Vence dia 05 · ${c.banco || 'Cartão'}</p>
+                                    <p class="text-xs font-bold text-areia-900">${escaparHtmlModal(c.nome)}</p>
+                                    <p class="text-[10px] text-areia-400">Vence dia 05 · ${escaparHtmlModal(c.banco || 'Cartão')}</p>
                                 </div>
                             </div>
                             <p class="font-display text-xs font-bold text-terracota-600">${fmtMoeda(valFatura)}</p>
@@ -2259,7 +2266,7 @@
                     metaBadge = `<span class="text-[9px] text-oliva-700 bg-oliva-50 border border-oliva-200 px-1.5 py-0.5 rounded ml-1.5 font-semibold">${pctMeta}% da meta</span>`;
                 }
                 
-                div.innerHTML = `<div class="flex items-center space-x-3"><span class="material-icons ${corIcone} text-xl">${icone}</span><div><p class="text-xs font-semibold text-areia-800 leading-tight flex items-center">${c.nome}${metaBadge}</p><p class="text-[10px] text-areia-400 font-medium">${c.banco || c.tipo}</p></div></div><p class="font-display text-xs ${corTextoSaldo}">${formatador}</p>`;
+                div.innerHTML = `<div class="flex items-center space-x-3"><span class="material-icons ${corIcone} text-xl">${icone}</span><div><p class="text-xs font-semibold text-areia-800 leading-tight flex items-center">${escaparHtmlModal(c.nome)}${metaBadge}</p><p class="text-[10px] text-areia-400 font-medium">${escaparHtmlModal(c.banco || c.tipo)}</p></div></div><p class="font-display text-xs ${corTextoSaldo}">${formatador}</p>`;
                 
                 if (ehCartao) {
                     cCartoes.appendChild(div);
@@ -2381,8 +2388,8 @@
                                         <span class="material-icons text-lg">credit_card</span>
                                     </div>
                                     <div>
-                                        <h4 class="font-display font-bold text-sm text-areia-900">${c.nome}</h4>
-                                        <p class="text-[10px] text-areia-400 font-medium">${c.banco || 'Cartão de Crédito'}</p>
+                                        <h4 class="font-display font-bold text-sm text-areia-900">${escaparHtmlModal(c.nome)}</h4>
+                                        <p class="text-[10px] text-areia-400 font-medium">${escaparHtmlModal(c.banco || 'Cartão de Crédito')}</p>
                                     </div>
                                 </div>
                                 <span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-oliva-50 text-oliva-700 border border-oliva-200">Fatura Aberta</span>
@@ -2402,7 +2409,7 @@
                         </div>
 
                         <div class="pt-3 border-t border-areia-100 flex justify-end">
-                            <button type="button" onclick="abrirNovoGastoCartao('${c.nome}')" class="text-[11px] font-bold uppercase tracking-wider text-oliva-700 hover:text-oliva-600 transition">+ Adicionar Despesa</button>
+                            <button type="button" onclick="abrirNovoGastoCartao(${argJs(c.nome)})" class="text-[11px] font-bold uppercase tracking-wider text-oliva-700 hover:text-oliva-600 transition">+ Adicionar Despesa</button>
                         </div>
                     </div>
                 `;
@@ -2433,8 +2440,8 @@
                         listaMesEl.innerHTML += `
                             <div class="py-3 flex justify-between items-center first:pt-1 last:pb-1">
                                 <div>
-                                    <p class="text-xs font-semibold text-areia-800">${item.descricao}${statusTag}</p>
-                                    <p class="text-[10px] text-areia-400 mt-0.5">Compra: ${dtCompra} · <span class="bg-areia-100 px-1.5 py-0.5 rounded font-medium text-areia-800">${item.conta}</span> · ${item.macro}</p>
+                                    <p class="text-xs font-semibold text-areia-800">${escaparHtmlModal(item.descricao)}${statusTag}</p>
+                                    <p class="text-[10px] text-areia-400 mt-0.5">Compra: ${dtCompra} · <span class="bg-areia-100 px-1.5 py-0.5 rounded font-medium text-areia-800">${escaparHtmlModal(item.conta)}</span> · ${escaparHtmlModal(item.macro)}</p>
                                 </div>
                                 <p class="font-display text-xs font-bold text-terracota-600">${fmtMoeda(item.valor)}</p>
                             </div>
@@ -2504,7 +2511,7 @@
                     const miEsc = escaparHtmlModal(mi);
                     return `<span class="inline-flex items-center space-x-1.5 ${tema.tag} text-[11px] font-medium px-2.5 py-1 rounded-lg border shadow-2xs group">
                         <span>${miEsc}</span>
-                        <button type="button" onclick='abrirModalEditarMicro(${JSON.stringify(macro)}, ${JSON.stringify(mi)})' title="Editar subcategoria" class="material-icons text-[12px] text-areia-400 hover:text-terracota-600 transition">edit</button>
+                        <button type="button" onclick="abrirModalEditarMicro(${argJs(macro)}, ${argJs(mi)})" title="Editar subcategoria" class="material-icons text-[12px] text-areia-400 hover:text-terracota-600 transition">edit</button>
                     </span>`;
                 })
                 .join(' ');
@@ -2519,10 +2526,10 @@
                             <h4 class="font-display font-bold text-xs uppercase tracking-wider ${tema.titulo} truncate">${macroEsc}</h4>
                         </div>
                         <div class="flex items-center space-x-1.5 shrink-0">
-                            <button type="button" onclick='abrirModalNovaCategoria(${JSON.stringify(macro)})' title="Adicionar subcategoria neste grupo" class="w-6 h-6 rounded-full bg-white/80 hover:bg-white border border-areia-200 flex items-center justify-center text-areia-600 hover:text-oliva-700 transition">
+                            <button type="button" onclick="abrirModalNovaCategoria(${argJs(macro)})" title="Adicionar subcategoria neste grupo" class="w-6 h-6 rounded-full bg-white/80 hover:bg-white border border-areia-200 flex items-center justify-center text-areia-600 hover:text-oliva-700 transition">
                                 <span class="material-icons text-xs">add</span>
                             </button>
-                            <button type="button" onclick='abrirModalEditarMacro(${JSON.stringify(macro)})' title="Renomear grupo" class="w-6 h-6 rounded-full bg-white/80 hover:bg-white border border-areia-200 flex items-center justify-center text-areia-600 hover:text-terracota-600 transition">
+                            <button type="button" onclick="abrirModalEditarMacro(${argJs(macro)})" title="Renomear grupo" class="w-6 h-6 rounded-full bg-white/80 hover:bg-white border border-areia-200 flex items-center justify-center text-areia-600 hover:text-terracota-600 transition">
                                 <span class="material-icons text-xs">edit</span>
                             </button>
                             <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${tema.badge}">${micros.length} sub</span>
@@ -2650,7 +2657,7 @@
                         <h3 class="font-display text-lg font-bold text-areia-900">Renomear Grupo</h3>
                         <button type="button" id="fecharModalCat" class="text-areia-400 hover:text-areia-800 text-2xl" aria-label="Fechar">&times;</button>
                     </div>
-                    <p class="text-xs text-areia-500 mb-4">Altera o nome do grupo <strong>${escaparHtmlModal(macroAtual)}</strong> na aba Categorias do Sheets.</p>
+                    <p class="text-xs text-areia-500 mb-4">Altera o nome do grupo <strong>${escaparHtmlModal(macroAtual)}</strong> em todo o app: categorias, lançamentos antigos e metas de todos os meses.</p>
                     <form id="formModalCategoria" class="space-y-3.5">
                         <div>
                             <label class="block text-[11px] font-bold text-areia-400 uppercase mb-1">Novo nome do Grupo</label>
@@ -2754,6 +2761,7 @@
             if (r && r.result === 'success') {
                 if (modal) modal.remove();
                 sincronizarConfiguracoesPlanilha();
+                puxarExtratoReal(true);
             } else {
                 const btn = document.getElementById('salvarModalCat');
                 if (btn) { btn.disabled = false; btn.textContent = 'SALVAR'; }
@@ -2821,12 +2829,12 @@
 
                 if (d.getFullYear() === anoSel && (d.getMonth() + 1) === mesSel) {
                     temItem = true;
-                    let sCor = (p.tipo === 'Receita' || p.tipo === 'Ajuste +') ? 'text-oliva-600' : 'text-terracota-600';
+                    let sCor = p.tipo === 'Transferência' ? 'text-areia-800' : ((p.tipo === 'Receita' || p.tipo === 'Ajuste +') ? 'text-oliva-600' : 'text-terracota-600');
                     let iconeFatura = p.tipo === 'Cartão' ? '<span class="material-icons text-[11px] text-ocre-600 mr-0.5">credit_card</span>' : '';
                     htmlLista += `<div class="py-3 flex justify-between items-center first:pt-1">
                         <div>
-                            <p class="text-xs font-semibold text-areia-800">${p.descricao}</p>
-                            <p class="text-[10px] text-areia-400 flex items-center mt-0.5">${iconeFatura}${dataUsar} · <span class="bg-areia-100 px-1.5 py-0.5 rounded font-medium text-areia-800 ml-1 mr-1">${p.conta}</span></p>
+                            <p class="text-xs font-semibold text-areia-800">${escaparHtmlModal(p.descricao)}</p>
+                            <p class="text-[10px] text-areia-400 flex items-center mt-0.5">${iconeFatura}${dataUsar} · <span class="bg-areia-100 px-1.5 py-0.5 rounded font-medium text-areia-800 ml-1 mr-1">${escaparHtmlModal(p.conta)}${p.tipo === 'Transferência' && p.contaDestino ? ' → ' + escaparHtmlModal(p.contaDestino) : ''}</span></p>
                         </div>
                         <div class="flex items-center space-x-3">
                             <p class="font-display text-xs font-semibold ${sCor}">${fmtMoeda(p.valor)}</p>
@@ -2934,7 +2942,7 @@
             if(matches.length === 0) { box.classList.add('hidden'); return; } box.classList.remove('hidden');
             matches.forEach(m => {
                 const div = document.createElement('div'); div.className = "p-3 text-xs font-medium text-areia-800 hover:bg-areia-50 cursor-pointer flex justify-between sugestao-item";
-                div.innerHTML = `<span>${m.desc}</span><span class="text-[10px] text-areia-400">${m.macro}</span>`;
+                div.innerHTML = `<span>${escaparHtmlModal(m.desc)}</span><span class="text-[10px] text-areia-400">${escaparHtmlModal(m.macro)}</span>`;
                 div.onclick = () => {
                     document.getElementById('descricaoInput').value = m.desc; setFluxo(m.tipo);
                     document.getElementById('macroCat').value = m.macro; alwaysUpdateMicros();
@@ -2949,6 +2957,7 @@
         // 📥 EXTRATO PAGINADO (150 EM 150 DO SHEETS)
         // ==========================================
         let modoAppendExtrato = false;
+        let seqExtrato = 0;
 
         function puxarExtratoReal(resetar = true) {
             if(!navigator.onLine) return;
@@ -2958,8 +2967,13 @@
             } else {
                 modoAppendExtrato = true;
             }
+            const minhaSeq = ++seqExtrato;
+            const nomeCb = 'renderExt_' + minhaSeq;
             const script = document.createElement('script');
-            script.src = `${WEB_APP_URL}?callback=renderExt&acao=puxarExtrato&offset=${offsetSheetsExtrato}&limite=150&pin=${meuPin}&t=${Date.now()}`;
+            const limpar = () => { delete window[nomeCb]; script.remove(); };
+            window[nomeCb] = function(r) { limpar(); if (minhaSeq !== seqExtrato) return; window.renderExt(r); };
+            script.onerror = () => { limpar(); const b = document.getElementById('btnCarregarMaisSheets'); if (b) { b.disabled = false; b.textContent = "BUSCAR MAIS 150 LANÇAMENTOS ANTIGOS DO SHEETS"; } };
+            script.src = `${WEB_APP_URL}?callback=${nomeCb}&acao=puxarExtrato&offset=${offsetSheetsExtrato}&limite=150&pin=${meuPin}&t=${Date.now()}`;
             document.body.appendChild(script);
         }
 
@@ -3087,8 +3101,8 @@
                 const ehPendente = (i.status === 'Pendente');
                 const macroExibida = (i.macro || '').toString().trim();
                 const microExibida = (i.micro || '').toString().trim();
-                const catTexto = macroExibida && microExibida ? `${macroExibida} <span class="text-areia-400">· ${microExibida}</span>` : (microExibida || macroExibida || (i.tipo === 'Receita' ? 'Receita · categoria não informada' : '-'));
-                const contaExibicao = ehTransf && i.contaDestino ? `${i.conta} → ${i.contaDestino}` : i.conta;
+                const catTexto = macroExibida && microExibida ? `${escaparHtmlModal(macroExibida)} <span class="text-areia-400">· ${escaparHtmlModal(microExibida)}</span>` : escaparHtmlModal(microExibida || macroExibida || (i.tipo === 'Receita' ? 'Receita · categoria não informada' : '-'));
+                const contaExibicao = escaparHtmlModal(ehTransf && i.contaDestino ? `${i.conta} → ${i.contaDestino}` : i.conta);
 
                 if (tbody) {
                     const iconeSituacao = ehPendente
@@ -3103,7 +3117,7 @@
                         <tr class="hover:bg-areia-50/80 transition">
                             <td class="py-3.5 px-5 text-center">${iconeSituacao}</td>
                             <td class="py-3.5 px-4 text-areia-600 font-medium whitespace-nowrap">${dataFormatada}</td>
-                            <td class="py-3.5 px-4 font-semibold text-areia-900">${i.descricao}</td>
+                            <td class="py-3.5 px-4 font-semibold text-areia-900">${escaparHtmlModal(i.descricao)}</td>
                             <td class="py-3.5 px-4 text-areia-700">${catTexto}</td>
                             <td class="py-3.5 px-4"><span class="bg-areia-100 text-areia-800 px-2 py-0.5 rounded-md font-medium text-[11px]">${contaExibicao}</span></td>
                             <td class="py-3.5 px-4 text-right font-display font-bold ${sCor} whitespace-nowrap">${fmtMoeda(i.valor)}</td>
@@ -3121,7 +3135,7 @@
                 if (containerMob) {
                     const badgeStatus = ehPendente ? ` · <span class="bg-ocre-100 px-1.5 py-0.5 rounded font-semibold text-ocre-600 text-[9px]">NÃO EFETIVADO</span>` : '';
                     const botaoEfetivarMob = ehPendente ? `<button type="button" onclick="efetivarLinha('${i.id}')" title="Efetivar Lançamento" class="material-icons text-oliva-500 text-lg hover:text-oliva-700 transition active:scale-90">check_circle</button>` : '';
-                    containerMob.innerHTML += `<div class="py-3.5 flex justify-between items-center first:pt-1"><div><p class="text-xs font-semibold text-areia-800">${i.descricao}</p><p class="text-[10px] text-areia-400 mt-0.5">${dataFormatada} · <span class="bg-areia-100 px-1.5 py-0.5 rounded font-medium text-areia-800">${contaExibicao}</span> · <span class="text-areia-500">${i.macro || i.micro || (i.tipo === 'Receita' ? 'Receita · sem categoria' : '-')}</span>${badgeStatus}</p></div><div class="flex items-center space-x-3"><p class="font-display text-xs font-semibold ${sCor}">${fmtMoeda(i.valor)}</p>${botaoEfetivarMob}<button type="button" onclick="editarLinha('${i.id}')" title="Editar" class="material-icons text-areia-400 text-lg hover:text-oliva-600 transition">edit</button><button type="button" onclick="excluirLinha('${i.id}')" title="Excluir" class="material-icons text-areia-300 text-lg hover:text-terracota-500 transition">delete_outline</button></div></div>`;
+                    containerMob.innerHTML += `<div class="py-3.5 flex justify-between items-center first:pt-1"><div><p class="text-xs font-semibold text-areia-800">${escaparHtmlModal(i.descricao)}</p><p class="text-[10px] text-areia-400 mt-0.5">${dataFormatada} · <span class="bg-areia-100 px-1.5 py-0.5 rounded font-medium text-areia-800">${contaExibicao}</span> · <span class="text-areia-500">${escaparHtmlModal(i.macro || i.micro || (i.tipo === 'Receita' ? 'Receita · sem categoria' : '-'))}</span>${badgeStatus}</p></div><div class="flex items-center space-x-3"><p class="font-display text-xs font-semibold ${sCor}">${fmtMoeda(i.valor)}</p>${botaoEfetivarMob}<button type="button" onclick="editarLinha('${i.id}')" title="Editar" class="material-icons text-areia-400 text-lg hover:text-oliva-600 transition">edit</button><button type="button" onclick="excluirLinha('${i.id}')" title="Excluir" class="material-icons text-areia-300 text-lg hover:text-terracota-500 transition">delete_outline</button></div></div>`;
                 }
             });
 
@@ -3209,6 +3223,9 @@
         function escaparHtmlModal(valor) {
             return String(valor == null ? '' : valor).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
         }
+
+        // Converte um texto em argumento seguro para usar dentro de onclick="..." (aceita apóstrofo, aspas e <)
+        function argJs(valor) { return escaparHtmlModal(JSON.stringify(valor)); }
 
         function dataParaInputDate(valor) {
             const br = formatarDataExibicao(valor);
@@ -3308,7 +3325,7 @@
             if(selectMacro) {
                 selectMacro.innerHTML = '<option value="">Macro</option>';
                 Object.keys(categoriasAtivas).forEach(m => {
-                    selectMacro.innerHTML += `<option value="${m}">${m}</option>`;
+                    selectMacro.innerHTML += `<option value="${escaparHtmlModal(m)}">${escaparHtmlModal(m)}</option>`;
                 });
             }
             if(selectMicro) {
@@ -3347,13 +3364,13 @@
                 sOrigem.innerHTML = '';
                 bancoContas.forEach(c => {
                     if((t === 'Cartão' && c.tipo === 'Cartão de Crédito') || (t !== 'Cartão' && c.tipo !== 'Cartão de Crédito')) {
-                        sOrigem.innerHTML += `<option value="${c.nome}">${c.nome}</option>`;
+                        sOrigem.innerHTML += `<option value="${escaparHtmlModal(c.nome)}">${escaparHtmlModal(c.nome)}</option>`;
                     }
                 });
             }
             if(t === 'Transferência' && document.getElementById('contaDestino')) {
                 document.getElementById('contaDestino').innerHTML = '';
-                bancoContas.forEach(c => { if(c.tipo !== 'Cartão de Crédito') document.getElementById('contaDestino').innerHTML += `<option value="${c.nome}">${c.nome}</option>`; });
+                bancoContas.forEach(c => { if(c.tipo !== 'Cartão de Crédito') document.getElementById('contaDestino').innerHTML += `<option value="${escaparHtmlModal(c.nome)}">${escaparHtmlModal(c.nome)}</option>`; });
             }
             atualizarStatusPorData();
             autoAjustarVencimento();
@@ -3382,7 +3399,7 @@
                 s.disabled = false;
                 s.className = "p-3 border border-areia-200 rounded-xl text-xs bg-areia-50 font-medium text-areia-800 outline-none";
                 categoriasAtivas[m].forEach(mi => {
-                    s.innerHTML += `<option value="${mi}">${mi}</option>`;
+                    s.innerHTML += `<option value="${escaparHtmlModal(mi)}">${escaparHtmlModal(mi)}</option>`;
                 });
             } else {
                 s.disabled = true;
@@ -3533,7 +3550,7 @@
                     const mVal = metasAtuais[cat] || 0; const gVal = gastosAtuais[cat] || 0;
                     const pct = mVal > 0 ? Math.min(100, (gVal / mVal) * 100) : 0; const isEstourado = gVal > mVal && mVal > 0;
                     const valInputExibir = valoresOcultos ? "•••" : (mVal > 0 ? mVal : '');
-                    listaContainer.innerHTML += `<div class="p-3 bg-areia-50/70 rounded-xl border border-areia-200/60 space-y-2"><div class="flex justify-between items-center"><span class="font-semibold text-xs text-areia-800">${cat}</span><div class="flex items-center space-x-1 bg-white px-2.5 py-1 rounded-lg border border-areia-200"><span class="text-[10px] font-semibold text-areia-400">R$</span><input type="text" inputmode="numeric" value="${valInputExibir}" placeholder="0" class="w-16 text-right font-display font-bold text-xs text-areia-900 outline-none bg-transparent" onchange="atualizarMetaEEnviarSheets('${cat}', this.value)"></div></div><div class="space-y-1"><div class="flex justify-between text-[10px] font-medium"><span class="text-areia-400">Realizado: <strong class="${isEstourado ? 'text-terracota-600' : 'text-areia-800'}">${fmtMoedaInt(gVal)}</strong></span><span class="${isEstourado ? 'text-terracota-600 font-bold' : 'text-areia-400'}">${pct.toFixed(0)}%</span></div><div class="w-full bg-areia-200/70 rounded-full h-1.5 overflow-hidden"><div class="h-1.5 rounded-full transition-all duration-300 ${isEstourado ? 'bg-terracota-500' : 'bg-oliva-600'}" style="width: ${pct}%"></div></div></div></div>`;
+                    listaContainer.innerHTML += `<div class="p-3 bg-areia-50/70 rounded-xl border border-areia-200/60 space-y-2"><div class="flex justify-between items-center"><span class="font-semibold text-xs text-areia-800">${escaparHtmlModal(cat)}</span><div class="flex items-center space-x-1 bg-white px-2.5 py-1 rounded-lg border border-areia-200"><span class="text-[10px] font-semibold text-areia-400">R$</span><input type="text" inputmode="numeric" value="${valInputExibir}" placeholder="0" class="w-16 text-right font-display font-bold text-xs text-areia-900 outline-none bg-transparent" onchange="atualizarMetaEEnviarSheets(${argJs(cat)}, this.value)"></div></div><div class="space-y-1"><div class="flex justify-between text-[10px] font-medium"><span class="text-areia-400">Realizado: <strong class="${isEstourado ? 'text-terracota-600' : 'text-areia-800'}">${fmtMoedaInt(gVal)}</strong></span><span class="${isEstourado ? 'text-terracota-600 font-bold' : 'text-areia-400'}">${pct.toFixed(0)}%</span></div><div class="w-full bg-areia-200/70 rounded-full h-1.5 overflow-hidden"><div class="h-1.5 rounded-full transition-all duration-300 ${isEstourado ? 'bg-terracota-500' : 'bg-oliva-600'}" style="width: ${pct}%"></div></div></div></div>`;
                 });
             });
         }
