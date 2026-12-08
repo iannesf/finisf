@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v10.12</title>
+    <title>Finanças Ianne v10.13</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -145,7 +145,7 @@
         </nav>
 
         <div class="p-3 border-t border-areia-100 text-center">
-            <span class="text-[9px] font-mono text-areia-400">v10.12</span>
+            <span class="text-[9px] font-mono text-areia-400">v10.13</span>
         </div>
     </aside>
 
@@ -341,9 +341,8 @@
                                 <button type="button" id="btnRecorrente" onclick="toggleRecorrente()" class="hidden py-2 border border-areia-200 rounded-xl text-[10px] font-bold text-areia-500 bg-areia-50 uppercase tracking-wider">FIXO MENSAL (12M)?</button>
                             </div>
                             <div id="wrapperNumeroParcelas" class="hidden">
-                                <select id="numParcelas" class="w-full p-3 border border-ocre-200 rounded-xl text-xs font-semibold bg-ocre-50 text-ocre-600 focus:outline-none" onchange="calcularPreviaParcela()">
-                                    <option value="2">2x parcelas</option><option value="3">3x parcelas</option><option value="4">4x parcelas</option><option value="5">5x parcelas</option><option value="6">6x parcelas</option><option value="10">10x parcelas</option><option value="12">12x parcelas</option>
-                                </select>
+                                <label class="block text-[11px] font-bold text-areia-400 uppercase tracking-wider mb-1">Quantas parcelas? (de 2 a 60)</label>
+                                <input type="number" id="numParcelas" min="2" max="60" step="1" value="2" inputmode="numeric" class="w-full p-3 border border-ocre-200 rounded-xl text-sm font-semibold bg-ocre-50 text-ocre-600 focus:outline-none" oninput="calcularPreviaParcela()">
                             </div>
                         </div>
                         <p id="previewParcelamento" class="hidden text-[11px] text-ocre-600 font-semibold bg-ocre-50 p-2.5 rounded-xl border border-ocre-200"></p>
@@ -368,20 +367,20 @@
                             <div>
                                 <label class="block text-[11px] font-bold text-areia-400 uppercase tracking-wider mb-1">Estado da Transação</label>
                                 <select id="statusInput" class="w-full p-3 border border-areia-200 rounded-xl text-xs bg-areia-50 font-semibold text-areia-800 focus:ring-1 focus:ring-terracota-500 outline-none">
-                                    <option value="Efetivado">Efetivado / Pago</option>
-                                    <option value="Pendente">Não efetivado / Pendente</option>
+                                    <option value="Efetivado">Efetuado / Pago</option>
+                                    <option value="Pendente">Não efetuado / Pendente</option>
                                 </select>
                             </div>
                         </div>
 
                         <div class="grid grid-cols-2 gap-3">
-                            <div>
-                                <label class="block text-[10px] font-bold text-areia-400 uppercase tracking-wider mb-1">Data do Gasto</label>
-                                <input type="date" id="dataGasto" class="w-full p-3 border border-areia-200 rounded-xl text-xs bg-areia-50 text-areia-800 outline-none" onchange="atualizarStatusPorData(); autoAjustarVencimento(); checarAlertaOrcamento();">
+                            <div id="blocoDataGasto">
+                                <label id="labelDataGasto" class="block text-[10px] font-bold text-areia-400 uppercase tracking-wider mb-1">Data do Gasto</label>
+                                <input type="text" id="dataGasto" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" autocomplete="off" class="w-full p-3 border border-areia-200 rounded-xl text-xs bg-areia-50 text-areia-800 outline-none" oninput="mascaraData(this); if(this.value.length===10){ atualizarStatusPorData(); autoAjustarVencimento(); checarAlertaOrcamento(); }">
                             </div>
-                            <div>
-                                <label class="block text-[10px] font-bold text-areia-400 uppercase tracking-wider mb-1">Vencimento / Fatura</label>
-                                <input type="date" id="dataFatura" class="w-full p-3 border border-areia-200 rounded-xl text-xs bg-areia-50 text-areia-800 outline-none">
+                            <div id="blocoDataFatura" class="hidden">
+                                <label id="labelDataFatura" class="block text-[10px] font-bold text-areia-400 uppercase tracking-wider mb-1">Vencimento da fatura</label>
+                                <input type="text" id="dataFatura" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" autocomplete="off" class="w-full p-3 border border-areia-200 rounded-xl text-xs bg-areia-50 text-areia-800 outline-none" oninput="mascaraData(this)">
                             </div>
                         </div>
 
@@ -580,8 +579,8 @@
                             <select id="filtroMicroExtrato" onchange="resgatarLimiteEDecorar(); filtrarExtrato(ultimoFiltroFluxo);" class="w-full min-w-0 p-2 border border-areia-200 rounded-xl text-[11px] font-semibold bg-areia-50 text-areia-800 focus:outline-none">
                                 <option value="TODAS">Todas as subcategorias</option>
                             </select>
-                            <label id="wrapDataInicioExtrato" class="hidden min-w-0 text-[9px] font-bold uppercase tracking-wide text-areia-400">De<input id="filtroDataInicioExtrato" type="date" aria-label="Data inicial" title="Data inicial" onchange="resgatarLimiteEDecorar(); filtrarExtrato(ultimoFiltroFluxo);" class="mt-1 w-full min-w-0 p-2 border border-areia-200 rounded-xl text-[11px] font-normal normal-case bg-areia-50 text-areia-800"></label>
-                            <label id="wrapDataFimExtrato" class="hidden min-w-0 text-[9px] font-bold uppercase tracking-wide text-areia-400">Até<input id="filtroDataFimExtrato" type="date" aria-label="Data final" title="Data final" onchange="resgatarLimiteEDecorar(); filtrarExtrato(ultimoFiltroFluxo);" class="mt-1 w-full min-w-0 p-2 border border-areia-200 rounded-xl text-[11px] font-normal normal-case bg-areia-50 text-areia-800"></label>
+                            <label id="wrapDataInicioExtrato" class="hidden min-w-0 text-[9px] font-bold uppercase tracking-wide text-areia-400">De<input id="filtroDataInicioExtrato" type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" aria-label="Data inicial" title="Data inicial" oninput="mascaraData(this); if(this.value.length===10||this.value.length===0){ resgatarLimiteEDecorar(); filtrarExtrato(ultimoFiltroFluxo); }" onchange="resgatarLimiteEDecorar(); filtrarExtrato(ultimoFiltroFluxo);" class="mt-1 w-full min-w-0 p-2 border border-areia-200 rounded-xl text-[11px] font-normal normal-case bg-areia-50 text-areia-800"></label>
+                            <label id="wrapDataFimExtrato" class="hidden min-w-0 text-[9px] font-bold uppercase tracking-wide text-areia-400">Até<input id="filtroDataFimExtrato" type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" aria-label="Data final" title="Data final" oninput="mascaraData(this); if(this.value.length===10||this.value.length===0){ resgatarLimiteEDecorar(); filtrarExtrato(ultimoFiltroFluxo); }" onchange="resgatarLimiteEDecorar(); filtrarExtrato(ultimoFiltroFluxo);" class="mt-1 w-full min-w-0 p-2 border border-areia-200 rounded-xl text-[11px] font-normal normal-case bg-areia-50 text-areia-800"></label>
                         </div>
 
                         <div id="wrapperSeletorMesExtrato" class="flex items-center justify-center">
@@ -727,8 +726,8 @@
 
                     <div class="flex items-center space-x-2 self-start md:self-auto">
                         <select id="filtroStatusRelatorio" onchange="renderTelaRelatorios()" class="px-3.5 py-2 rounded-full bg-white border border-areia-200 text-xs font-semibold text-areia-700 outline-none">
-                            <option value="TODOS">Efetivados + Pendentes</option>
-                            <option value="Efetivado">Somente Efetivados</option>
+                            <option value="TODOS">Efetuados + Pendentes</option>
+                            <option value="Efetivado">Somente Efetuados</option>
                         </select>
                     </div>
                 </div>
@@ -1445,12 +1444,6 @@
                     localStorage.setItem('cache_base_orc', JSON.stringify(orcamentosBase));
                 }
 
-                const selectMacro = document.getElementById('macroCat');
-                if (selectMacro) {
-                    selectMacro.innerHTML = '<option value="">Macro</option>';
-                    Object.keys(dadosCategorias).forEach(m => { selectMacro.innerHTML += `<option value="${escaparHtmlModal(m)}">${escaparHtmlModal(m)}</option>`; });
-                }
-
                 atualizarFiltrosExtrato();
                 recalcularGastosAgrupadosOrcamento();
 
@@ -1461,7 +1454,7 @@
                 renderTelaCartoes(); 
                 renderTelaRelatorios();
                 renderTelaCategorias(); 
-                setFluxo(fluxoAtual); 
+                setFluxo(fluxoAtual, true); 
                 renderTelaOrcamentos(); 
                 renderTelaProjecao();
                 filtrarExtrato(ultimoFiltroFluxo);
@@ -1577,6 +1570,33 @@
         // ==========================================
         // 🕒 ATUALIZA ESTADO AUTOMATICAMENTE POR FLUXO E DATA
         // ==========================================
+        // Datas digitadas em DD/MM/AAAA (não depende do idioma do navegador)
+        function mascaraData(el) {
+            const d = String(el.value || '').replace(/\D/g, '').slice(0, 8);
+            let out = d;
+            if (d.length > 4) out = d.slice(0, 2) + '/' + d.slice(2, 4) + '/' + d.slice(4);
+            else if (d.length > 2) out = d.slice(0, 2) + '/' + d.slice(2);
+            el.value = out;
+        }
+        function dataBrParaIso(txt) {
+            const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(txt || '').trim());
+            if (!m) return '';
+            const dia = +m[1], mes = +m[2], ano = +m[3];
+            const dt = new Date(ano, mes - 1, dia);
+            if (ano < 2000 || ano > 2100 || dt.getFullYear() !== ano || dt.getMonth() !== mes - 1 || dt.getDate() !== dia) return '';
+            return m[3] + '-' + m[2] + '-' + m[1];
+        }
+        function isoParaDataBr(iso) {
+            const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
+            return m ? m[3] + '/' + m[2] + '/' + m[1] : '';
+        }
+        function dataLocalParaIso(dt) {
+            return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+        }
+        function lerDataIso(id) { const el = document.getElementById(id); return el ? dataBrParaIso(el.value) : ''; }
+        function gravarDataIso(id, iso) { const el = document.getElementById(id); if (el) el.value = isoParaDataBr(iso); }
+        function formatarBrl(v) { return 'R$ ' + (Number(v) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
         function obterDataHojeIsoLocal() {
             const agora = new Date();
             const ano = agora.getFullYear();
@@ -1586,7 +1606,7 @@
         }
 
         function atualizarStatusPorData() {
-            const campoData = document.getElementById('dataGasto');
+            const dataIsoCampo = lerDataIso('dataGasto');
             const campoStatus = document.getElementById('statusInput');
             if (!campoStatus) return;
 
@@ -1595,22 +1615,22 @@
                 return;
             }
 
-            if (!campoData || !campoData.value) return;
+            if (!dataIsoCampo) return;
             const hojeIso = obterDataHojeIsoLocal();
-            campoStatus.value = campoData.value > hojeIso ? 'Pendente' : 'Efetivado';
+            campoStatus.value = dataIsoCampo > hojeIso ? 'Pendente' : 'Efetivado';
         }
 
         function autoAjustarVencimento() {
-            const d = document.getElementById('dataGasto').value; if(!d) return;
-            if(fluxoAtual === 'Cartão') {
-                let dt = new Date(d + "T00:00:00"); let m = dt.getMonth() + 1; if(dt.getDate() >= 29) m++;
-                document.getElementById('dataFatura').value = new Date(dt.getFullYear(), m, 5).toISOString().split('T')[0];
-            } else { document.getElementById('dataFatura').value = d; }
+            const d = lerDataIso('dataGasto'); if (!d) return;
+            if (fluxoAtual === 'Cartão') {
+                const dt = new Date(d + "T00:00:00"); let m = dt.getMonth() + 1; if (dt.getDate() >= 29) m++;
+                gravarDataIso('dataFatura', dataLocalParaIso(new Date(dt.getFullYear(), m, 5)));
+            } else { gravarDataIso('dataFatura', d); }
         }
 
         function checarAlertaOrcamento() {
             const macro = document.getElementById('macroCat').value; const valor = parseFloat(document.getElementById('valorInput').value) || 0;
-            const dataG = document.getElementById('dataGasto').value; const alerta = document.getElementById('alertaOrcamentoGasto');
+            const dataG = lerDataIso('dataGasto'); const alerta = document.getElementById('alertaOrcamentoGasto');
             if(!macro || valor <= 0 || !dataG || !alerta) { if(alerta) alerta.classList.add('hidden'); return; }
             const txtMes = dataGastoToKey(dataG);
             const planejado = (orcamentos[txtMes] && orcamentos[txtMes][macro]) || 0;
@@ -1638,10 +1658,11 @@
             const mapaIds = new Set();
             const todos = [];
             [...listaExtratoGlobal, ...pendentesGlobais].forEach(item => {
-                if (item.id && !mapaIds.has(item.id)) {
-                    mapaIds.add(item.id);
+                const chaveId = (item.id === null || item.id === undefined || item.id === '') ? '' : String(item.id);
+                if (chaveId && !mapaIds.has(chaveId)) {
+                    mapaIds.add(chaveId);
                     todos.push(item);
-                } else if (!item.id) {
+                } else if (!chaveId) {
                     todos.push(item);
                 }
             });
@@ -1652,8 +1673,7 @@
             const localGastos = {};
             obterTodosRegistrosUnificados().forEach(item => {
                 if (item.tipo !== 'Receita' && (!item.tipo || !item.tipo.startsWith('Ajuste')) && item.macro !== 'TRANSFERÊNCIA') {
-                    const dataRef = item.tipo === 'Cartão' ? (item.dataFatura || item.dataGasto) : item.dataGasto;
-                    const dataLimpa = formatarDataExibicao(dataRef);
+                    const dataLimpa = formatarDataExibicao(item.dataGasto);
                     const partes = dataLimpa.split('/');
                     if (partes.length === 3) {
                         const txtM = `${NOMES_MESES_LOWER[parseInt(partes[1], 10) - 1]}/${partes[2]}`.replace(/\s+/g, '').toLowerCase();
@@ -1801,19 +1821,20 @@
                 const val = parseFloat(item.valor) || 0;
                 if (item.macro === 'TRANSFERÊNCIA' || (item.tipo && item.tipo.startsWith('Ajuste'))) return;
 
+                // Fatura do cartão (aba Cartões): pelo mês de VENCIMENTO da fatura
                 if (item.tipo === 'Cartão') {
-                    const dataRef = parseDataBr(item.dataFatura || item.dataGasto);
-                    if (dataRef && dataRef.getMonth() === mesIdx && dataRef.getFullYear() === anoNum) {
+                    const dataFat = parseDataBr(item.dataFatura || item.dataGasto);
+                    if (dataFat && dataFat.getMonth() === mesIdx && dataFat.getFullYear() === anoNum) {
                         faturasPorCartao[item.conta] = (faturasPorCartao[item.conta] || 0) + val;
                         totalCartoesMes += val;
                         lancamentosCartaoMes.push(item);
                     }
-                } else {
-                    const dataRef = parseDataBr(item.dataGasto);
-                    if (dataRef && dataRef.getMonth() === mesIdx && dataRef.getFullYear() === anoNum) {
-                        if (item.tipo === 'Receita') receitasMes += val;
-                        else if (item.tipo === 'Despesa') despesasMes += val;
-                    }
+                }
+                // Receitas e despesas do mês (inclui cartão): pelo mês da compra/parcela
+                const dataComp = parseDataBr(item.dataGasto);
+                if (dataComp && dataComp.getMonth() === mesIdx && dataComp.getFullYear() === anoNum) {
+                    if (item.tipo === 'Receita') receitasMes += val;
+                    else if (item.tipo === 'Despesa' || item.tipo === 'Cartão') despesasMes += val;
                 }
             });
 
@@ -1880,7 +1901,7 @@
                     if (item.tipo !== 'Despesa' && item.tipo !== 'Cartão') return;
                 }
 
-                const dataRef = parseDataBr(item.tipo === 'Cartão' ? (item.dataFatura || item.dataGasto) : item.dataGasto);
+                const dataRef = parseDataBr(item.dataGasto);
                 if (!dataRef || dataRef.getMonth() !== mesSelecionadoGlobal || dataRef.getFullYear() !== anoSelecionadoGlobal) return;
 
                 const val = parseFloat(item.valor) || 0;
@@ -2016,7 +2037,7 @@
                 if (item.macro === 'TRANSFERÊNCIA' || (item.tipo && item.tipo.startsWith('Ajuste'))) return;
                 if (statusFiltro === 'Efetivado' && item.status === 'Pendente') return;
 
-                const dataRef = parseDataBr(item.tipo === 'Cartão' ? (item.dataFatura || item.dataGasto) : item.dataGasto);
+                const dataRef = parseDataBr(item.dataGasto);
                 if (!dataRef) return;
 
                 const alvo = mesesJanela.find(m => m.mes === dataRef.getMonth() && m.ano === dataRef.getFullYear());
@@ -2436,12 +2457,12 @@
                 } else {
                     itensOrdenados.forEach(item => {
                         const dtCompra = formatarDataExibicao(item.dataGasto);
-                        const statusTag = item.status === 'Pendente' ? `<span class="bg-ocre-100 text-ocre-600 text-[9px] font-bold px-1.5 py-0.5 rounded ml-1.5">NÃO EFETIVADO</span>` : '';
+                        const statusTag = item.status === 'Pendente' ? `<span class="bg-ocre-100 text-ocre-600 text-[9px] font-bold px-1.5 py-0.5 rounded ml-1.5">NÃO EFETUADO</span>` : '';
                         listaMesEl.innerHTML += `
                             <div class="py-3 flex justify-between items-center first:pt-1 last:pb-1">
                                 <div>
                                     <p class="text-xs font-semibold text-areia-800">${escaparHtmlModal(item.descricao)}${statusTag}</p>
-                                    <p class="text-[10px] text-areia-400 mt-0.5">Compra: ${dtCompra} · <span class="bg-areia-100 px-1.5 py-0.5 rounded font-medium text-areia-800">${escaparHtmlModal(item.conta)}</span> · ${escaparHtmlModal(item.macro)}</p>
+                                    <p class="text-[10px] text-areia-400 mt-0.5">Data: ${dtCompra} · <span class="bg-areia-100 px-1.5 py-0.5 rounded font-medium text-areia-800">${escaparHtmlModal(item.conta)}</span> · ${escaparHtmlModal(item.macro)}</p>
                                 </div>
                                 <p class="font-display text-xs font-bold text-terracota-600">${fmtMoeda(item.valor)}</p>
                             </div>
@@ -2838,7 +2859,7 @@
                         </div>
                         <div class="flex items-center space-x-3">
                             <p class="font-display text-xs font-semibold ${sCor}">${fmtMoeda(p.valor)}</p>
-                            <button type="button" onclick="efetivarLinha('${p.id}')" title="Efetivar Lançamento" class="material-icons text-oliva-500 text-lg hover:text-oliva-700 transition active:scale-90">check_circle</button>
+                            <button type="button" onclick="efetivarLinha('${p.id}')" title="Efetuar lançamento" class="material-icons text-oliva-500 text-lg hover:text-oliva-700 transition active:scale-90">check_circle</button>
                         </div>
                     </div>`;
                 }
@@ -2935,22 +2956,68 @@
             sincronizarConfiguracoesPlanilha();
         }
 
+        function obterSugestoesDescricao(txt) {
+            const norm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+            const termo = norm(txt);
+            const vistos = new Set();
+            const lista = [];
+            const adicionar = (sug) => {
+                const chave = norm(sug.desc);
+                if (vistos.has(chave)) return;
+                vistos.add(chave);
+                lista.push(sug);
+            };
+            // 1) o que você lançou neste aparelho
+            memoria.forEach(m => { if (m.desc && norm(m.desc).includes(termo)) adicionar(m); });
+            // 2) o histórico da planilha (mais recente primeiro): funciona em qualquer aparelho
+            obterTodosRegistrosUnificados().slice()
+                .sort((a, b) => (parseDataBr(b.dataGasto) || 0) - (parseDataBr(a.dataGasto) || 0))
+                .forEach(i => {
+                    if (lista.length >= 5) return;
+                    if (i.tipo !== 'Despesa' && i.tipo !== 'Receita' && i.tipo !== 'Cartão') return;
+                    if (String(i.macro || '').toUpperCase().includes('TRANSFER')) return;
+                    const desc = String(i.descricao || '').replace(/\s*\(\d+\/\d+\)\s*$/, '').trim();
+                    if (!desc || !norm(desc).includes(termo)) return;
+                    adicionar({ desc, tipo: i.tipo, macro: i.macro || '', micro: i.micro || '', conta: i.conta || '', valor: parseFloat(i.valor) || 0 });
+                });
+            return lista.slice(0, 5);
+        }
+
         function lidarAutocomplete(txt) {
-            const box = document.getElementById('boxSugestoes'); if(!box) return; box.innerHTML = '';
-            if(fluxoAtual === 'Transferência' || fluxoAtual.startsWith('Ajuste') || !txt || txt.length < 2) { box.classList.add('hidden'); return; }
-            const matches = memoria.filter(m => m.desc.toLowerCase().includes(txt.toLowerCase())).slice(0, 3);
-            if(matches.length === 0) { box.classList.add('hidden'); return; } box.classList.remove('hidden');
+            const box = document.getElementById('boxSugestoes'); if (!box) return; box.innerHTML = '';
+            if (fluxoAtual === 'Transferência' || fluxoAtual.startsWith('Ajuste') || !txt || txt.length < 2) { box.classList.add('hidden'); return; }
+            const matches = obterSugestoesDescricao(txt);
+            if (matches.length === 0) { box.classList.add('hidden'); return; }
+            box.classList.remove('hidden');
             matches.forEach(m => {
-                const div = document.createElement('div'); div.className = "p-3 text-xs font-medium text-areia-800 hover:bg-areia-50 cursor-pointer flex justify-between sugestao-item";
-                div.innerHTML = `<span>${escaparHtmlModal(m.desc)}</span><span class="text-[10px] text-areia-400">${escaparHtmlModal(m.macro)}</span>`;
-                div.onclick = () => {
-                    document.getElementById('descricaoInput').value = m.desc; setFluxo(m.tipo);
-                    document.getElementById('macroCat').value = m.macro; alwaysUpdateMicros();
-                    document.getElementById('microCat').value = m.micro; document.getElementById('contaOrigem').value = m.conta;
-                    box.classList.add('hidden'); checarAlertaOrcamento();
-                };
+                const div = document.createElement('div');
+                div.className = "p-3 text-xs font-medium text-areia-800 hover:bg-areia-50 cursor-pointer flex justify-between sugestao-item";
+                const detalhe = [m.macro, (m.valor > 0 ? formatarBrl(m.valor) : '')].filter(Boolean).join(' · ');
+                div.innerHTML = `<span>${escaparHtmlModal(m.desc)}</span><span class="text-[10px] text-areia-400 ml-2 text-right">${escaparHtmlModal(detalhe)}</span>`;
+                div.onclick = () => aplicarSugestao(m);
                 box.appendChild(div);
             });
+        }
+
+        // Preenche TUDO (descrição, tipo, categoria, conta e valor) para você só ajustar o que mudou
+        function aplicarSugestao(m) {
+            const g = id => document.getElementById(id);
+            const tipo = (m.tipo === 'Receita' || m.tipo === 'Cartão') ? m.tipo : 'Despesa';
+            setFluxo(tipo); // limpa o formulário e remonta as opções do tipo escolhido
+            g('descricaoInput').value = m.desc;
+            const temOpcao = (sel, v) => sel && [...sel.options].some(o => o.value === v);
+            if (temOpcao(g('macroCat'), m.macro)) g('macroCat').value = m.macro;
+            alwaysUpdateMicros();
+            if (temOpcao(g('microCat'), m.micro)) g('microCat').value = m.micro;
+            if (temOpcao(g('contaOrigem'), m.conta)) g('contaOrigem').value = m.conta;
+            if (m.valor > 0) {
+                const campoValor = g('valorFalsoInput');
+                campoValor.value = String(Math.round(m.valor * 100));
+                mascaraMoeda(campoValor);
+            }
+            g('boxSugestoes').classList.add('hidden');
+            checarAlertaOrcamento();
+            g('descricaoInput').focus();
         }
 
         // ==========================================
@@ -3023,8 +3090,8 @@
             const d = parseDataBr(item.dataGasto);
             if (modoPeriodoExtrato === 'historico') return true;
             if (modoPeriodoExtrato === 'mes') return !!d && d.getMonth() === mesSelecionadoGlobal && d.getFullYear() === anoSelecionadoGlobal;
-            const ini = document.getElementById('filtroDataInicioExtrato')?.value;
-            const fim = document.getElementById('filtroDataFimExtrato')?.value;
+            const ini = dataBrParaIso(document.getElementById('filtroDataInicioExtrato')?.value);
+            const fim = dataBrParaIso(document.getElementById('filtroDataFimExtrato')?.value);
             if (!d) return false;
             const chave = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
             if (ini) { const p = ini.split('-').map(Number); if (chave < p[0]*10000+p[1]*100+p[2]) return false; }
@@ -3106,11 +3173,11 @@
 
                 if (tbody) {
                     const iconeSituacao = ehPendente
-                        ? `<button type="button" onclick="efetivarLinha('${i.id}')" title="Não efetivado (Clique para efetivar)" class="w-6 h-6 rounded-full bg-terracota-500 text-white inline-flex items-center justify-center hover:bg-oliva-600 transition shadow-xs"><span class="material-icons text-sm">priority_high</span></button>`
-                        : `<span title="Efetivado" class="w-6 h-6 rounded-full bg-oliva-100 text-oliva-700 inline-flex items-center justify-center"><span class="material-icons text-sm">check</span></span>`;
+                        ? `<button type="button" onclick="efetivarLinha('${i.id}')" title="Não efetuado (clique para efetuar)" class="w-6 h-6 rounded-full bg-terracota-500 text-white inline-flex items-center justify-center hover:bg-oliva-600 transition shadow-xs"><span class="material-icons text-sm">priority_high</span></button>`
+                        : `<span title="Efetuado" class="w-6 h-6 rounded-full bg-oliva-100 text-oliva-700 inline-flex items-center justify-center"><span class="material-icons text-sm">check</span></span>`;
 
                     const btnEfetivarAcao = ehPendente
-                        ? `<button type="button" onclick="efetivarLinha('${i.id}')" title="Efetivar" class="material-icons text-oliva-600 text-base hover:text-oliva-800 transition">check_circle</button>`
+                        ? `<button type="button" onclick="efetivarLinha('${i.id}')" title="Efetuar" class="material-icons text-oliva-600 text-base hover:text-oliva-800 transition">check_circle</button>`
                         : ``;
 
                     tbody.innerHTML += `
@@ -3133,8 +3200,8 @@
                 }
 
                 if (containerMob) {
-                    const badgeStatus = ehPendente ? ` · <span class="bg-ocre-100 px-1.5 py-0.5 rounded font-semibold text-ocre-600 text-[9px]">NÃO EFETIVADO</span>` : '';
-                    const botaoEfetivarMob = ehPendente ? `<button type="button" onclick="efetivarLinha('${i.id}')" title="Efetivar Lançamento" class="material-icons text-oliva-500 text-lg hover:text-oliva-700 transition active:scale-90">check_circle</button>` : '';
+                    const badgeStatus = ehPendente ? ` · <span class="bg-ocre-100 px-1.5 py-0.5 rounded font-semibold text-ocre-600 text-[9px]">NÃO EFETUADO</span>` : '';
+                    const botaoEfetivarMob = ehPendente ? `<button type="button" onclick="efetivarLinha('${i.id}')" title="Efetuar lançamento" class="material-icons text-oliva-500 text-lg hover:text-oliva-700 transition active:scale-90">check_circle</button>` : '';
                     containerMob.innerHTML += `<div class="py-3.5 flex justify-between items-center first:pt-1"><div><p class="text-xs font-semibold text-areia-800">${escaparHtmlModal(i.descricao)}</p><p class="text-[10px] text-areia-400 mt-0.5">${dataFormatada} · <span class="bg-areia-100 px-1.5 py-0.5 rounded font-medium text-areia-800">${contaExibicao}</span> · <span class="text-areia-500">${escaparHtmlModal(i.macro || i.micro || (i.tipo === 'Receita' ? 'Receita · sem categoria' : '-'))}</span>${badgeStatus}</p></div><div class="flex items-center space-x-3"><p class="font-display text-xs font-semibold ${sCor}">${fmtMoeda(i.valor)}</p>${botaoEfetivarMob}<button type="button" onclick="editarLinha('${i.id}')" title="Editar" class="material-icons text-areia-400 text-lg hover:text-oliva-600 transition">edit</button><button type="button" onclick="excluirLinha('${i.id}')" title="Excluir" class="material-icons text-areia-300 text-lg hover:text-terracota-500 transition">delete_outline</button></div></div>`;
                 }
             });
@@ -3175,14 +3242,14 @@
                 <div class="flex items-center justify-between mb-4"><h3 class="text-xl font-semibold text-areia-900">Editar transação</h3><button type="button" id="fecharEditarTransacao" class="text-areia-400 text-2xl" aria-label="Fechar">&times;</button></div>
                 <form id="formEditarTransacao" class="space-y-3">
                     <div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Descrição</label><input id="editarDescricao" required value="${escaparHtmlModal(item.descricao)}" class="w-full p-3 border border-areia-200 rounded-xl text-sm"></div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Valor (R$)</label><input id="editarValor" type="number" min="0.01" step="0.01" required value="${Number(item.valor || 0).toFixed(2)}" class="w-full p-3 border border-areia-200 rounded-xl text-sm"></div><div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Data</label><input id="editarData" type="date" required value="${dataParaInputDate(item.dataGasto)}" class="w-full p-3 border border-areia-200 rounded-xl text-sm"></div></div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Valor (R$)</label><input id="editarValor" type="number" min="0.01" step="0.01" required value="${Number(item.valor || 0).toFixed(2)}" class="w-full p-3 border border-areia-200 rounded-xl text-sm"></div><div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Data</label><input id="editarData" type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" oninput="mascaraData(this)" required value="${escaparHtmlModal(formatarDataExibicao(item.dataGasto))}" class="w-full p-3 border border-areia-200 rounded-xl text-sm"></div></div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Grupo da categoria</label><select id="editarMacro" class="w-full p-3 border border-areia-200 rounded-xl text-sm">${optionsMacro}</select></div><div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Categoria / subcategoria</label><select id="editarMicro" class="w-full p-3 border border-areia-200 rounded-xl text-sm">${optionsMicro}</select></div></div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Conta</label><select id="editarConta" required class="w-full p-3 border border-areia-200 rounded-xl text-sm">${optionsConta}</select></div>
                         <div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Situação</label>
                             <select id="editarStatus" class="w-full p-3 border border-areia-200 rounded-xl text-sm font-semibold">
-                                <option value="Efetivado" ${statusAtualItem === 'Efetivado' ? 'selected' : ''}>Efetivado / Pago</option>
-                                <option value="Pendente" ${statusAtualItem === 'Pendente' ? 'selected' : ''}>Não efetivado / Pendente</option>
+                                <option value="Efetivado" ${statusAtualItem === 'Efetivado' ? 'selected' : ''}>Efetuado / Pago</option>
+                                <option value="Pendente" ${statusAtualItem === 'Pendente' ? 'selected' : ''}>Não efetuado / Pendente</option>
                             </select>
                         </div>
                     </div>
@@ -3204,10 +3271,12 @@
             modal.querySelector('#formEditarTransacao').onsubmit = e => {
                 e.preventDefault();
                 if (!navigator.onLine) { alert('Você está sem conexão.'); return; }
+                const dataIso = dataBrParaIso(modal.querySelector('#editarData').value);
+                if (!dataIso) { alert('Data inválida. Use o formato DD/MM/AAAA.'); return; }
                 const btn = modal.querySelector('#salvarEditarTransacao'); btn.disabled = true; btn.textContent = 'SALVANDO...';
                 const params = { callback: 'posEditarTransacao', acao: 'editarLancamento', pin: meuPin, idLinha: id,
                     descricao: modal.querySelector('#editarDescricao').value, valor: modal.querySelector('#editarValor').value,
-                    dataGasto: modal.querySelector('#editarData').value, conta: modal.querySelector('#editarConta').value,
+                    dataGasto: dataIso, conta: modal.querySelector('#editarConta').value,
                     macro: modal.querySelector('#editarMacro').value, micro: modal.querySelector('#editarMicro').value,
                     status: modal.querySelector('#editarStatus').value };
                 const script = document.createElement('script'); script.src = WEB_APP_URL + '?' + new URLSearchParams(params).toString(); document.body.appendChild(script);
@@ -3248,7 +3317,7 @@
             modal.innerHTML = `
                 <div class="bg-white rounded-3xl shadow-2xl w-full max-w-xl p-6 md:p-8" role="dialog" aria-modal="true" aria-labelledby="tituloModalEfetivar">
                     <div class="flex items-center justify-between mb-3">
-                        <h3 id="tituloModalEfetivar" class="text-xl font-semibold text-areia-900">Deseja efetivar esta transação?</h3>
+                        <h3 id="tituloModalEfetivar" class="text-xl font-semibold text-areia-900">Deseja efetuar esta transação?</h3>
                         <button type="button" id="fecharModalEfetivar" class="text-areia-400 hover:text-areia-800 text-2xl" aria-label="Fechar">&times;</button>
                     </div>
                     <p class="text-sm text-areia-500 mb-6">Confira ou ajuste os dados antes de descontar/adicionar o valor na conta.</p>
@@ -3264,7 +3333,7 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
                                 <label class="block text-xs font-bold text-areia-400 uppercase mb-1">Data</label>
-                                <input id="efetivarData" type="date" required value="${dataParaInputDate(item.dataGasto)}" class="w-full p-3 border border-areia-200 rounded-xl text-sm">
+                                <input id="efetivarData" type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" oninput="mascaraData(this)" required value="${escaparHtmlModal(formatarDataExibicao(item.dataGasto))}" class="w-full p-3 border border-areia-200 rounded-xl text-sm">
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-areia-400 uppercase mb-1">Conta</label>
@@ -3273,7 +3342,7 @@
                         </div>
                         <div class="flex gap-3 pt-3">
                             <button type="button" id="cancelarEfetivar" class="flex-1 py-3 rounded-full border border-terracota-200 text-terracota-500 font-semibold text-sm">Cancelar</button>
-                            <button type="submit" id="confirmarEfetivar" class="flex-1 py-3 rounded-full bg-terracota-500 hover:bg-terracota-600 text-white font-semibold text-sm">EFETIVAR</button>
+                            <button type="submit" id="confirmarEfetivar" class="flex-1 py-3 rounded-full bg-terracota-500 hover:bg-terracota-600 text-white font-semibold text-sm">EFETUAR</button>
                         </div>
                     </form>
                 </div>`;
@@ -3285,6 +3354,8 @@
             modal.addEventListener('click', e => { if (e.target === modal) fechar(); });
             modal.querySelector('#formModalEfetivar').onsubmit = e => {
                 e.preventDefault();
+                const dataIso = dataBrParaIso(modal.querySelector('#efetivarData').value);
+                if (!dataIso) { alert('Data inválida. Use o formato DD/MM/AAAA.'); return; }
                 const btn = modal.querySelector('#confirmarEfetivar');
                 btn.disabled = true;
                 btn.textContent = 'SALVANDO...';
@@ -3292,7 +3363,7 @@
                     callback: 'posEfetivar', acao: 'atualizarPendente', pin: meuPin, idLinha: id,
                     descricao: modal.querySelector('#efetivarDescricao').value,
                     valor: modal.querySelector('#efetivarValor').value,
-                    dataGasto: modal.querySelector('#efetivarData').value,
+                    dataGasto: dataIso,
                     conta: modal.querySelector('#efetivarConta').value
                 };
                 const script = document.createElement('script');
@@ -3305,22 +3376,44 @@
             const modal = document.getElementById('modalEfetivarPendente');
             if(r.result === "success") {
                 if (modal) modal.remove();
-                alert("Transação atualizada e efetivada com sucesso!");
+                alert("Transação atualizada e efetuada com sucesso!");
                 puxarExtratoReal(true);
                 sincronizarConfiguracoesPlanilha();
             } else {
                 const btn = document.getElementById('confirmarEfetivar');
-                if (btn) { btn.disabled = false; btn.textContent = 'EFETIVAR'; }
-                alert("Erro ao efetivar: " + r.message);
+                if (btn) { btn.disabled = false; btn.textContent = 'EFETUAR'; }
+                alert("Erro ao efetuar: " + r.message);
             }
         }
 
-        function setFluxo(t) {
-            fluxoAtual = t; isParcelado = false; isRecorrente = false;
+        function atualizarBotoesOpcoes() {
+            const podeParcelar = (fluxoAtual === 'Cartão' || fluxoAtual === 'Receita');
+            const podeRecorrer = (fluxoAtual === 'Despesa' || fluxoAtual === 'Receita');
+            const bP = document.getElementById('btnParcelado');
+            const bR = document.getElementById('btnRecorrente');
+            if (bP) {
+                bP.textContent = fluxoAtual === 'Receita' ? 'PARCELAR RECEBIMENTO?' : 'PARCELAR COMPRA?';
+                bP.className = "py-2 border rounded-xl text-[10px] font-bold uppercase tracking-wider " +
+                    (isParcelado ? "border-ocre-200 text-ocre-600 bg-ocre-50" : "border-areia-200 text-areia-500 bg-areia-50") + (podeParcelar ? "" : " hidden");
+            }
+            if (bR) {
+                bR.className = "py-2 border rounded-xl text-[10px] font-bold uppercase tracking-wider " +
+                    (isRecorrente ? "border-oliva-200 text-oliva-700 bg-oliva-50" : "border-areia-200 text-areia-500 bg-areia-50") + (podeRecorrer ? "" : " hidden");
+            }
+            const wrap = document.getElementById('wrapperNumeroParcelas');
+            if (wrap) wrap.classList.toggle('hidden', !(isParcelado && podeParcelar));
+        }
+
+        function setFluxo(t, manter = false) {
+            const g = id => document.getElementById(id);
+            // manter = true: só remonta as listas (ex.: quando chegam dados novos da planilha) sem apagar o que você já digitou
+            const guardado = manter ? { macro: g('macroCat').value, micro: g('microCat').value, origem: g('contaOrigem').value, destino: g('contaDestino').value } : null;
+            fluxoAtual = t;
+            if (!manter) { isParcelado = false; isRecorrente = false; if (g('numParcelas')) g('numParcelas').value = 2; }
 
             const categoriasAtivas = t === 'Receita' ? dadosCategoriasReceitas : dadosCategorias;
-            const selectMacro = document.getElementById('macroCat');
-            const selectMicro = document.getElementById('microCat');
+            const selectMacro = g('macroCat');
+            const selectMicro = g('microCat');
 
             if(selectMacro) {
                 selectMacro.innerHTML = '<option value="">Macro</option>';
@@ -3333,33 +3426,34 @@
                 selectMicro.disabled = true;
             }
 
-            document.getElementById('wrapperNumeroParcelas').classList.add('hidden');
-            document.getElementById('previewParcelamento').classList.add('hidden');
             document.querySelectorAll('#pagLancamento button[id^="fluxo_"]').forEach(b => {
                 if(b.id === 'fluxo_ajuste') b.className = "col-span-2 md:col-span-4 py-2 rounded-xl font-semibold text-[11px] uppercase tracking-wider bg-areia-50 text-areia-800 border border-areia-200 transition";
                 else b.className = "py-2.5 rounded-xl font-semibold text-xs bg-areia-100 text-areia-500 border border-areia-200 transition";
             });
-            
+
             if(t === 'Ajuste Saldo') {
-                document.getElementById('labelValorExibido').textContent = "Qual o Saldo REAL no teu Banco agora?";
-                document.getElementById('descricaoInput').value = "Conciliação / Ajuste de Saldo";
-                document.getElementById('blocoCategorias').classList.add('hidden');
-                document.getElementById('blocoContaDestino').classList.add('hidden');
-                document.getElementById('fluxo_ajuste').className = "col-span-2 md:col-span-4 py-2 rounded-xl font-semibold text-[11px] uppercase tracking-wider bg-areia-800 text-white transition";
+                g('labelValorExibido').textContent = "Qual o Saldo REAL no teu Banco agora?";
+                if (!manter) g('descricaoInput').value = "Conciliação / Ajuste de Saldo";
+                g('blocoCategorias').classList.add('hidden');
+                g('blocoContaDestino').classList.add('hidden');
+                g('fluxo_ajuste').className = "col-span-2 md:col-span-4 py-2 rounded-xl font-semibold text-[11px] uppercase tracking-wider bg-areia-800 text-white transition";
             } else {
-                document.getElementById('labelValorExibido').textContent = "Quanto?";
-                document.getElementById('descricaoInput').value = "";
-                document.getElementById('blocoCategorias').classList.toggle('hidden', t === 'Transferência');
-                document.getElementById('blocoContaDestino').classList.toggle('hidden', t !== 'Transferência');
+                g('labelValorExibido').textContent = "Quanto?";
+                if (!manter) g('descricaoInput').value = "";
+                g('blocoCategorias').classList.toggle('hidden', t === 'Transferência');
+                g('blocoContaDestino').classList.toggle('hidden', t !== 'Transferência');
                 const map = { 'Despesa': 'fluxo_despesa', 'Receita': 'fluxo_receita', 'Cartão': 'fluxo_cartao', 'Transferência': 'fluxo_transferencia' };
                 const cor = { 'Despesa': 'bg-terracota-500', 'Receita': 'bg-oliva-600', 'Cartão': 'bg-ocre-600', 'Transferência': 'bg-areia-800' };
-                if(document.getElementById(map[t])) document.getElementById(map[t]).className = `py-2.5 rounded-xl font-semibold text-xs ${cor[t]} text-white transition`;
+                if(g(map[t])) g(map[t]).className = `py-2.5 rounded-xl font-semibold text-xs ${cor[t]} text-white transition`;
             }
 
-            document.getElementById('btnParcelado').classList.toggle('hidden', t !== 'Cartão');
-            document.getElementById('btnRecorrente').classList.toggle('hidden', t === 'Cartão' || t.startsWith('Ajuste'));
-            
-            const sOrigem = document.getElementById('contaOrigem');
+            // Vencimento da fatura só para cartão de crédito
+            const ehCartao = (t === 'Cartão');
+            g('blocoDataFatura').classList.toggle('hidden', !ehCartao);
+            g('blocoDataGasto').classList.toggle('col-span-2', !ehCartao);
+            g('labelDataGasto').textContent = ehCartao ? 'Data da compra' : (t === 'Receita' ? 'Data do recebimento' : (t === 'Transferência' ? 'Data da transferência' : (t.startsWith('Ajuste') ? 'Data do ajuste' : 'Data do gasto')));
+
+            const sOrigem = g('contaOrigem');
             if (sOrigem) {
                 sOrigem.innerHTML = '';
                 bancoContas.forEach(c => {
@@ -3368,23 +3462,38 @@
                     }
                 });
             }
-            if(t === 'Transferência' && document.getElementById('contaDestino')) {
-                document.getElementById('contaDestino').innerHTML = '';
-                bancoContas.forEach(c => { if(c.tipo !== 'Cartão de Crédito') document.getElementById('contaDestino').innerHTML += `<option value="${escaparHtmlModal(c.nome)}">${escaparHtmlModal(c.nome)}</option>`; });
+            if(t === 'Transferência' && g('contaDestino')) {
+                g('contaDestino').innerHTML = '';
+                bancoContas.forEach(c => { if(c.tipo !== 'Cartão de Crédito') g('contaDestino').innerHTML += `<option value="${escaparHtmlModal(c.nome)}">${escaparHtmlModal(c.nome)}</option>`; });
             }
-            atualizarStatusPorData();
-            autoAjustarVencimento();
+            atualizarBotoesOpcoes();
+            calcularPreviaParcela();
+
+            if (guardado) {
+                const setSe = (el, v) => { if (el && v && [...el.options].some(o => o.value === v)) el.value = v; };
+                setSe(selectMacro, guardado.macro);
+                alwaysUpdateMicros();
+                setSe(selectMicro, guardado.micro);
+                setSe(sOrigem, guardado.origem);
+                setSe(g('contaDestino'), guardado.destino);
+            } else {
+                atualizarStatusPorData();
+                autoAjustarVencimento();
+            }
         }
 
-        function toggleParcelado() {
-            isParcelado = !isParcelado; document.getElementById('btnParcelado').className = isParcelado ? "py-2 border border-ocre-200 rounded-xl text-[10px] font-bold text-ocre-600 bg-ocre-50 uppercase tracking-wider" : "py-2 border border-areia-200 rounded-xl text-[10px] font-bold text-areia-500 bg-areia-50 uppercase tracking-wider";
-            document.getElementById('wrapperNumeroParcelas').classList.toggle('hidden', !isParcelado); calcularPreviaParcela();
-        }
-        function toggleRecorrente() { isRecorrente = !isRecorrente; document.getElementById('btnRecorrente').className = isRecorrente ? "py-2 border border-oliva-200 rounded-xl text-[10px] font-bold text-oliva-700 bg-oliva-50 uppercase tracking-wider" : "py-2 border border-areia-200 rounded-xl text-[10px] font-bold text-areia-500 bg-areia-50 uppercase tracking-wider"; }
+        function toggleParcelado() { isParcelado = !isParcelado; if (isParcelado) isRecorrente = false; atualizarBotoesOpcoes(); calcularPreviaParcela(); }
+        function toggleRecorrente() { isRecorrente = !isRecorrente; if (isRecorrente) isParcelado = false; atualizarBotoesOpcoes(); calcularPreviaParcela(); }
         function calcularPreviaParcela() {
-            const v = parseFloat(document.getElementById('valorInput').value) || 0; const n = parseInt(document.getElementById('numParcelas').value);
-            if(isParcelado && v > 0) { document.getElementById('previewParcelamento').textContent = `${n}x de R$ ${(v/n).toFixed(2)}`; document.getElementById('previewParcelamento').classList.remove('hidden'); }
-            else document.getElementById('previewParcelamento').classList.add('hidden');
+            const prev = document.getElementById('previewParcelamento'); if (!prev) return;
+            const v = parseFloat(document.getElementById('valorInput').value) || 0;
+            const n = parseInt(document.getElementById('numParcelas').value, 10);
+            if (isParcelado && v > 0 && n >= 2 && n <= 60) {
+                const total = Math.round(v * 100), base = Math.floor(total / n), resto = total - base * n;
+                const txt = resto === 0 ? `${n}x de ${formatarBrl(base / 100)}` : `${resto}x de ${formatarBrl((base + 1) / 100)} + ${n - resto}x de ${formatarBrl(base / 100)}`;
+                prev.textContent = txt + ' · uma parcela por mês';
+                prev.classList.remove('hidden');
+            } else prev.classList.add('hidden');
         }
 
         function alwaysUpdateMicros() {
@@ -3408,9 +3517,23 @@
         }
 
         function submeterFinanceForm(destino) {
+            if (envioEmAndamento && envioEmAndamento.estado === 'aguardando') return; // já tem um envio em curso
             destinoPosSalvar = destino;
             const form = document.getElementById('financeForm');
             if (!form.reportValidity()) return;
+
+            const dataGastoIso = lerDataIso('dataGasto');
+            if (!dataGastoIso) { alert("Data inválida. Use o formato DD/MM/AAAA."); return; }
+            let dataFaturaIso = '';
+            if (fluxoAtual === 'Cartão') {
+                dataFaturaIso = lerDataIso('dataFatura');
+                if (!dataFaturaIso) { alert("Vencimento da fatura inválido. Use o formato DD/MM/AAAA."); return; }
+            }
+            const podeParcelarAgora = (fluxoAtual === 'Cartão' || fluxoAtual === 'Receita');
+            const vaiParcelar = isParcelado && podeParcelarAgora;
+            const qtdParcelasEnviar = vaiParcelar ? parseInt(document.getElementById('numParcelas').value, 10) : 1;
+            if (vaiParcelar && !(qtdParcelasEnviar >= 2 && qtdParcelasEnviar <= 60)) { alert("Informe de 2 a 60 parcelas."); return; }
+            const vaiRecorrer = isRecorrente && (fluxoAtual === 'Despesa' || fluxoAtual === 'Receita');
 
             const btnExtrato = document.getElementById('btnSalvarExtrato');
             const btnOutro = document.getElementById('btnSalvarOutro');
@@ -3433,7 +3556,7 @@
 
             if(fluxoAtual !== 'Transferência' && fluxoAtual !== 'Ajuste Saldo') {
                 memoria = memoria.filter(m => m.desc.toLowerCase() !== document.getElementById('descricaoInput').value.toLowerCase());
-                memoria.unshift({ desc: document.getElementById('descricaoInput').value, tipo: fluxoAtual, macro: macroParaEnviar, micro: document.getElementById('microCat').value, conta: contaSel });
+                memoria.unshift({ desc: document.getElementById('descricaoInput').value, tipo: fluxoAtual, macro: macroParaEnviar, micro: document.getElementById('microCat').value, conta: contaSel, valor: valorRealParaEnviar });
                 localStorage.setItem('mem_ianne', JSON.stringify(memoria.slice(0, 50)));
             }
 
@@ -3441,9 +3564,9 @@
                 descricao: document.getElementById('descricaoInput').value, valor: valorRealParaEnviar.toFixed(2),
                 macro: macroParaEnviar, micro: document.getElementById('microCat').value,
                 tipo: tipoParaEnviar, contaOrigem: contaSel,
-                contaDestino: document.getElementById('contaDestino').value, dataGasto: document.getElementById('dataGasto').value,
-                dataFatura: document.getElementById('dataFatura').value, parcelado: isParcelado ? "SIM" : "NÃO",
-                qtdParcelas: document.getElementById('numParcelas').value, recorrente: isRecorrente ? "SIM" : "NÃO",
+                contaDestino: document.getElementById('contaDestino').value, dataGasto: dataGastoIso,
+                dataFatura: dataFaturaIso, parcelado: vaiParcelar ? "SIM" : "NÃO",
+                qtdParcelas: String(qtdParcelasEnviar), recorrente: vaiRecorrer ? "SIM" : "NÃO",
                 status: document.getElementById('statusInput').value,
                 idCliente: gerarIdCliente()
             };
@@ -3488,8 +3611,7 @@
             document.getElementById('valorFalsoInput').value = "";
             document.getElementById('valorInput').value = "";
             document.getElementById('alertaOrcamentoGasto').classList.add('hidden');
-            const hojeIso = obterDataHojeIsoLocal();
-            document.getElementById('dataGasto').value = hojeIso;
+            gravarDataIso('dataGasto', obterDataHojeIsoLocal());
             setFluxo(fluxoAtual);
         }
 
@@ -3557,8 +3679,8 @@
 
         window.onload = function() {
             const hojeIso = obterDataHojeIsoLocal();
-            document.getElementById('dataGasto').value = hojeIso;
-            document.getElementById('dataFatura').value = hojeIso;
+            gravarDataIso('dataGasto', hojeIso);
+            gravarDataIso('dataFatura', hojeIso);
             atualizarIconePrivacidade();
             atualizarLabelsMesGlobal();
             atualizarControlesOrdemDataExtrato();
