@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v10.16</title>
+    <title>Finanças Ianne v10.17</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -145,7 +145,7 @@
         </nav>
 
         <div class="p-3 border-t border-areia-100 text-center">
-            <span class="text-[9px] font-mono text-areia-400">v10.16</span>
+            <span class="text-[9px] font-mono text-areia-400">v10.17</span>
         </div>
     </aside>
 
@@ -193,6 +193,24 @@
                     </div>
                 </div>
 
+                <!-- Patrimônio líquido -->
+                <div onclick="selecionarMenu('pagContas', 'Contas')" class="bg-areia-800 text-areia-50 p-5 rounded-2xl cursor-pointer">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <div>
+                            <p class="text-[11px] font-medium uppercase text-areia-300 tracking-widest">Patrimônio líquido</p>
+                            <h2 id="dashPatrimonioLiquido" class="font-display text-2xl lg:text-3xl font-bold tracking-tight mt-1">R$ 0,00</h2>
+                            <p class="text-[10px] text-areia-400 mt-1">Tudo o que você tem, menos o que você deve</p>
+                        </div>
+                        <div class="grid grid-cols-2 md:grid-cols-5 gap-x-6 gap-y-2 text-xs">
+                            <div><p class="text-areia-400 text-[10px] uppercase tracking-wider">Disponível agora</p><p id="patDisponivel" class="font-display font-bold">R$ 0,00</p></div>
+                            <div><p class="text-areia-400 text-[10px] uppercase tracking-wider">Investimentos</p><p id="patInvestimentos" class="font-display font-bold">R$ 0,00</p></div>
+                            <div><p class="text-areia-400 text-[10px] uppercase tracking-wider">Poupança e patrimônio</p><p id="patPatrimonio" class="font-display font-bold">R$ 0,00</p></div>
+                            <div><p class="text-areia-400 text-[10px] uppercase tracking-wider">Faturas abertas</p><p id="patFaturas" class="font-display font-bold text-terracota-200">R$ 0,00</p></div>
+                            <div><p class="text-areia-400 text-[10px] uppercase tracking-wider">Dívidas</p><p id="patDividas" class="font-display font-bold text-terracota-200">R$ 0,00</p></div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- 4 Cards Superiores -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                     <div onclick="selecionarMenu('pagContas', 'Contas')" class="bg-white p-5 rounded-2xl border border-areia-200/80 hover:border-areia-300 cursor-pointer transition flex items-center justify-between group">
@@ -201,7 +219,7 @@
                                 <span class="material-icons text-xl">account_balance</span>
                             </div>
                             <div>
-                                <p class="text-xs font-medium text-areia-500 flex items-center">Saldo atual <span class="material-icons text-sm ml-0.5 text-areia-300 group-hover:text-areia-600 transition">chevron_right</span></p>
+                                <p class="text-xs font-medium text-areia-500 flex items-center">Disponível agora <span class="material-icons text-sm ml-0.5 text-areia-300 group-hover:text-areia-600 transition">chevron_right</span></p>
                                 <h3 id="dashCardSaldoAtual" class="font-display text-lg font-bold text-areia-900 mt-0.5">R$ 0,00</h3>
                             </div>
                         </div>
@@ -404,12 +422,12 @@
                 <div id="blocoReais" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
                     <div class="lg:col-span-12 bg-areia-800 text-areia-50 py-3.5 px-6 rounded-2xl flex flex-col lg:flex-row items-center justify-between gap-1 text-center lg:text-left">
                         <div>
-                            <p class="text-[11px] font-medium uppercase text-areia-300 tracking-widest">Saldo Geral Consolidado</p>
-                            <p class="text-[10px] text-areia-400 hidden lg:block mt-0.5">*Soma Conta Corrente + Investimentos + Patrimônio (exclui faturas)</p>
+                            <p class="text-[11px] font-medium uppercase text-areia-300 tracking-widest">Patrimônio Líquido</p>
+                            <p class="text-[10px] text-areia-400 hidden lg:block mt-0.5">*Contas + Investimentos + Patrimônio, menos faturas abertas e dívidas</p>
                         </div>
                         <div class="lg:text-right">
                             <h2 id="saldoGeralTotal" class="font-display text-2xl lg:text-3xl font-bold tracking-tight">R$ 0,00</h2>
-                            <p class="text-[10px] text-areia-400 lg:hidden mt-0.5">*Soma Conta Corrente + Investimentos + Patrimônio (exclui faturas)</p>
+                            <p class="text-[10px] text-areia-400 lg:hidden mt-0.5">*Contas + Investimentos + Patrimônio, menos faturas abertas e dívidas</p>
                         </div>
                     </div>
 
@@ -469,6 +487,17 @@
                             <div id="listaSaldosCartoes" class="space-y-2 divide-y divide-areia-100">
                                 <p class="text-center text-xs p-4 text-areia-400 animate-pulse">A calcular cartões...</p>
                             </div>
+                        </div>
+
+                        <div id="blocoDividas" class="hidden bg-white p-5 rounded-2xl border border-areia-200/80 space-y-3">
+                            <div class="flex justify-between items-center border-b border-areia-100 pb-2.5">
+                                <h3 class="font-display font-semibold text-xs uppercase tracking-widest text-areia-800 flex items-center space-x-1.5">
+                                    <span class="material-icons text-sm text-terracota-500">request_quote</span>
+                                    <span>Dívidas e Financiamentos</span>
+                                </h3>
+                                <span id="subtotalDividas" class="font-display text-[11px] font-bold text-terracota-600 bg-terracota-50 border border-terracota-200/60 px-2.5 py-0.5 rounded-lg">R$ 0,00</span>
+                            </div>
+                            <div id="listaSaldosDividas" class="space-y-2 divide-y divide-areia-100"></div>
                         </div>
                     </div>
                 </div>
@@ -538,7 +567,7 @@
                             <span class="material-icons text-lg">account_balance</span>
                         </div>
                         <div>
-                            <p class="text-[11px] font-medium text-areia-500">Saldo atual</p>
+                            <p class="text-[11px] font-medium text-areia-500">Disponível agora</p>
                             <h3 id="extCardSaldoAtual" class="font-display text-base font-bold text-areia-900 mt-0.5">R$ 0,00</h3>
                         </div>
                     </div>
@@ -1284,7 +1313,12 @@
         
         let fluxoAtual = 'Despesa'; let isParcelado = false; let isRecorrente = false;
         let destinoPosSalvar = 'extrato';
-        let saldoRealConsolidadoGlobal = 0;
+        let saldoRealConsolidadoGlobal = 0; // = disponível agora (contas do dia a dia)
+        let patrimonioLiquidoGlobal = 0;
+        function ehTipoDivida(tipo) {
+            const t = String(tipo || '').trim().toLowerCase();
+            return t === 'dívida' || t === 'divida' || t === 'dívidas' || t === 'dividas' || t === 'empréstimo' || t === 'emprestimo' || t === 'financiamento';
+        }
 
         const MAPA_BLOCOS_VIDA = {
             'ALIMENTAÇÃO': { bloco: 'Custo de Vida' }, 'EDUCAÇÃO': { bloco: 'Custo de Vida' }, 'MORADIA': { bloco: 'Custo de Vida' },
@@ -2442,6 +2476,9 @@
             let subInvestimentos = 0;
             let subPatrimonio = 0;
             let subCartoes = 0;
+            let subDividas = 0;
+            const cDividas = document.getElementById('listaSaldosDividas');
+            if (cDividas) cDividas.innerHTML = '';
 
             bancoContas.forEach(c => {
                 const saldoVal = saldosVivosContas[c.nome] || 0;
@@ -2450,8 +2487,9 @@
                 const ehCartao = tipoNorm === 'cartão de crédito' || tipoNorm === 'cartao de credito';
                 const ehPatrimonio = tipoNorm === 'patrimônio' || tipoNorm === 'patrimonio' || tipoNorm === 'conta poupança' || tipoNorm === 'conta poupanca' || tipoNorm === 'previdência' || tipoNorm === 'previdencia';
                 const ehInvestimento = tipoNorm === 'investimento' || tipoNorm === 'investimentos' || tipoNorm === 'caixinha';
+                const ehDivida = ehTipoDivida(c.tipo);
 
-                if (!ehCartao) {
+                if (!ehCartao && !ehDivida) {
                     totalConsolidado += saldoVal;
                 }
 
@@ -2463,7 +2501,13 @@
                 let icone = "account_balance";
                 let corIcone = "text-areia-400";
 
-                if (ehCartao) {
+                if (ehDivida) {
+                    icone = "request_quote";
+                    corIcone = "text-terracota-500";
+                    corTextoSaldo = "text-terracota-600 font-semibold";
+                    formatador = "Deve: " + fmtMoeda(Math.abs(saldoVal));
+                    subDividas += Math.abs(saldoVal);
+                } else if (ehCartao) {
                     icone = "credit_card";
                     corIcone = "text-ocre-500";
                     corTextoSaldo = "text-ocre-600 font-semibold";
@@ -2489,7 +2533,9 @@
                 
                 div.innerHTML = `<div class="flex items-center space-x-3"><span class="material-icons ${corIcone} text-xl">${icone}</span><div><p class="text-xs font-semibold text-areia-800 leading-tight flex items-center">${escaparHtmlModal(c.nome)}${metaBadge}</p><p class="text-[10px] text-areia-400 font-medium">${escaparHtmlModal(c.banco || c.tipo)}</p></div></div><div class="flex items-center space-x-2"><p class="font-display text-xs ${corTextoSaldo}">${formatador}</p><button type="button" onclick="arquivarConta(${argJs(c.nome)}, true)" title="Arquivar" aria-label="Arquivar ${escaparHtmlModal(c.nome)}" class="material-icons text-base text-areia-300 hover:text-areia-600 transition">inventory_2</button></div>`;
                 
-                if (ehCartao) {
+                if (ehDivida) {
+                    if (cDividas) cDividas.appendChild(div);
+                } else if (ehCartao) {
                     cCartoes.appendChild(div);
                 } else if (ehPatrimonio && cPatrimonio) {
                     cPatrimonio.appendChild(div);
@@ -2506,11 +2552,24 @@
             if(cCartoes.children.length === 0) cCartoes.innerHTML = `<p class="text-center text-xs p-2 text-areia-400 italic">Nenhum cartão registado.</p>`;
 
             renderContasArquivadas();
-            saldoRealConsolidadoGlobal = totalConsolidado;
-            const saldoFormatado = fmtMoeda(totalConsolidado);
-            if (document.getElementById('saldoGeralTotal')) document.getElementById('saldoGeralTotal').textContent = saldoFormatado;
-            if (document.getElementById('dashCardSaldoAtual')) document.getElementById('dashCardSaldoAtual').textContent = saldoFormatado;
-            if (document.getElementById('extCardSaldoAtual')) document.getElementById('extCardSaldoAtual').textContent = saldoFormatado;
+            // Disponível agora = só as contas do dia a dia. Patrimônio líquido = tudo que tem − faturas abertas − dívidas.
+            const ativosTotal = totalConsolidado;
+            const passivosTotal = subCartoes + subDividas;
+            const patrimonioLiquido = ativosTotal - passivosTotal;
+            saldoRealConsolidadoGlobal = subCorrente;
+            patrimonioLiquidoGlobal = patrimonioLiquido;
+            const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+            setTxt('saldoGeralTotal', fmtMoeda(patrimonioLiquido));
+            setTxt('dashPatrimonioLiquido', fmtMoeda(patrimonioLiquido));
+            setTxt('dashCardSaldoAtual', fmtMoeda(subCorrente));
+            setTxt('extCardSaldoAtual', fmtMoeda(subCorrente));
+            setTxt('patDisponivel', fmtMoeda(subCorrente));
+            setTxt('patInvestimentos', fmtMoeda(subInvestimentos));
+            setTxt('patPatrimonio', fmtMoeda(subPatrimonio));
+            setTxt('patFaturas', fmtMoeda(subCartoes));
+            setTxt('patDividas', fmtMoeda(subDividas));
+            setTxt('subtotalDividas', fmtMoeda(subDividas));
+            const blocoDiv = document.getElementById('blocoDividas'); if (blocoDiv) blocoDiv.classList.toggle('hidden', !(cDividas && cDividas.children.length));
             if (document.getElementById('subtotalContaCorrente')) document.getElementById('subtotalContaCorrente').textContent = fmtMoeda(subCorrente);
             if (document.getElementById('subtotalInvestimentos')) document.getElementById('subtotalInvestimentos').textContent = fmtMoeda(subInvestimentos);
             if (document.getElementById('subtotalPatrimonio')) document.getElementById('subtotalPatrimonio').textContent = fmtMoeda(subPatrimonio);
@@ -2518,11 +2577,11 @@
             
             const hoje = new Date();
             const mesRealChave = `${NOMES_MESES_LOWER[hoje.getMonth()]}/${hoje.getFullYear()}`;
-            if(totalConsolidado > 0 && navigator.onLine) {
-                if(!historicoPatrimonioNuvem[mesRealChave] || historicoPatrimonioNuvem[mesRealChave] !== totalConsolidado) {
-                    historicoPatrimonioNuvem[mesRealChave] = totalConsolidado;
+            if(patrimonioLiquido > 0 && navigator.onLine) {
+                if(!historicoPatrimonioNuvem[mesRealChave] || historicoPatrimonioNuvem[mesRealChave] !== patrimonioLiquido) {
+                    historicoPatrimonioNuvem[mesRealChave] = patrimonioLiquido;
                     renderSparklinesPatrimonio();
-                    scriptRequest({ acao: "registrarPatrimonio", mes: mesRealChave, valor: totalConsolidado });
+                    scriptRequest({ acao: "registrarPatrimonio", mes: mesRealChave, valor: patrimonioLiquido });
                 }
             }
         }
