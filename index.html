@@ -4696,16 +4696,14 @@
             const linhas = ativas.map(p => {
                 const r = provResumo(p.nome, ym); const plano = provPlanoMes(p.nome, ym);
                 somaSaldos += r.saldoTotal; tAnt += r.anterior; tAp += r.aportado; tUso += r.utilizado; tPlano += plano;
-                const pct = p.meta > 0 ? Math.max(0, Math.min(100, r.saldo / p.meta * 100)) : 0;
                 const falta = p.meta > 0 ? Math.max(0, p.meta - r.saldo) : 0;
-                const meta = p.meta > 0 ? `<div class="w-24 h-1.5 bg-areia-100 rounded-full overflow-hidden mt-1 ml-auto"><div class="h-full bg-oliva-500" style="width:${pct.toFixed(0)}%"></div></div><p class="text-[10px] text-areia-400 mt-0.5">meta ${fmtMoeda(p.meta)} · falta ${fmtMoeda(falta)}</p>` : '<span class="text-areia-300">–</span>';
+                const meta = p.meta > 0 ? (falta > 0 ? `<span class="text-areia-500">falta ${fmtMoeda(falta)}</span>` : '<span class="text-oliva-700 font-semibold">meta atingida</span>') : '<span class="text-areia-300">–</span>';
                 const sem = p.nome === PROV_SEM_DESTINO;
                 return `<tr class="border-t border-areia-100">
                     <td class="py-3 px-3"><p class="text-xs font-semibold text-areia-900">${escaparHtmlModal(p.nome)}</p><p class="text-[10px] text-areia-400">${escaparHtmlModal(p.tipo || '')}</p></td>
-                    ${provCelula(r.anterior)}${provCelula(r.aportado, 'text-oliva-700')}${provCelula(r.utilizado, 'text-terracota-600')}
+                    ${provCelula(r.anterior)}${provCelula(plano, 'text-areia-500')}${provCelula(r.aportado, 'text-oliva-700')}${provCelula(r.utilizado, 'text-terracota-600')}
                     <td class="py-3 px-3 text-right text-xs font-bold ${r.saldo < 0 ? 'text-terracota-600' : 'text-areia-900'}">${fmtMoeda(r.saldo)}</td>
-                    ${provCelula(plano, 'text-areia-500')}
-                    <td class="py-3 px-3 text-right">${meta}</td>
+                    <td class="py-3 px-3 text-right text-xs">${meta}</td>
                     <td class="py-3 px-2 text-right whitespace-nowrap">
                         <button type="button" onclick='abrirMovimentoProvisao(${JSON.stringify(p.nome)})' title="Registrar movimento" class="material-icons text-areia-400 hover:text-oliva-600 text-lg">swap_horiz</button>
                         <button type="button" onclick='abrirEditarProvisao(${JSON.stringify(p.nome)})' title="Editar" class="material-icons text-areia-400 hover:text-oliva-600 text-lg">edit</button>
@@ -4726,10 +4724,10 @@
             const htmlArq = arquivadas.length ? `<div class="bg-white p-4 rounded-2xl border border-areia-200/80"><p class="text-[10px] font-bold uppercase tracking-wider text-areia-400 mb-2">Arquivadas</p>${arquivadas.map(p => `<span class="inline-flex items-center space-x-1 mr-2 mb-1 text-xs bg-areia-100 rounded-lg px-2 py-1">${escaparHtmlModal(p.nome)}<button type="button" onclick='arquivarProvisao(${JSON.stringify(p.nome)}, false)' title="Desarquivar" class="material-icons text-sm ml-1 text-areia-500 hover:text-oliva-600">unarchive</button></span>`).join('')}</div>` : '';
             return `${cards}${botaoAjuste}
                 <div class="bg-white rounded-2xl border border-areia-200/80 overflow-x-auto"><table class="w-full min-w-[720px]">
-                <thead><tr class="text-[10px] font-bold uppercase tracking-wider text-areia-400"><th class="py-3 px-3 text-left">Provisão</th><th class="py-3 px-3 text-right">Mês anterior</th><th class="py-3 px-3 text-right">Aportado</th><th class="py-3 px-3 text-right">Utilizado</th><th class="py-3 px-3 text-right">Saldo</th><th class="py-3 px-3 text-right">Plano do mês</th><th class="py-3 px-3 text-right">Meta</th><th></th></tr></thead>
+                <thead><tr class="text-[10px] font-bold uppercase tracking-wider text-areia-400"><th class="py-3 px-3 text-left">Provisão</th><th class="py-3 px-3 text-right">Mês anterior</th><th class="py-3 px-3 text-right">Plano do mês</th><th class="py-3 px-3 text-right">Aportado</th><th class="py-3 px-3 text-right">Utilizado</th><th class="py-3 px-3 text-right">Saldo</th><th class="py-3 px-3 text-right">Meta</th><th></th></tr></thead>
                 <tbody>${linhas || '<tr><td colspan="8" class="py-6 text-center text-xs text-areia-400">Sem provisões.</td></tr>'}</tbody>
                 <tfoot><tr class="border-t-2 border-areia-200 font-bold">
-                    <td class="py-3 px-3 text-xs uppercase">Total</td>${provCelula(tAnt)}${provCelula(tAp, 'text-oliva-700')}${provCelula(tUso, 'text-terracota-600')}<td class="py-3 px-3 text-right text-xs">${fmtMoeda(provArred(tAnt + tAp - tUso))}</td>${provCelula(tPlano, 'text-areia-500')}<td></td><td></td></tr></tfoot></table></div>${htmlArq}`;
+                    <td class="py-3 px-3 text-xs uppercase">Total</td>${provCelula(tAnt)}${provCelula(tPlano, 'text-areia-500')}${provCelula(tAp, 'text-oliva-700')}${provCelula(tUso, 'text-terracota-600')}<td class="py-3 px-3 text-right text-xs">${fmtMoeda(provArred(tAnt + tAp - tUso))}</td><td></td><td></td></tr></tfoot></table></div>${htmlArq}`;
         }
 
         // ----- plano de aportes -----
