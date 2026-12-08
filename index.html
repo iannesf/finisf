@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v11.3</title>
+    <title>Finanças Ianne v12.0</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -143,6 +143,11 @@
                 <span class="sidebar-label hidden text-xs font-semibold ml-3 truncate">Provisões</span>
             </button>
 
+            <button type="button" onclick="selecionarMenu('pagFechamento', 'Fechamento do Mês')" id="side_pagFechamento" title="Fechamento do Mês" class="side-nav-btn w-full flex items-center justify-center px-3 py-3 rounded-xl text-areia-400 hover:text-areia-800 hover:bg-areia-50 transition">
+                <span class="material-icons text-xl shrink-0">fact_check</span>
+                <span class="sidebar-label hidden text-xs font-semibold ml-3 truncate">Fechamento do Mês</span>
+            </button>
+
             <button type="button" onclick="selecionarMenu('pagCategorias', 'Categorias')" id="side_pagCategorias" title="Categorias" class="side-nav-btn w-full flex items-center justify-center px-3 py-3 rounded-xl text-areia-400 hover:text-areia-800 hover:bg-areia-50 transition">
                 <span class="material-icons text-xl shrink-0">bookmark_border</span>
                 <span class="sidebar-label hidden text-xs font-semibold ml-3 truncate">Categorias</span>
@@ -150,7 +155,7 @@
         </nav>
 
         <div class="p-3 border-t border-areia-100 text-center">
-            <span class="text-[9px] font-mono text-areia-400">v11.3</span>
+            <span class="text-[9px] font-mono text-areia-400">v12.0</span>
         </div>
     </aside>
 
@@ -307,7 +312,7 @@
                         <div class="bg-white p-6 rounded-2xl border border-areia-200/80 space-y-4">
                             <div class="flex justify-between items-center border-b border-areia-100 pb-3">
                                 <h3 class="font-display text-base font-bold text-areia-900">Minhas contas</h3>
-                                <button type="button" onclick="selecionarMenu('pagContas', 'Contas')" class="text-xs font-semibold text-terracota-500 hover:text-terracota-600">Ver todas</button>
+                                <span class="flex items-center space-x-3"><button type="button" onclick="selecionarMenu('pagFechamento', 'Fechamento do Mês')" class="text-xs font-semibold text-terracota-500 hover:text-terracota-600">Conferir saldos</button><button type="button" onclick="selecionarMenu('pagContas', 'Contas')" class="text-xs font-semibold text-terracota-500 hover:text-terracota-600">Ver todas</button></span>
                             </div>
                             <div id="dashListaMinhasContas" class="divide-y divide-areia-100">
                                 <p class="text-xs text-areia-400 py-4 text-center animate-pulse">A carregar contas...</p>
@@ -939,6 +944,21 @@
             <!-- 8. PÁGINA CATEGORIAS                       -->
             <!-- ========================================== -->
             <!-- ========================================== -->
+            <!-- PÁGINA FECHAMENTO DO MÊS (v12)             -->
+            <!-- ========================================== -->
+            <section id="pagFechamento" class="hidden space-y-5">
+                <div class="bg-areia-800 p-5 md:p-6 rounded-2xl text-areia-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="inline-flex items-center bg-areia-900 border border-areia-500/40 rounded-full px-2 py-1 space-x-2 self-start">
+                        <button type="button" onclick="mudarMesGlobal(-1)" title="Mês anterior" class="w-7 h-7 rounded-full hover:bg-areia-800 flex items-center justify-center text-areia-200 transition"><span class="material-icons text-base">chevron_left</span></button>
+                        <span id="labelMesGlobalFechamento" class="font-display text-xs font-bold uppercase tracking-wider text-areia-50 min-w-[130px] text-center">Dezembro 2026</span>
+                        <button type="button" onclick="mudarMesGlobal(1)" title="Próximo mês" class="w-7 h-7 rounded-full hover:bg-areia-800 flex items-center justify-center text-areia-200 transition"><span class="material-icons text-base">chevron_right</span></button>
+                    </div>
+                    <p id="fechStatusMes" class="text-xs font-semibold"></p>
+                </div>
+                <div id="fechConteudo" class="space-y-5"></div>
+            </section>
+
+            <!-- ========================================== -->
             <!-- PÁGINA PROVISÕES (v11)                     -->
             <!-- ========================================== -->
             <section id="pagProvisoes" class="hidden space-y-5">
@@ -1045,6 +1065,7 @@
             pagRelatorios: 'Relatórios',
             pagOrcamento: 'Orçamento Mensal',
             pagProvisoes: 'Provisões',
+            pagFechamento: 'Fechamento do Mês',
             pagCategorias: 'Categorias',
             pagLancamento: 'Novo Lançamento'
         };
@@ -1089,7 +1110,7 @@
 
         function atualizarLabelsMesGlobal() {
             const texto = `${NOMES_MESES_PT[mesSelecionadoGlobal]} ${anoSelecionadoGlobal}`;
-            ['labelMesGlobalDash', 'labelMesGlobalCartoes', 'labelMesGlobalExtrato', 'labelMesGlobalRelatorios', 'labelMesGlobalOrcamento', 'labelMesGlobalProvisoes'].forEach(id => {
+            ['labelMesGlobalDash', 'labelMesGlobalCartoes', 'labelMesGlobalExtrato', 'labelMesGlobalRelatorios', 'labelMesGlobalOrcamento', 'labelMesGlobalProvisoes', 'labelMesGlobalFechamento'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.textContent = texto;
             });
@@ -1115,6 +1136,7 @@
             renderTelaRelatorios();
             renderTelaOrcamentos();
             if (typeof renderTelaProvisoes === 'function') renderTelaProvisoes();
+            if (typeof renderTelaFechamento === 'function') renderTelaFechamento();
             garantirMesesCarregados();
         }
 
@@ -1135,6 +1157,7 @@
             renderTelaRelatorios();
             renderTelaOrcamentos();
             if (typeof renderTelaProvisoes === 'function') renderTelaProvisoes();
+            if (typeof renderTelaFechamento === 'function') renderTelaFechamento();
             garantirMesesCarregados();
         }
 
@@ -1558,6 +1581,7 @@
                     saldosVivosContas = JSON.parse(localStorage.getItem('cache_saldos')) || {};
                 }
                 
+                { const pf = document.getElementById('pagFechamento'); if (pf && !pf.classList.contains('hidden') && typeof renderTelaFechamento === 'function') setTimeout(renderTelaFechamento, 50); }
                 if (!provCarregadoSessao) { provCarregadoSessao = true; setTimeout(() => carregarProvisoes(), 400); }
                 if (r.config && typeof r.config === 'object') {
                     configApp = Object.assign({}, CONFIG_PADRAO, r.config);
@@ -2270,47 +2294,6 @@
         };
 
         // ----- rendimento de investimentos -----
-        function abrirRendimento(nomeConta) {
-            const velho = document.getElementById('modalRendimento'); if (velho) velho.remove();
-            const saldoApp = saldosVivosContas[nomeConta] || 0;
-            const modal = document.createElement('div');
-            modal.id = 'modalRendimento';
-            modal.className = 'fixed inset-0 z-[100] bg-black/50 flex items-center justify-center p-4';
-            modal.innerHTML = `
-                <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md p-6 space-y-4" role="dialog" aria-modal="true">
-                    <div class="flex justify-between items-center"><h3 class="font-display text-lg font-bold text-areia-900">Registrar rendimento</h3><button type="button" id="rendFechar" class="material-icons text-areia-400 hover:text-areia-700">close</button></div>
-                    <p class="text-xs text-areia-500">${escaparHtmlModal(nomeConta)} · saldo no app: <strong>${formatarBrl(saldoApp)}</strong></p>
-                    <label class="block text-[10px] font-bold uppercase text-areia-400">Saldo atual no banco (R$)<input id="rendSaldo" type="text" inputmode="decimal" placeholder="0,00" class="mt-1 w-full p-3 border border-areia-200 rounded-xl text-sm font-normal"></label>
-                    <label class="block text-[10px] font-bold uppercase text-areia-400">Data<input id="rendData" type="text" data-calendario inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" oninput="mascaraData(this)" class="mt-1 w-full p-3 border border-areia-200 rounded-xl text-sm font-normal"></label>
-                    <p id="rendPrevia" class="text-xs font-semibold text-areia-500">Informe o saldo para ver o rendimento.</p>
-                    <p class="text-[10px] text-areia-400">A diferença entre o saldo do banco e o do app é registrada como rendimento. Ela não conta como aporte, nem como receita ou despesa do mês.</p>
-                    <button type="button" id="rendSalvar" class="w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider text-white bg-terracota-500 hover:bg-terracota-600">Registrar</button>
-                </div>`;
-            document.body.appendChild(modal);
-            gravarDataIso('rendData', obterDataHojeIsoLocal());
-            if (typeof ativarCalendarios === 'function') ativarCalendarios();
-            const lerSaldo = () => { const t = modal.querySelector('#rendSaldo').value.replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'); const n = parseFloat(t); return isFinite(n) ? n : null; };
-            modal.querySelector('#rendSaldo').oninput = () => {
-                const s = lerSaldo(); const el = modal.querySelector('#rendPrevia');
-                if (s === null) { el.textContent = 'Informe o saldo para ver o rendimento.'; el.className = 'text-xs font-semibold text-areia-500'; return; }
-                const dif = Math.round((s - saldoApp) * 100) / 100;
-                el.textContent = dif === 0 ? 'Sem diferença.' : (dif > 0 ? `Rendimento: + ${formatarBrl(dif)}` : `Perda de valor: - ${formatarBrl(-dif)}`);
-                el.className = 'text-xs font-semibold ' + (dif >= 0 ? 'text-oliva-600' : 'text-terracota-600');
-            };
-            modal.querySelector('#rendFechar').onclick = () => modal.remove();
-            modal.querySelector('#rendSalvar').onclick = () => {
-                const s = lerSaldo(); const dataIso = lerDataIso('rendData');
-                if (s === null) { alert('Informe o saldo atual do banco.'); return; }
-                if (!dataIso) { alert('Data inválida. Use o formato DD/MM/AAAA.'); return; }
-                const dif = Math.round((s - saldoApp) * 100) / 100;
-                if (Math.abs(dif) < 0.01) { alert('O saldo do banco já é igual ao do app.'); return; }
-                const params = { descricao: 'Rendimento', valor: Math.abs(dif).toFixed(2), macro: 'RENDIMENTO', micro: '', tipo: dif > 0 ? 'Ajuste +' : 'Ajuste -', contaOrigem: nomeConta, contaDestino: '', dataGasto: dataIso, dataFatura: '', parcelado: 'NÃO', qtdParcelas: '1', recorrente: 'NÃO', status: 'Efetivado', idCliente: gerarIdCliente() };
-                const fila = obterFila(); fila.push(params); salvarFila(fila);
-                modal.remove();
-                processarFilaOffline();
-            };
-        }
-
         function rendimentoDoMes(mesIdx, anoNum) {
             let total = 0;
             obterTodosRegistrosUnificados().forEach(i => {
@@ -3003,7 +2986,7 @@
                     metaBadge = `<span class="text-[9px] text-oliva-700 bg-oliva-50 border border-oliva-200 px-1.5 py-0.5 rounded ml-1.5 font-semibold">${pctMeta}% da meta</span>`;
                 }
                 
-                div.innerHTML = `<div class="flex items-center space-x-3"><span class="material-icons ${corIcone} text-xl">${icone}</span><div><p class="text-xs font-semibold text-areia-800 leading-tight flex items-center">${escaparHtmlModal(c.nome)}${metaBadge}</p><p class="text-[10px] text-areia-400 font-medium">${escaparHtmlModal(c.banco || c.tipo)}</p></div></div><div class="flex items-center space-x-2"><p class="font-display text-xs ${corTextoSaldo}">${formatador}</p>${(ehPatrimonio || ehInvestimento || ehProvisao) ? `<button type="button" onclick="abrirRendimento(${argJs(c.nome)})" title="Registrar rendimento" aria-label="Registrar rendimento de ${escaparHtmlModal(c.nome)}" class="material-icons text-base text-areia-300 hover:text-oliva-600 transition">trending_up</button>` : ''}<button type="button" onclick="arquivarConta(${argJs(c.nome)}, true)" title="Arquivar" aria-label="Arquivar ${escaparHtmlModal(c.nome)}" class="material-icons text-base text-areia-300 hover:text-areia-600 transition">inventory_2</button></div>`;
+                div.innerHTML = `<div class="flex items-center space-x-3"><span class="material-icons ${corIcone} text-xl">${icone}</span><div><p class="text-xs font-semibold text-areia-800 leading-tight flex items-center">${escaparHtmlModal(c.nome)}${metaBadge}</p><p class="text-[10px] text-areia-400 font-medium">${escaparHtmlModal(c.banco || c.tipo)}</p></div></div><div class="flex items-center space-x-2"><p class="font-display text-xs ${corTextoSaldo}">${formatador}</p><button type="button" onclick="arquivarConta(${argJs(c.nome)}, true)" title="Arquivar" aria-label="Arquivar ${escaparHtmlModal(c.nome)}" class="material-icons text-base text-areia-300 hover:text-areia-600 transition">inventory_2</button></div>`;
                 
                 if (ehDivida) {
                     if (cDividas) cDividas.appendChild(div);
@@ -3785,6 +3768,7 @@
             if(id === 'pagDashboard') { sincronizarConfiguracoesPlanilha(); puxarExtratoReal(true); }
             if(id === 'pagOrcamento') renderTelaOrcamentos();
             if(id === 'pagProvisoes') abrirPaginaProvisoes();
+            if(id === 'pagFechamento') abrirPaginaFechamento();
             if(id === 'pagContas') renderTelaSaldos();
             if(id === 'pagCartoes') { renderTelaCartoes(); puxarExtratoReal(true); }
             if(id === 'pagRelatorios') { renderTelaRelatorios(); puxarExtratoReal(true); }
@@ -4948,6 +4932,203 @@
             if (!bloco || bloco.classList.contains('hidden')) return '';
             const v = document.getElementById('provisaoUso').value;
             return (v && v !== '__nenhuma__') ? 'PROV|' + v : '';
+        }
+
+        // ==========================================
+        // ✅ FECHAMENTO DO MÊS (v12)
+        // ==========================================
+        let fechDados = (() => { try { return JSON.parse(localStorage.getItem('cache_fechamentos') || 'null') || { conciliacoes: [], fechamentos: [] }; } catch (e) { return { conciliacoes: [], fechamentos: [] }; } })();
+        let fechEntradas = {};   // conta -> texto digitado do saldo do banco
+        let fechTipoAjuste = {}; // conta -> 'RENDIMENTO' | 'CONCILIAÇÃO'
+        let fechContasLista = [];
+
+        function fechEhCorrente(nome) {
+            const c = (bancoContas || []).find(x => x.nome === nome);
+            if (!c) return false;
+            return !ehTipoCartao(c.tipo) && !ehTipoDivida(c.tipo) && !ehTipoProvisao(c.tipo) && !ehContaDePatrimonioOuInvestimento(nome);
+        }
+        function fechLerSaldo(txt) {
+            const t = String(txt || '').trim(); if (!t) return null;
+            const n = parseFloat(t.replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'));
+            return isFinite(n) ? provArred(n) : null;
+        }
+        function carregarFechamentos(aoTerminar) {
+            if (!navigator.onLine) { renderTelaFechamento(); if (aoTerminar) aoTerminar(false); return; }
+            provEnviar({ acao: 'puxarFechamentos' }, r => {
+                if (r && r.result === 'success') {
+                    fechDados = { conciliacoes: r.conciliacoes || [], fechamentos: r.fechamentos || [] };
+                    try { localStorage.setItem('cache_fechamentos', JSON.stringify(fechDados)); } catch (e) {}
+                }
+                renderTelaFechamento();
+                if (aoTerminar) aoTerminar(!!(r && r.result === 'success'));
+            });
+        }
+        function abrirPaginaFechamento() {
+            renderTelaFechamento(); carregarFechamentos(); carregarProvisoes(); puxarExtratoReal(true);
+        }
+
+        // Saldo projetado até o fim do mês de HOJE: disponível + receitas pendentes − despesas pendentes − cartão (fatura) pendente
+        function calcularSaldoProjetado() {
+            const hoje = new Date();
+            const fim = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0, 23, 59, 59);
+            let receitas = 0, despesas = 0, cartoes = 0;
+            (pendentesGlobais || []).forEach(i => {
+                if (i.status !== 'Pendente') return;
+                const val = parseFloat(i.valor) || 0; if (val <= 0) return;
+                if (i.tipo === 'Cartão') {
+                    const dt = parseDataBr(i.dataFatura || i.dataGasto);
+                    if (dt && dt <= fim) cartoes += val;
+                } else if (i.tipo === 'Receita' || i.tipo === 'Despesa') {
+                    if (!fechEhCorrente(i.conta)) return;
+                    const dt = parseDataBr(i.dataGasto);
+                    if (!dt || dt > fim) return;
+                    if (i.tipo === 'Receita') receitas += val; else despesas += val;
+                }
+            });
+            const disponivel = saldoRealConsolidadoGlobal || 0;
+            return { disponivel, receitas: provArred(receitas), despesas: provArred(despesas), cartoes: provArred(cartoes), projetado: provArred(disponivel + receitas - despesas - cartoes), fim };
+        }
+
+        function fechStatusDoMes(ym) { return (fechDados.fechamentos || []).find(f => f.mes === ym) || null; }
+
+        function renderTelaFechamento() {
+            const raiz = document.getElementById('fechConteudo'); if (!raiz) return;
+            const ym = provYmSelecionado();
+            const mesIdx = mesSelecionadoGlobal, ano = anoSelecionadoGlobal;
+            const fechado = fechStatusDoMes(ym);
+            const st = document.getElementById('fechStatusMes');
+            if (st) { st.textContent = fechado ? 'Mês fechado em ' + fechado.fechadoEm : 'Mês ainda aberto'; st.className = 'text-xs font-semibold ' + (fechado ? 'text-oliva-200' : 'text-ocre-200'); }
+
+            const caixa = (n, titulo, sub, corpo) => `<div class="bg-white p-5 md:p-6 rounded-2xl border border-areia-200/80 space-y-3"><div><h3 class="font-display text-sm font-bold text-areia-900"><span class="inline-flex w-5 h-5 mr-2 rounded-full bg-terracota-500 text-white text-[11px] items-center justify-center">${n}</span>${titulo}</h3>${sub ? `<p class="text-[11px] text-areia-400 mt-1">${sub}</p>` : ''}</div>${corpo}</div>`;
+
+            // ----- saldo projetado -----
+            const pj = calcularSaldoProjetado();
+            const lin = (rot, v, cor) => `<div class="flex justify-between text-xs"><span class="text-areia-500">${rot}</span><span class="font-semibold ${cor || 'text-areia-800'}">${fmtMoeda(v)}</span></div>`;
+            const projetado = `<div class="bg-areia-800 text-areia-50 p-5 md:p-6 rounded-2xl space-y-2">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-areia-300">Saldo projetado até o fim de ${NOMES_MESES_PT[pj.fim.getMonth()].toLowerCase()}</p>
+                <p class="font-display text-2xl font-bold ${pj.projetado < 0 ? 'text-terracota-200' : ''}">${fmtMoeda(pj.projetado)}</p>
+                <div class="space-y-1 pt-1 text-areia-100">
+                    <div class="flex justify-between text-xs"><span class="text-areia-300">Disponível agora</span><span class="font-semibold">${fmtMoeda(pj.disponivel)}</span></div>
+                    <div class="flex justify-between text-xs"><span class="text-areia-300">+ Receitas pendentes</span><span class="font-semibold">${fmtMoeda(pj.receitas)}</span></div>
+                    <div class="flex justify-between text-xs"><span class="text-areia-300">− Despesas pendentes</span><span class="font-semibold">${fmtMoeda(pj.despesas)}</span></div>
+                    <div class="flex justify-between text-xs"><span class="text-areia-300">− Faturas de cartão a vencer</span><span class="font-semibold">${fmtMoeda(pj.cartoes)}</span></div>
+                </div></div>`;
+
+            // ----- 1. saldos -----
+            fechContasLista = (bancoContas || []).filter(c => !ehTipoCartao(c.tipo) && !ehTipoDivida(c.tipo));
+            const concMes = {}; (fechDados.conciliacoes || []).filter(x => x.mes === ym).forEach(x => { concMes[x.conta] = x; });
+            const linhasSaldo = fechContasLista.map((c, i) => {
+                const app = provArred(saldosVivosContas[c.nome] || 0);
+                if (fechTipoAjuste[c.nome] === undefined) fechTipoAjuste[c.nome] = (ehContaDePatrimonioOuInvestimento(c.nome) || ehTipoProvisao(c.tipo)) ? 'RENDIMENTO' : 'CONCILIAÇÃO';
+                const digitado = fechEntradas[c.nome] !== undefined ? fechEntradas[c.nome] : '';
+                const conf = concMes[c.nome];
+                return `<tr class="border-t border-areia-100" data-i="${i}">
+                    <td class="py-2.5 px-2"><p class="text-xs font-semibold text-areia-900">${escaparHtmlModal(c.nome)}</p><p class="text-[10px] text-areia-400">${escaparHtmlModal(c.tipo || '')}${conf ? ' · conferida em ' + escaparHtmlModal(conf.data) : ''}</p></td>
+                    <td class="py-2.5 px-2 text-right text-xs">${fmtMoeda(app)}</td>
+                    <td class="py-2.5 px-2"><input type="text" inputmode="decimal" placeholder="saldo do banco" value="${escaparHtmlModal(digitado)}" oninput="fechDigitou(${i}, this)" class="w-32 p-2 border border-areia-200 rounded-lg text-xs text-right"></td>
+                    <td class="py-2.5 px-2 text-right text-xs" id="fechDif_${i}"></td>
+                    <td class="py-2.5 px-2 text-right whitespace-nowrap" id="fechAcao_${i}"></td></tr>`;
+            }).join('');
+            const sec1 = caixa(1, 'Conferir os saldos', 'Digite o saldo que o banco mostra agora. Se for diferente do app, você ajusta com um clique (rendimento ou ajuste de conciliação).', `<div class="overflow-x-auto"><table class="w-full min-w-[560px]"><thead><tr class="text-[10px] font-bold uppercase tracking-wider text-areia-400"><th class="py-2 px-2 text-left">Conta</th><th class="py-2 px-2 text-right">No app</th><th class="py-2 px-2 text-right">No banco</th><th class="py-2 px-2 text-right">Diferença</th><th></th></tr></thead><tbody>${linhasSaldo || '<tr><td colspan="5" class="py-4 text-center text-xs text-areia-400">Nenhuma conta.</td></tr>'}</tbody></table></div>`);
+
+            // ----- 2. pendências -----
+            const fimMesSel = new Date(ano, mesIdx + 1, 0, 23, 59, 59);
+            const pend = (pendentesGlobais || []).filter(i => i.status === 'Pendente').filter(i => { const dt = parseDataBr(i.tipo === 'Cartão' ? (i.dataFatura || i.dataGasto) : i.dataGasto); return dt && dt <= fimMesSel; })
+                .sort((a, b) => parseDataBr(a.dataGasto) - parseDataBr(b.dataGasto));
+            const linhasPend = pend.slice(0, 8).map(i => `<div class="flex items-center justify-between gap-2 py-2 border-t border-areia-100 first:border-0"><div class="min-w-0"><p class="text-xs font-semibold text-areia-800 truncate">${escaparHtmlModal(i.descricao)}</p><p class="text-[10px] text-areia-400">${escaparHtmlModal(formatarDataExibicao(i.dataGasto))} · ${escaparHtmlModal(i.conta || '')} · ${i.tipo}</p></div><div class="flex items-center space-x-2 shrink-0"><span class="text-xs font-semibold">${fmtMoeda(i.valor)}</span><button type="button" onclick='efetivarLinha(${JSON.stringify(String(i.id))})' title="Efetivar" class="material-icons text-areia-400 hover:text-oliva-600 text-lg">check_circle_outline</button><button type="button" onclick='excluirLinha(${JSON.stringify(String(i.id))})' title="Excluir" class="material-icons text-areia-300 hover:text-terracota-500 text-lg">delete_outline</button></div></div>`).join('');
+            const sec2 = caixa(2, 'Pendências até o fim do mês', pend.length ? pend.length + ' lançamento(s) ainda pendente(s) com data até o fim deste mês.' : '', pend.length ? linhasPend + (pend.length > 8 ? `<p class="text-[11px] text-areia-400 pt-1">… e mais ${pend.length - 8}. Veja todos em Transações.</p>` : '') : '<p class="text-xs text-oliva-700 font-semibold">Nenhuma pendência. ✓</p>');
+
+            // ----- 3. provisões -----
+            const cx = contaCaixinha();
+            let corpoProv;
+            if (!cx || !(provDados.provisoes || []).length) corpoProv = '<p class="text-xs text-areia-400">Provisões ainda não configuradas.</p>';
+            else {
+                const rec = provAporteRecebido(ym), dist = provTotalDistribuido(ym);
+                const aDist = rec === null ? null : provArred(rec - dist);
+                const soma = provAtivas().reduce((s, p) => s + provResumo(p.nome, ym).saldoTotal, 0);
+                const difCx = provArred((saldosVivosContas[cx] || 0) - soma);
+                const ok1 = aDist !== null && Math.abs(aDist) < 0.01, ok2 = Math.abs(difCx) < 0.01;
+                corpoProv = `<div class="space-y-1">${lin('Aporte recebido na caixinha', rec === null ? 0 : rec)}${lin('Já distribuído entre as provisões', dist)}${lin('A distribuir', aDist === null ? 0 : aDist, ok1 ? 'text-oliva-700' : 'text-terracota-600')}${lin('Caixinha × soma das provisões', difCx, ok2 ? 'text-oliva-700' : 'text-ocre-600')}</div>
+                    <button type="button" onclick="selecionarMenu('pagProvisoes', 'Provisões')" class="text-xs font-semibold text-terracota-500 hover:text-terracota-600">${ok1 && ok2 ? 'Tudo certo. Abrir Provisões' : 'Resolver na página Provisões →'}</button>`;
+            }
+            const sec3 = caixa(3, 'Provisões e caixinha', '', corpoProv);
+
+            // ----- 4. orçamento -----
+            let totPlan = 0, totGasto = 0;
+            Object.keys(dadosCategorias || {}).forEach(macro => { totPlan += orcamentoEfetivo(macro, mesIdx, ano).total; });
+            const gastosMes = gastosAgrupadosMesMacro[obterChaveMesOrcamento(mesIdx, ano)] || {};
+            Object.keys(gastosMes).forEach(m => { totGasto += gastosMes[m]; });
+            const alertas = resumoAlertasOrcamento(mesIdx, ano).filter(a => a.st === 'estourou');
+            const sec4 = caixa(4, 'Orçamento do mês', '', `<div class="space-y-1">${lin('Orçado', totPlan)}${lin('Gasto', totGasto, totPlan > 0 && totGasto > totPlan ? 'text-terracota-600' : '')}</div>${alertas.length ? `<p class="text-xs text-terracota-600">Estouraram: ${escaparHtmlModal(textoAlertasOrcamento(alertas))}</p>` : '<p class="text-xs text-oliva-700 font-semibold">Nenhuma categoria estourou. ✓</p>'}<button type="button" onclick="selecionarMenu('pagOrcamento', 'Orçamento Mensal')" class="text-xs font-semibold text-terracota-500 hover:text-terracota-600">Abrir Orçamento Mensal →</button>`);
+
+            // ----- 5. resumo + fechar -----
+            const tx = calcularTaxaPatrimonioMes(mesIdx, ano);
+            const res = calcularReservaEmergencia();
+            const hist = (fechDados.fechamentos || []).slice().sort((a, b) => b.mes.localeCompare(a.mes)).slice(0, 12).map(f => `<tr class="border-t border-areia-100"><td class="py-2 px-2 text-xs font-semibold">${provRotuloMes(f.mes)}</td><td class="py-2 px-2 text-right text-xs">${fmtMoeda(f.receitas)}</td><td class="py-2 px-2 text-right text-xs">${fmtMoeda(f.despesas)}</td><td class="py-2 px-2 text-right text-xs">${f.taxa.toFixed(1).replace('.', ',')}%</td><td class="py-2 px-2 text-right text-xs">${f.reserva ? f.reserva.toFixed(1).replace('.', ',') : '–'}</td></tr>`).join('');
+            const sec5 = caixa(5, 'Resumo e fechamento', '', `<div class="space-y-1">${lin('Receitas (base)', tx.receitasMes)}${lin('Despesas do mês', totGasto)}${lin('Foi para patrimônio', tx.aportesPatrimonio)}${lin('Taxa de poupança', 0).replace(fmtMoeda(0), tx.taxaPct.toFixed(1).replace('.', ',') + '%')}${lin('Reserva de emergência', 0).replace(fmtMoeda(0), res.meses === null ? '–' : res.meses.toFixed(1).replace('.', ',') + ' meses')}</div>
+                <div class="flex flex-wrap gap-2 pt-1"><button type="button" onclick="fecharMesAtual()" class="px-5 py-2.5 rounded-xl bg-terracota-500 hover:bg-terracota-600 text-white text-xs font-bold uppercase tracking-wider">${fechado ? 'Fechar de novo (atualizar)' : 'Fechar mês'}</button>${fechado ? '<button type="button" onclick="reabrirMesAtual()" class="px-5 py-2.5 rounded-xl border border-areia-200 text-xs font-bold uppercase tracking-wider text-areia-600">Reabrir</button>' : ''}</div>
+                ${hist ? `<div class="overflow-x-auto pt-2"><p class="text-[10px] font-bold uppercase tracking-wider text-areia-400 mb-1">Meses fechados</p><table class="w-full min-w-[420px]"><thead><tr class="text-[10px] font-bold uppercase tracking-wider text-areia-400"><th class="py-1 px-2 text-left">Mês</th><th class="py-1 px-2 text-right">Receitas</th><th class="py-1 px-2 text-right">Despesas</th><th class="py-1 px-2 text-right">Poupança</th><th class="py-1 px-2 text-right">Reserva</th></tr></thead><tbody>${hist}</tbody></table></div>` : ''}`);
+
+            raiz.innerHTML = projetado + sec1 + sec2 + sec3 + sec4 + sec5;
+            fechContasLista.forEach((c, i) => fechAtualizarLinha(i));
+        }
+
+        function fechAtualizarLinha(i) {
+            const c = fechContasLista[i]; if (!c) return;
+            const difEl = document.getElementById('fechDif_' + i), acaoEl = document.getElementById('fechAcao_' + i);
+            if (!difEl || !acaoEl) return;
+            const banco = fechLerSaldo(fechEntradas[c.nome]);
+            if (banco === null) { difEl.textContent = ''; acaoEl.innerHTML = ''; return; }
+            const app = provArred(saldosVivosContas[c.nome] || 0);
+            const dif = provArred(banco - app);
+            if (Math.abs(dif) < 0.01) { difEl.innerHTML = '<span class="text-oliva-700 font-semibold">✓ confere</span>'; acaoEl.innerHTML = ''; return; }
+            difEl.innerHTML = `<span class="${dif > 0 ? 'text-oliva-700' : 'text-terracota-600'} font-semibold">${dif > 0 ? '+' : '−'} ${fmtMoeda(Math.abs(dif))}</span>`;
+            const tipo = fechTipoAjuste[c.nome];
+            acaoEl.innerHTML = `<select onchange="fechTipoAjuste[fechContasLista[${i}].nome]=this.value" class="p-1.5 border border-areia-200 rounded-lg text-[11px] mr-1"><option value="RENDIMENTO" ${tipo === 'RENDIMENTO' ? 'selected' : ''}>Rendimento</option><option value="CONCILIAÇÃO" ${tipo === 'CONCILIAÇÃO' ? 'selected' : ''}>Ajuste</option></select><button type="button" onclick="fechAjustar(${i})" class="px-3 py-1.5 rounded-lg bg-terracota-500 hover:bg-terracota-600 text-white text-[10px] font-bold uppercase tracking-wider">Ajustar</button>`;
+        }
+        function fechDigitou(i, el) {
+            const c = fechContasLista[i]; if (!c) return;
+            fechEntradas[c.nome] = el.value;
+            fechAtualizarLinha(i);
+        }
+        function fechAjustar(i) {
+            const c = fechContasLista[i]; if (!c) return;
+            const banco = fechLerSaldo(fechEntradas[c.nome]); if (banco === null) return;
+            const app = provArred(saldosVivosContas[c.nome] || 0);
+            const dif = provArred(banco - app); if (Math.abs(dif) < 0.01) return;
+            const rend = fechTipoAjuste[c.nome] === 'RENDIMENTO';
+            const params = { descricao: rend ? 'Rendimento' : 'Ajuste de conciliação', valor: Math.abs(dif).toFixed(2), macro: rend ? 'RENDIMENTO' : 'CONCILIAÇÃO', micro: '', tipo: dif > 0 ? 'Ajuste +' : 'Ajuste -', contaOrigem: c.nome, contaDestino: '', dataGasto: obterDataHojeIsoLocal(), dataFatura: '', parcelado: 'NÃO', qtdParcelas: '1', recorrente: 'NÃO', status: 'Efetivado', idCliente: gerarIdCliente() };
+            const fila = obterFila(); fila.push(params); salvarFila(fila);
+            processarFilaOffline();
+            // o saldo do app muda quando a planilha confirmar: já mostramos como conferido
+            saldosVivosContas[c.nome] = banco;
+            fechAtualizarLinha(i);
+        }
+        function fecharMesAtual() {
+            const ym = provYmSelecionado(), mesIdx = mesSelecionadoGlobal, ano = anoSelecionadoGlobal;
+            const itens = []; let pendentesDif = 0, semConferir = 0;
+            fechContasLista.forEach(c => {
+                const banco = fechLerSaldo(fechEntradas[c.nome]);
+                if (banco === null) { semConferir++; return; }
+                const app = provArred(saldosVivosContas[c.nome] || 0);
+                if (Math.abs(banco - app) >= 0.01) pendentesDif++;
+                itens.push({ conta: c.nome, saldoApp: app, saldoBanco: banco });
+            });
+            let msg = '';
+            if (pendentesDif) msg += pendentesDif + ' conta(s) ainda com diferença. ';
+            if (semConferir) msg += semConferir + ' conta(s) sem conferência. ';
+            if (msg && !confirm(msg + 'Fechar o mês mesmo assim?')) return;
+            const tx = calcularTaxaPatrimonioMes(mesIdx, ano), res = calcularReservaEmergencia();
+            let despesas = 0; const gm = gastosAgrupadosMesMacro[obterChaveMesOrcamento(mesIdx, ano)] || {}; Object.keys(gm).forEach(k => despesas += gm[k]);
+            const gravarFechamento = () => provEnviar({ acao: 'fecharMes', mes: ym, receitas: provArred(tx.receitasMes), despesas: provArred(despesas), taxa: provArred(tx.taxaPct), reserva: res.meses === null ? 0 : provArred(res.meses) }, r => {
+                if (r && r.result === 'success') { carregarFechamentos(); sincronizarConfiguracoesPlanilha(); } else alert('Não consegui fechar o mês: ' + (r ? r.message : 'sem resposta'));
+            });
+            if (itens.length) provEnviar({ acao: 'salvarConciliacao', mes: ym, itens: JSON.stringify(itens) }, r => { if (r && r.result === 'success') gravarFechamento(); else alert('Não gravou a conferência: ' + (r ? r.message : 'sem resposta')); });
+            else gravarFechamento();
+        }
+        function reabrirMesAtual() {
+            if (!confirm('Reabrir este mês?')) return;
+            provEnviar({ acao: 'reabrirMes', mes: provYmSelecionado() }, r => { if (r && r.result === 'success') carregarFechamentos(); else alert('Não consegui reabrir.'); });
         }
 
         // ===== Orçamento: valor efetivo = planejado + sobra do mês anterior (se a categoria acumula) =====
