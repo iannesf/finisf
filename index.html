@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v12.7</title>
+    <title>Finanças Ianne v12.8</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -158,7 +158,7 @@
         </nav>
 
         <div class="p-3 border-t border-areia-100 text-center">
-            <span class="text-[9px] font-mono text-areia-400">v12.7</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
+            <span class="text-[9px] font-mono text-areia-400">v12.8</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
         </div>
     </aside>
 
@@ -209,18 +209,18 @@
                 <!-- Patrimônio líquido (discreto) -->
                 <div onclick="selecionarMenu('pagContas', 'Contas')" class="bg-white border border-areia-200/80 px-4 py-3 rounded-2xl cursor-pointer">
                     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
-                        <div class="flex items-baseline gap-3">
-                            <p class="text-[10px] font-medium uppercase text-areia-400 tracking-widest">Patrimônio líquido</p>
-                            <h2 id="dashPatrimonioLiquido" class="font-display text-sm font-semibold text-areia-600">R$ 0,00</h2>
-                            <p class="text-[10px] text-areia-400">Rendimento no mês: <span id="patRendimentoMes">R$ 0,00</span></p>
+                        <div class="flex flex-wrap items-baseline justify-between lg:justify-start gap-x-3 gap-y-0.5">
+                            <p class="text-[10px] font-medium uppercase text-areia-400 tracking-widest whitespace-nowrap">Patrimônio líquido</p>
+                            <h2 id="dashPatrimonioLiquido" class="font-display text-base lg:text-sm font-semibold text-areia-600 whitespace-nowrap">R$ 0,00</h2>
+                            <p class="basis-full lg:basis-auto text-[10px] text-areia-400">Rendimento no mês: <span id="patRendimentoMes" class="whitespace-nowrap">R$ 0,00</span></p>
                         </div>
                         <div class="grid grid-cols-3 xl:grid-cols-6 gap-x-5 gap-y-1.5">
-                            <div><p class="text-areia-400 text-[9px] uppercase tracking-wider">Disponível agora</p><p id="patDisponivel" class="font-display text-[11px] font-medium text-areia-600">R$ 0,00</p></div>
-                            <div><p class="text-areia-400 text-[9px] uppercase tracking-wider">Provisões</p><p id="patProvisoes" class="font-display text-[11px] font-medium text-areia-600">R$ 0,00</p></div>
-                            <div><p class="text-areia-400 text-[9px] uppercase tracking-wider">Investimentos</p><p id="patInvestimentos" class="font-display text-[11px] font-medium text-areia-600">R$ 0,00</p></div>
-                            <div><p class="text-areia-400 text-[9px] uppercase tracking-wider">Poupança e patrimônio</p><p id="patPatrimonio" class="font-display text-[11px] font-medium text-areia-600">R$ 0,00</p></div>
-                            <div><p class="text-areia-400 text-[9px] uppercase tracking-wider">Faturas abertas</p><p id="patFaturas" class="font-display text-[11px] font-medium text-terracota-500">R$ 0,00</p></div>
-                            <div><p class="text-areia-400 text-[9px] uppercase tracking-wider">Dívidas</p><p id="patDividas" class="font-display text-[11px] font-medium text-terracota-500">R$ 0,00</p></div>
+                            <div><p class="text-areia-400 text-[9px] uppercase tracking-wider">Disponível agora</p><p id="patDisponivel" class="font-display text-[11px] font-medium whitespace-nowrap text-areia-600">R$ 0,00</p></div>
+                            <div><p class="text-areia-400 text-[9px] uppercase tracking-wider">Provisões</p><p id="patProvisoes" class="font-display text-[11px] font-medium whitespace-nowrap text-areia-600">R$ 0,00</p></div>
+                            <div><p class="text-areia-400 text-[9px] uppercase tracking-wider">Investimentos</p><p id="patInvestimentos" class="font-display text-[11px] font-medium whitespace-nowrap text-areia-600">R$ 0,00</p></div>
+                            <div><p class="text-areia-400 text-[9px] uppercase tracking-wider">Poupança e patrimônio</p><p id="patPatrimonio" class="font-display text-[11px] font-medium whitespace-nowrap text-areia-600">R$ 0,00</p></div>
+                            <div><p class="text-areia-400 text-[9px] uppercase tracking-wider">Faturas abertas</p><p id="patFaturas" class="font-display text-[11px] font-medium whitespace-nowrap text-terracota-500">R$ 0,00</p></div>
+                            <div><p class="text-areia-400 text-[9px] uppercase tracking-wider">Dívidas</p><p id="patDividas" class="font-display text-[11px] font-medium whitespace-nowrap text-terracota-500">R$ 0,00</p></div>
                         </div>
                     </div>
                 </div>
@@ -1050,10 +1050,67 @@
                 <span class="material-icons text-xl">format_list_bulleted</span>
                 <span class="text-[9px] font-semibold mt-1">Extrato</span>
             </button>
-            <button onclick="selecionarMenu('pagRelatorios', 'Relatórios')" id="nav_pagRelatorios" class="mob-nav-btn flex flex-col items-center justify-center w-14 text-areia-400 transition active:scale-95">
-                <span class="material-icons text-xl">pie_chart</span>
-                <span class="text-[9px] font-semibold mt-1">Relatórios</span>
+            <button type="button" onclick="abrirMenuMobile()" id="nav_menuMais" aria-label="Abrir o menu com todas as telas" class="mob-nav-btn flex flex-col items-center justify-center w-14 text-areia-400 transition active:scale-95">
+                <span class="material-icons text-xl">apps</span>
+                <span class="text-[9px] font-semibold mt-1">Menu</span>
             </button>
+        </div>
+    </div>
+
+    <!-- MENU COMPLETO (CELULAR): gaveta com todas as telas -->
+    <div id="menuMobile" class="hidden md:hidden fixed inset-0 z-[120]" role="dialog" aria-modal="true" aria-label="Menu">
+        <div class="absolute inset-0 bg-black/40" onclick="fecharMenuMobile()"></div>
+        <div class="absolute left-0 right-0 bottom-0 bg-white rounded-t-3xl shadow-2xl px-5 pt-3 pb-7 max-h-[85vh] overflow-y-auto">
+            <div class="mx-auto w-10 h-1 rounded-full bg-areia-200 mb-4"></div>
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="font-display text-base font-bold text-areia-900">Todas as telas</h3>
+                <button type="button" onclick="fecharMenuMobile()" class="text-areia-400 text-2xl leading-none" aria-label="Fechar">&times;</button>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5">
+            <button type="button" id="mm_pagDashboard" onclick="irPeloMenuMobile('pagDashboard', 'Dashboard')" class="mm-tile flex flex-col items-center justify-center gap-1.5 py-3.5 rounded-2xl border border-areia-200 bg-areia-50 text-areia-500 transition active:scale-95">
+                <span class="material-icons text-2xl">home</span>
+                <span class="text-[11px] font-semibold">Dashboard</span>
+            </button>
+            <button type="button" id="mm_pagContas" onclick="irPeloMenuMobile('pagContas', 'Contas')" class="mm-tile flex flex-col items-center justify-center gap-1.5 py-3.5 rounded-2xl border border-areia-200 bg-areia-50 text-areia-500 transition active:scale-95">
+                <span class="material-icons text-2xl">account_balance</span>
+                <span class="text-[11px] font-semibold">Contas</span>
+            </button>
+            <button type="button" id="mm_pagExtrato" onclick="irPeloMenuMobile('pagExtrato', 'Transações')" class="mm-tile flex flex-col items-center justify-center gap-1.5 py-3.5 rounded-2xl border border-areia-200 bg-areia-50 text-areia-500 transition active:scale-95">
+                <span class="material-icons text-2xl">format_list_bulleted</span>
+                <span class="text-[11px] font-semibold">Transações</span>
+            </button>
+            <button type="button" id="mm_pagCartoes" onclick="irPeloMenuMobile('pagCartoes', 'Cartões')" class="mm-tile flex flex-col items-center justify-center gap-1.5 py-3.5 rounded-2xl border border-areia-200 bg-areia-50 text-areia-500 transition active:scale-95">
+                <span class="material-icons text-2xl">credit_card</span>
+                <span class="text-[11px] font-semibold">Cartões</span>
+            </button>
+            <button type="button" id="mm_pagRelatorios" onclick="irPeloMenuMobile('pagRelatorios', 'Relatórios')" class="mm-tile flex flex-col items-center justify-center gap-1.5 py-3.5 rounded-2xl border border-areia-200 bg-areia-50 text-areia-500 transition active:scale-95">
+                <span class="material-icons text-2xl">pie_chart</span>
+                <span class="text-[11px] font-semibold">Relatórios</span>
+            </button>
+            <button type="button" id="mm_pagOrcamento" onclick="irPeloMenuMobile('pagOrcamento', 'Orçamento')" class="mm-tile flex flex-col items-center justify-center gap-1.5 py-3.5 rounded-2xl border border-areia-200 bg-areia-50 text-areia-500 transition active:scale-95">
+                <span class="material-icons text-2xl">flag</span>
+                <span class="text-[11px] font-semibold">Orçamento</span>
+            </button>
+            <button type="button" id="mm_pagProvisoes" onclick="irPeloMenuMobile('pagProvisoes', 'Provisões')" class="mm-tile flex flex-col items-center justify-center gap-1.5 py-3.5 rounded-2xl border border-areia-200 bg-areia-50 text-areia-500 transition active:scale-95">
+                <span class="material-icons text-2xl">savings</span>
+                <span class="text-[11px] font-semibold">Provisões</span>
+            </button>
+            <button type="button" id="mm_pagFechamento" onclick="irPeloMenuMobile('pagFechamento', 'Fechamento')" class="mm-tile flex flex-col items-center justify-center gap-1.5 py-3.5 rounded-2xl border border-areia-200 bg-areia-50 text-areia-500 transition active:scale-95">
+                <span class="material-icons text-2xl">fact_check</span>
+                <span class="text-[11px] font-semibold">Fechamento</span>
+            </button>
+            <button type="button" id="mm_pagCategorias" onclick="irPeloMenuMobile('pagCategorias', 'Categorias')" class="mm-tile flex flex-col items-center justify-center gap-1.5 py-3.5 rounded-2xl border border-areia-200 bg-areia-50 text-areia-500 transition active:scale-95">
+                <span class="material-icons text-2xl">bookmark_border</span>
+                <span class="text-[11px] font-semibold">Categorias</span>
+            </button>
+            </div>
+            <div class="mt-5 pt-4 border-t border-areia-100 flex items-center justify-between text-[11px] text-areia-400">
+                <span class="font-mono">v12.8</span>
+                <div class="flex items-center gap-4">
+                    <button type="button" onclick="atualizarAppAgora()" class="font-semibold text-areia-500 hover:text-terracota-500 underline">Atualizar app</button>
+                    <button type="button" onclick="fecharMenuMobile(); sairDesteAparelho()" class="font-semibold text-areia-500 hover:text-terracota-500 underline">Sair deste aparelho</button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -1151,9 +1208,9 @@
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciarSessao); else iniciarSessao();
 
         // ==========================================
-        // 📲 PWA: service worker + aviso de versão nova (v12.7)
+        // 📲 PWA: service worker + aviso de versão nova (v12.8)
         // ==========================================
-        const VERSAO_APP = '12.7';
+        const VERSAO_APP = '12.8';
         let ultimaChecagemVersao = Date.now();
         if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
             window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
@@ -1403,7 +1460,7 @@
         }
 
         // ==========================================
-        // 🔎 FILTROS COM VÁRIAS OPÇÕES (v12.7)
+        // 🔎 FILTROS COM VÁRIAS OPÇÕES (v12.8)
         // Vazio = tudo. Marcar mais de uma = "qualquer uma destas".
         // ==========================================
         const filtrosExtrato = { conta: new Set(), macro: new Set(), micro: new Set(), status: new Set() };
@@ -1538,13 +1595,13 @@
         // ==========================================
         let valoresOcultos = localStorage.getItem('finisf_privacidade') === 'true';
 
-        function fmtMoeda(valor, prefixo = "R$ ") {
+        function fmtMoeda(valor, prefixo = "R$\u00A0") {
             if (valoresOcultos) return prefixo + "•••••";
             const num = parseFloat(valor) || 0;
             return prefixo + num.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         }
 
-        function fmtMoedaInt(valor, prefixo = "R$ ") {
+        function fmtMoedaInt(valor, prefixo = "R$\u00A0") {
             if (valoresOcultos) return prefixo + "•••••";
             const num = parseFloat(valor) || 0;
             return prefixo + num.toLocaleString('pt-BR', { maximumFractionDigits: 0 });
@@ -2212,7 +2269,7 @@
                 wrap.appendChild(seletor);
             });
         }
-        function formatarBrl(v) { return 'R$ ' + (Number(v) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+        function formatarBrl(v) { return 'R$\u00A0' + (Number(v) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 
         function obterDataHojeIsoLocal() {
             const agora = new Date();
@@ -3393,7 +3450,7 @@
 
 
         // ==========================================
-        // 🔁 RECORRÊNCIAS (v12.7): lista dos gastos fixos mensais ainda por vir
+        // 🔁 RECORRÊNCIAS (v12.8): lista dos gastos fixos mensais ainda por vir
         // ==========================================
         function listarRecorrencias() {
             const series = {};
@@ -4070,6 +4127,30 @@
             else cont.innerHTML = `<p class="text-center text-xs p-4 text-areia-400 italic">Sem transações futuras registadas neste mês.</p>`;
         }
 
+
+        // ==========================================
+        // 📱 MENU COMPLETO NO CELULAR (v12.8)
+        // ==========================================
+        function abrirMenuMobile() {
+            const m = document.getElementById('menuMobile'); if (!m) return;
+            const atual = paginaAtualObj && paginaAtualObj.id;
+            m.querySelectorAll('.mm-tile').forEach(b => {
+                const ativo = b.id === 'mm_' + atual;
+                b.className = 'mm-tile flex flex-col items-center justify-center gap-1.5 py-3.5 rounded-2xl border transition active:scale-95 ' + (ativo ? 'border-terracota-200 bg-terracota-50 text-terracota-600' : 'border-areia-200 bg-areia-50 text-areia-500');
+            });
+            m.classList.remove('hidden');
+        }
+        function fecharMenuMobile() { const m = document.getElementById('menuMobile'); if (m) m.classList.add('hidden'); }
+        function irPeloMenuMobile(id, titulo) { fecharMenuMobile(); selecionarMenu(id, titulo); }
+        function atualizarAppAgora() {
+            const recarregar = () => recarregarPagina();
+            try {
+                if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistration().then(r => (r ? r.update() : null)).catch(() => {}).then(recarregar);
+                else recarregar();
+            } catch (e) { recarregar(); }
+        }
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharMenuMobile(); });
+
         function selecionarMenu(id, titulo, ehVoltar = false, inicializando = false) {
             const secaoAtual = document.getElementById(id);
             if (!secaoAtual) return;
@@ -4100,10 +4181,13 @@
                 b.classList.add('text-areia-400');
             });
             const bMob = document.getElementById('nav_' + id);
-            if (bMob) {
-                bMob.classList.remove('text-areia-400');
-                bMob.classList.add('text-terracota-500');
+            const naBarra = ['pagDashboard', 'pagContas', 'pagExtrato', 'pagLancamento'].includes(id);
+            const alvoMob = bMob || (naBarra ? null : document.getElementById('nav_menuMais'));
+            if (alvoMob) {
+                alvoMob.classList.remove('text-areia-400');
+                alvoMob.classList.add('text-terracota-500');
             }
+            fecharMenuMobile();
 
             document.querySelectorAll('.side-nav-btn').forEach(b => {
                 b.classList.remove('text-terracota-500', 'bg-terracota-50/80');
@@ -4558,7 +4642,7 @@
 
 
         // ==========================================
-        // 💳 VISÃO CONSOLIDADA DO CARTÃO + ✅ SELEÇÃO EM LOTE (v12.7)
+        // 💳 VISÃO CONSOLIDADA DO CARTÃO + ✅ SELEÇÃO EM LOTE (v12.8)
         // ==========================================
         function atualizarBotoesVisaoExtrato() {
             const on = 'px-3 py-1.5 rounded-full transition bg-terracota-500 text-white';
