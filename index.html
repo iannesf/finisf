@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v12.1</title>
+    <title>Finanças Ianne v12.2</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -155,7 +155,7 @@
         </nav>
 
         <div class="p-3 border-t border-areia-100 text-center">
-            <span class="text-[9px] font-mono text-areia-400">v12.1</span>
+            <span class="text-[9px] font-mono text-areia-400">v12.2</span>
         </div>
     </aside>
 
@@ -390,7 +390,7 @@
 
                             <div class="relative flex flex-col justify-end">
                                 <label class="block text-[11px] font-bold text-areia-400 uppercase tracking-wider mb-1">O quê? (Descrição)</label>
-                                <input type="text" id="descricaoInput" autocomplete="off" required placeholder="Ex: Supermercado" class="w-full p-3.5 bg-areia-50 border border-areia-200 rounded-xl text-sm focus:ring-1 focus:ring-terracota-500 outline-none" oninput="lidarAutocomplete(this.value)">
+                                <input type="text" id="descricaoInput" autocomplete="off" required placeholder="Ex: Supermercado" class="w-full p-3.5 bg-areia-50 border border-areia-200 rounded-xl text-sm focus:ring-1 focus:ring-terracota-500 outline-none" oninput="sugestaoIdx = -1; lidarAutocomplete(this.value)" onkeydown="teclaSugestao(event)" onblur="setTimeout(autoPreencherPorDescricao, 200)">
                                 <div id="boxSugestoes" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border border-areia-200 rounded-xl z-50 overflow-hidden shadow-lg"></div>
                             </div>
                         </div>
@@ -3807,31 +3807,71 @@
             sincronizarConfiguracoesPlanilha();
         }
 
+        function normalizarDescricao(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
+
+        // Agrupa o histórico por descrição: a sugestão usa a combinação que você MAIS repete (categoria, conta, provisão) e o valor mais recente
         function obterSugestoesDescricao(txt) {
-            const norm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-            const termo = norm(txt);
-            const vistos = new Set();
+            const termo = normalizarDescricao(txt);
+            const grupos = new Map();
+            obterTodosRegistrosUnificados().forEach(i => {
+                if (i.tipo !== 'Despesa' && i.tipo !== 'Receita' && i.tipo !== 'Cartão') return;
+                if (String(i.macro || '').toUpperCase().includes('TRANSFER')) return;
+                const desc = String(i.descricao || '').replace(/\s*\(\d+\/\d+\)\s*$/, '').trim();
+                const chave = normalizarDescricao(desc);
+                if (!desc || !chave.includes(termo)) return;
+                const dt = (parseDataBr(i.dataGasto) || new Date(0)).getTime();
+                const g = grupos.get(chave) || { desc, n: 0, combos: new Map() };
+                g.n++;
+                const ck = [i.tipo, i.macro, i.micro, i.conta, i.tag || ''].join('|');
+                const c = g.combos.get(ck) || { n: 0, dt: 0, item: null };
+                c.n++;
+                if (dt >= c.dt) { c.dt = dt; c.item = { desc, tipo: i.tipo, macro: i.macro || '', micro: i.micro || '', conta: i.conta || '', valor: parseFloat(i.valor) || 0, tag: String(i.tag || '') }; }
+                g.combos.set(ck, c);
+                grupos.set(chave, g);
+            });
             const lista = [];
-            const adicionar = (sug) => {
-                const chave = norm(sug.desc);
-                if (vistos.has(chave)) return;
-                vistos.add(chave);
-                lista.push(sug);
-            };
-            // 1) o que você lançou neste aparelho
-            memoria.forEach(m => { if (m.desc && norm(m.desc).includes(termo)) adicionar(m); });
-            // 2) o histórico da planilha (mais recente primeiro): funciona em qualquer aparelho
-            obterTodosRegistrosUnificados().slice()
-                .sort((a, b) => (parseDataBr(b.dataGasto) || 0) - (parseDataBr(a.dataGasto) || 0))
-                .forEach(i => {
-                    if (lista.length >= 5) return;
-                    if (i.tipo !== 'Despesa' && i.tipo !== 'Receita' && i.tipo !== 'Cartão') return;
-                    if (String(i.macro || '').toUpperCase().includes('TRANSFER')) return;
-                    const desc = String(i.descricao || '').replace(/\s*\(\d+\/\d+\)\s*$/, '').trim();
-                    if (!desc || !norm(desc).includes(termo)) return;
-                    adicionar({ desc, tipo: i.tipo, macro: i.macro || '', micro: i.micro || '', conta: i.conta || '', valor: parseFloat(i.valor) || 0 });
-                });
-            return lista.slice(0, 5);
+            grupos.forEach((g, chave) => {
+                const melhor = [...g.combos.values()].sort((x, y) => (y.n - x.n) || (y.dt - x.dt))[0];
+                lista.push({ sug: melhor.item, n: g.n, comeca: chave.startsWith(termo) ? 1 : 0, dt: melhor.dt, chave });
+            });
+            // o que você lançou neste aparelho e ainda não está no histórico carregado
+            memoria.forEach(m => { if (m.desc && normalizarDescricao(m.desc).includes(termo) && !grupos.has(normalizarDescricao(m.desc))) lista.push({ sug: m, n: 0, comeca: normalizarDescricao(m.desc).startsWith(termo) ? 1 : 0, dt: 0, chave: normalizarDescricao(m.desc) }); });
+            lista.sort((a, b) => (b.comeca - a.comeca) || (b.n - a.n) || (b.dt - a.dt));
+            return lista.slice(0, 5).map(x => x.sug);
+        }
+
+        // Ao sair do campo, se a descrição for igual a uma já lançada e a categoria ainda estiver vazia, preenche categoria (não mexe no valor nem na conta)
+        function autoPreencherPorDescricao() {
+            const g = id => document.getElementById(id);
+            if (!g('descricaoInput') || !g('macroCat') || g('macroCat').value) return;
+            if (fluxoAtual !== 'Despesa' && fluxoAtual !== 'Receita' && fluxoAtual !== 'Cartão') return;
+            const alvo = normalizarDescricao(g('descricaoInput').value);
+            if (alvo.length < 2) return;
+            const m = obterSugestoesDescricao(g('descricaoInput').value).find(x => normalizarDescricao(x.desc) === alvo);
+            if (!m) return;
+            const tipoCompat = (fluxoAtual === 'Receita') === (m.tipo === 'Receita');
+            if (!tipoCompat) return;
+            const temOpcao = (sel, v) => sel && [...sel.options].some(o => o.value === v);
+            if (!temOpcao(g('macroCat'), m.macro)) return;
+            g('macroCat').value = m.macro;
+            alwaysUpdateMicros();
+            if (temOpcao(g('microCat'), m.micro)) g('microCat').value = m.micro;
+            checarAlertaOrcamento();
+        }
+
+        // Setas, Enter e Esc na lista de sugestões (computador)
+        let sugestaoIdx = -1;
+        function teclaSugestao(e) {
+            const box = document.getElementById('boxSugestoes');
+            if (!box || box.classList.contains('hidden')) return;
+            const itens = [...box.querySelectorAll('.sugestao-item')]; if (!itens.length) return;
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                sugestaoIdx = e.key === 'ArrowDown' ? (sugestaoIdx + 1) % itens.length : (sugestaoIdx <= 0 ? itens.length - 1 : sugestaoIdx - 1);
+                itens.forEach((el, i) => el.classList.toggle('bg-areia-100', i === sugestaoIdx));
+            } else if (e.key === 'Enter' && sugestaoIdx >= 0) {
+                e.preventDefault(); itens[sugestaoIdx].click(); sugestaoIdx = -1;
+            } else if (e.key === 'Escape') { box.classList.add('hidden'); sugestaoIdx = -1; }
         }
 
         function lidarAutocomplete(txt) {
@@ -3843,7 +3883,7 @@
             matches.forEach(m => {
                 const div = document.createElement('div');
                 div.className = "p-3 text-xs font-medium text-areia-800 hover:bg-areia-50 cursor-pointer flex justify-between sugestao-item";
-                const detalhe = [m.macro, (m.valor > 0 ? formatarBrl(m.valor) : '')].filter(Boolean).join(' · ');
+                const detalhe = [m.macro, m.micro, (m.valor > 0 ? formatarBrl(m.valor) : '')].filter(Boolean).join(' · ');
                 div.innerHTML = `<span>${escaparHtmlModal(m.desc)}</span><span class="text-[10px] text-areia-400 ml-2 text-right">${escaparHtmlModal(detalhe)}</span>`;
                 div.onclick = () => aplicarSugestao(m);
                 box.appendChild(div);
@@ -3861,6 +3901,8 @@
             alwaysUpdateMicros();
             if (temOpcao(g('microCat'), m.micro)) g('microCat').value = m.micro;
             if (temOpcao(g('contaOrigem'), m.conta)) g('contaOrigem').value = m.conta;
+            atualizarBlocoProvisao();
+            if (m.tag && m.tag.indexOf('PROV|') === 0 && g('provisaoUso') && temOpcao(g('provisaoUso'), m.tag.slice(5))) g('provisaoUso').value = m.tag.slice(5);
             if (m.valor > 0) {
                 const campoValor = g('valorFalsoInput');
                 campoValor.value = String(Math.round(m.valor * 100));
