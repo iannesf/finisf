@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v12.2</title>
+    <title>Finanças Ianne v12.3</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -155,7 +155,7 @@
         </nav>
 
         <div class="p-3 border-t border-areia-100 text-center">
-            <span class="text-[9px] font-mono text-areia-400">v12.2</span>
+            <span class="text-[9px] font-mono text-areia-400">v12.3</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
         </div>
     </aside>
 
@@ -1047,12 +1047,88 @@
     <script>
         const WEB_APP_URL = "https://script.google.com/macros/s/AKfycby6gmdfsXQOk0ioXayZiEVUYsqEbUaII7ljAWcHOHAKXST6worW6no6YIlF7oykIT0fNA/exec";
 
-        let meuPin = localStorage.getItem('finisf_pin');
-        if (!meuPin) {
-            meuPin = prompt("Insira o seu PIN:");
-            if (meuPin) localStorage.setItem('finisf_pin', meuPin);
-            else { alert("Bloqueado."); window.stop(); }
+        // ==========================================
+        // 🔐 ENTRADA COM PIN + SESSÃO (v12.3)
+        // O PIN é digitado uma vez por aparelho e trocado por um token. O token é que viaja nas chamadas.
+        // Quem ainda tem só o PIN antigo guardado entra normalmente e é migrado sozinho para o token.
+        // ==========================================
+        let meuToken = localStorage.getItem('finisf_token') || '';
+        let meuPin = localStorage.getItem('finisf_pin') || ''; // só até a migração
+        function authParam() { return meuToken ? { token: meuToken } : { pin: meuPin }; }
+        function authQS() { return new URLSearchParams(authParam()).toString(); }
+        function recarregarPagina() { location.reload(); }
+        let seqSessao = 0;
+        function chamadaSessao(params, aoTerminar) {
+            const nomeCb = 'sessCb_' + (++seqSessao) + '_' + Date.now();
+            const sc = document.createElement('script');
+            let feito = false;
+            const fim = (r) => { if (feito) return; feito = true; delete window[nomeCb]; sc.remove(); aoTerminar(r); };
+            window[nomeCb] = fim;
+            sc.onerror = () => fim(null);
+            setTimeout(() => fim(null), 20000);
+            sc.src = WEB_APP_URL + '?' + new URLSearchParams({ ...params, callback: nomeCb, t: Date.now() }).toString();
+            document.body.appendChild(sc);
         }
+        function sairDesteAparelho() {
+            if (!confirm('Sair deste aparelho? Você vai precisar digitar o PIN de novo.')) return;
+            const limpar = () => { try { localStorage.removeItem('finisf_token'); localStorage.removeItem('finisf_pin'); } catch (e) {} recarregarPagina(); };
+            if (meuToken) chamadaSessao({ acao: 'logout', token: meuToken }, limpar); else limpar();
+        }
+        function mostrarTelaLogin(msg) {
+            if (document.getElementById('telaLogin')) { const m = document.getElementById('telaLoginMsg'); if (m) m.textContent = msg || ''; return; }
+            const tela = document.createElement('div');
+            tela.id = 'telaLogin'; tela.className = 'fixed inset-0 z-[200] bg-areia-50 flex items-center justify-center p-6';
+            tela.innerHTML = `<form class="bg-white rounded-3xl shadow-xl border border-areia-200 w-full max-w-xs p-6 space-y-4 text-center">
+                <span class="material-icons text-4xl text-terracota-500">lock</span>
+                <h2 class="font-display text-lg font-bold text-areia-900">Finanças</h2>
+                <input id="telaLoginPin" type="password" autocomplete="current-password" placeholder="Seu PIN" class="w-full p-3.5 border border-areia-200 rounded-xl text-center text-lg tracking-widest outline-none focus:ring-1 focus:ring-terracota-500">
+                <p id="telaLoginMsg" class="text-xs text-terracota-600 min-h-[1rem]"></p>
+                <button type="submit" id="telaLoginBtn" class="w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider text-white bg-terracota-500 hover:bg-terracota-600">Entrar</button></form>`;
+            document.body.appendChild(tela);
+            document.getElementById('telaLoginMsg').textContent = msg || '';
+            const form = tela.querySelector('form');
+            form.onsubmit = (ev) => {
+                ev.preventDefault();
+                const pin = document.getElementById('telaLoginPin').value;
+                if (!pin) return;
+                const btn = document.getElementById('telaLoginBtn'); btn.disabled = true; btn.textContent = 'Entrando...';
+                chamadaSessao({ acao: 'login', pin }, r => {
+                    btn.disabled = false; btn.textContent = 'Entrar';
+                    if (r && r.result === 'success' && r.token) {
+                        try { localStorage.setItem('finisf_token', r.token); localStorage.removeItem('finisf_pin'); } catch (e) {}
+                        recarregarPagina();
+                    } else {
+                        document.getElementById('telaLoginMsg').textContent = r ? (r.message || 'Não foi possível entrar.') : 'Sem conexão com o servidor.';
+                        document.getElementById('telaLoginPin').value = '';
+                    }
+                });
+            };
+            setTimeout(() => { const i = document.getElementById('telaLoginPin'); if (i) i.focus(); }, 50);
+        }
+        function iniciarSessao() {
+            if (meuToken) {
+                // confere se o token ainda vale (sem rede: segue em frente, a fila offline cuida)
+                chamadaSessao({ acao: 'ping', token: meuToken }, r => {
+                    if (r && r.code === 'auth') { try { localStorage.removeItem('finisf_token'); } catch (e) {} meuToken = ''; mostrarTelaLogin('Sua sessão expirou. Entre com o PIN.'); }
+                });
+                return;
+            }
+            if (meuPin) {
+                // migração: troca o PIN guardado por um token, sem pedir nada
+                chamadaSessao({ acao: 'login', ...authParam() }, r => {
+                    if (r && r.result === 'success' && r.token) {
+                        meuToken = r.token; meuPin = '';
+                        try { localStorage.setItem('finisf_token', r.token); localStorage.removeItem('finisf_pin'); } catch (e) {}
+                    } else if (r && (r.code === 'auth' || r.code === 'bloqueado')) {
+                        try { localStorage.removeItem('finisf_pin'); } catch (e) {} meuPin = '';
+                        mostrarTelaLogin(r.message);
+                    }
+                });
+                return;
+            }
+            mostrarTelaLogin('');
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciarSessao); else iniciarSessao();
 
         // ==========================================
         // 🔙 HISTÓRICO DE NAVEGAÇÃO E PERSISTÊNCIA DE ABA
@@ -1500,7 +1576,7 @@
             let fila = obterFila(); if (fila.length === 0) return;
             processandoFilaAtiva = true;
             const { _tentativas, ...item } = fila[0];
-            const p = new URLSearchParams({ pin: meuPin, ...item });
+            const p = new URLSearchParams({ ...authParam(), ...item });
             const script = document.createElement('script');
             const falhaDeRede = () => { script.remove(); liberarFila(); setTimeout(processarFilaOffline, 30000); };
             script.onerror = falhaDeRede;
@@ -1558,7 +1634,7 @@
             const limpar = () => { delete window[nomeCb]; script.remove(); };
             window[nomeCb] = function(r) { limpar(); if (minhaSeq !== seqConfiguracoes) return; window.processarConfiguracoes(r); };
             script.onerror = limpar;
-            script.src = WEB_APP_URL + "?callback=" + nomeCb + "&acao=puxarConfiguracoes&pin=" + meuPin + "&t=" + Date.now();
+            script.src = WEB_APP_URL + "?callback=" + nomeCb + "&acao=puxarConfiguracoes&" + authQS() + "&t=" + Date.now();
             document.body.appendChild(script);
         }
 
@@ -1912,7 +1988,7 @@
 
         function scriptRequest(params) {
             const script = document.createElement('script');
-            script.src = WEB_APP_URL + "?" + new URLSearchParams({ pin: meuPin, ...params }).toString() + "&callback=window.posSincMetaInvisivel";
+            script.src = WEB_APP_URL + "?" + new URLSearchParams({ ...authParam(), ...params }).toString() + "&callback=window.posSincMetaInvisivel";
             document.body.appendChild(script);
         }
         window.posSincMetaInvisivel = function(r) {};
@@ -2275,7 +2351,7 @@
                 window.__cfgPendente = novo;
                 const script = document.createElement('script');
                 script.onerror = () => { btn.disabled = false; btn.textContent = 'SALVAR'; alert('Não consegui falar com o servidor. Tente de novo.'); };
-                script.src = WEB_APP_URL + '?' + new URLSearchParams({ callback: 'posSalvarConfig', acao: 'salvarConfig', pin: meuPin, config: JSON.stringify(novo) }).toString();
+                script.src = WEB_APP_URL + '?' + new URLSearchParams({ callback: 'posSalvarConfig', acao: 'salvarConfig', ...authParam(), config: JSON.stringify(novo) }).toString();
                 document.body.appendChild(script);
             };
         }
@@ -2879,7 +2955,7 @@
                 : `Desarquivar "${nome}"? Ela volta para as telas e para os totais.`;
             if (arquivar && Math.abs(saldo) >= 0.01) msg += `\n\nATENÇÃO: o saldo atual dela é ${formatarBrl(saldo)}. Arquivar não zera esse valor; ele só deixa de aparecer nos totais.`;
             if (!confirm(msg)) return;
-            const params = { callback: 'posArquivarConta', acao: 'arquivarConta', pin: meuPin, nome: nome, arquivar: arquivar ? 'SIM' : 'NAO' };
+            const params = { callback: 'posArquivarConta', acao: 'arquivarConta', ...authParam(), nome: nome, arquivar: arquivar ? 'SIM' : 'NAO' };
             const script = document.createElement('script');
             script.onerror = () => alert('Não consegui falar com o servidor. Tente de novo.');
             script.src = WEB_APP_URL + '?' + new URLSearchParams(params).toString();
@@ -3122,7 +3198,7 @@
                 if (!conta) { alert('Escolha a conta de pagamento.'); return; }
                 const btn = modal.querySelector('#confirmarPagarFatura');
                 btn.disabled = true; btn.textContent = 'PAGANDO...';
-                const params = { callback: 'posPagarFatura', acao: 'pagarFatura', pin: meuPin, cartao: nomeCartao, contaOrigem: conta, mes: ym, valor: valor.toFixed(2), dataPagamento: dataIso, idCliente: idPagamento };
+                const params = { callback: 'posPagarFatura', acao: 'pagarFatura', ...authParam(), cartao: nomeCartao, contaOrigem: conta, mes: ym, valor: valor.toFixed(2), dataPagamento: dataIso, idCliente: idPagamento };
                 const script = document.createElement('script');
                 script.onerror = () => { btn.disabled = false; btn.textContent = 'CONFIRMAR PAGAMENTO'; alert('Não consegui falar com o servidor. Confira a conexão e tente de novo (não há risco de pagar duas vezes).'); };
                 script.src = WEB_APP_URL + '?' + new URLSearchParams(params).toString();
@@ -3618,7 +3694,7 @@
         }
 
         function enviarCategoriaSheets(payload) {
-            const params = { callback: 'posSalvarCategoria', acao: 'salvarCategoria', pin: meuPin, ...payload };
+            const params = { callback: 'posSalvarCategoria', acao: 'salvarCategoria', ...authParam(), ...payload };
             const script = document.createElement('script');
             script.src = WEB_APP_URL + '?' + new URLSearchParams(params).toString();
             document.body.appendChild(script);
@@ -3933,7 +4009,7 @@
             const limpar = () => { delete window[nomeCb]; script.remove(); };
             window[nomeCb] = function(r) { limpar(); if (minhaSeq !== seqExtrato) return; window.renderExt(r); };
             script.onerror = () => { limpar(); const b = document.getElementById('btnCarregarMaisSheets'); if (b) { b.disabled = false; b.textContent = "BUSCAR MAIS 150 LANÇAMENTOS ANTIGOS DO SHEETS"; } };
-            script.src = `${WEB_APP_URL}?callback=${nomeCb}&acao=puxarExtrato&offset=${offsetSheetsExtrato}&limite=150&pin=${meuPin}&t=${Date.now()}`;
+            script.src = `${WEB_APP_URL}?callback=${nomeCb}&acao=puxarExtrato&offset=${offsetSheetsExtrato}&limite=150&${authQS()}&t=${Date.now()}`;
             document.body.appendChild(script);
         }
 
@@ -3985,7 +4061,7 @@
                 }
             };
             script.onerror = limpar;
-            script.src = WEB_APP_URL + "?callback=" + nomeCb + "&acao=puxarPeriodo&meses=" + encodeURIComponent(janela.join(',')) + "&pin=" + meuPin + "&t=" + Date.now();
+            script.src = WEB_APP_URL + "?callback=" + nomeCb + "&acao=puxarPeriodo&meses=" + encodeURIComponent(janela.join(',')) + "&" + authQS() + "&t=" + Date.now();
             document.body.appendChild(script);
         }
 
@@ -4161,7 +4237,7 @@
 
         function excluirLinha(id) {
             if(!confirm("Deseja eliminar?") || !navigator.onLine) return;
-            const script = document.createElement('script'); script.src = WEB_APP_URL + "?callback=posExcluir&acao=excluir&pin=" + meuPin + "&idLinha=" + id;
+            const script = document.createElement('script'); script.src = WEB_APP_URL + "?callback=posExcluir&acao=excluir&" + authQS() + "&idLinha=" + id;
             document.body.appendChild(script);
         }
         window.posExcluir = function(r) { if(r.result === "success") { invalidarPeriodos(); puxarExtratoReal(true); sincronizarConfiguracoesPlanilha(); } else alert("Erro ao excluir: " + (r.message || "Tente novamente.")); }
@@ -4220,7 +4296,7 @@
                 const dataIso = dataBrParaIso(modal.querySelector('#editarData').value);
                 if (!dataIso) { alert('Data inválida. Use o formato DD/MM/AAAA.'); return; }
                 const btn = modal.querySelector('#salvarEditarTransacao'); btn.disabled = true; btn.textContent = 'SALVANDO...';
-                const params = { callback: 'posEditarTransacao', acao: 'editarLancamento', pin: meuPin, idLinha: id,
+                const params = { callback: 'posEditarTransacao', acao: 'editarLancamento', ...authParam(), idLinha: id,
                     descricao: modal.querySelector('#editarDescricao').value, valor: modal.querySelector('#editarValor').value,
                     dataGasto: dataIso, conta: modal.querySelector('#editarConta').value,
                     macro: modal.querySelector('#editarMacro').value, micro: modal.querySelector('#editarMicro').value,
@@ -4307,7 +4383,7 @@
                 btn.disabled = true;
                 btn.textContent = 'SALVANDO...';
                 const params = {
-                    callback: 'posEfetivar', acao: 'atualizarPendente', pin: meuPin, idLinha: id,
+                    callback: 'posEfetivar', acao: 'atualizarPendente', ...authParam(), idLinha: id,
                     descricao: modal.querySelector('#efetivarDescricao').value,
                     valor: modal.querySelector('#efetivarValor').value,
                     dataGasto: dataIso,
@@ -4545,7 +4621,7 @@
             };
             scriptEnv.onerror = falharEnvio;
             setTimeout(falharEnvio, 25000);
-            scriptEnv.src = WEB_APP_URL + "?callback=posEnv&pin=" + meuPin + "&" + new URLSearchParams(params).toString();
+            scriptEnv.src = WEB_APP_URL + "?callback=posEnv&" + authQS() + "&" + new URLSearchParams(params).toString();
             document.body.appendChild(scriptEnv);
         }
 
@@ -4665,7 +4741,7 @@
             window[nomeCb] = fim;
             script.onerror = () => fim({ result: 'error', message: 'Sem conexão com o servidor.' });
             setTimeout(() => fim({ result: 'error', message: 'O servidor demorou para responder. Confira se gravou antes de tentar de novo.' }), 25000);
-            script.src = WEB_APP_URL + '?' + new URLSearchParams({ pin: meuPin, ...params, callback: nomeCb, t: Date.now() }).toString();
+            script.src = WEB_APP_URL + '?' + new URLSearchParams({ ...authParam(), ...params, callback: nomeCb, t: Date.now() }).toString();
             document.body.appendChild(script);
         }
         function carregarProvisoes(aoTerminar) {
