@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v12.5</title>
+    <title>Finanças Ianne v12.6</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -158,7 +158,7 @@
         </nav>
 
         <div class="p-3 border-t border-areia-100 text-center">
-            <span class="text-[9px] font-mono text-areia-400">v12.5</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
+            <span class="text-[9px] font-mono text-areia-400">v12.6</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
         </div>
     </aside>
 
@@ -206,22 +206,21 @@
                     </div>
                 </div>
 
-                <!-- Patrimônio líquido -->
-                <div onclick="selecionarMenu('pagContas', 'Contas')" class="bg-areia-800 text-areia-50 p-5 rounded-2xl cursor-pointer">
-                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                        <div>
-                            <p class="text-[11px] font-medium uppercase text-areia-300 tracking-widest">Patrimônio líquido</p>
-                            <h2 id="dashPatrimonioLiquido" class="font-display text-2xl lg:text-3xl font-bold tracking-tight mt-1">R$ 0,00</h2>
-                            <p class="text-[10px] text-areia-400 mt-1">Tudo o que você tem, menos o que você deve</p>
-                            <p class="text-[10px] text-areia-300 mt-0.5">Rendimento no mês: <span id="patRendimentoMes">R$ 0,00</span></p>
+                <!-- Patrimônio líquido (discreto) -->
+                <div onclick="selecionarMenu('pagContas', 'Contas')" class="bg-white border border-areia-200/80 px-4 py-3 rounded-2xl cursor-pointer">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+                        <div class="flex items-baseline gap-3">
+                            <p class="text-[10px] font-medium uppercase text-areia-400 tracking-widest">Patrimônio líquido</p>
+                            <h2 id="dashPatrimonioLiquido" class="font-display text-sm font-semibold text-areia-600">R$ 0,00</h2>
+                            <p class="text-[10px] text-areia-400">Rendimento no mês: <span id="patRendimentoMes">R$ 0,00</span></p>
                         </div>
-                        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-x-6 gap-y-2 text-xs">
-                            <div><p class="text-areia-400 text-[10px] uppercase tracking-wider">Disponível agora</p><p id="patDisponivel" class="font-display font-bold">R$ 0,00</p></div>
-                            <div><p class="text-areia-400 text-[10px] uppercase tracking-wider">Provisões</p><p id="patProvisoes" class="font-display font-bold">R$ 0,00</p></div>
-                            <div><p class="text-areia-400 text-[10px] uppercase tracking-wider">Investimentos</p><p id="patInvestimentos" class="font-display font-bold">R$ 0,00</p></div>
-                            <div><p class="text-areia-400 text-[10px] uppercase tracking-wider">Poupança e patrimônio</p><p id="patPatrimonio" class="font-display font-bold">R$ 0,00</p></div>
-                            <div><p class="text-areia-400 text-[10px] uppercase tracking-wider">Faturas abertas</p><p id="patFaturas" class="font-display font-bold text-terracota-200">R$ 0,00</p></div>
-                            <div><p class="text-areia-400 text-[10px] uppercase tracking-wider">Dívidas</p><p id="patDividas" class="font-display font-bold text-terracota-200">R$ 0,00</p></div>
+                        <div class="grid grid-cols-3 xl:grid-cols-6 gap-x-5 gap-y-1.5">
+                            <div><p class="text-areia-400 text-[9px] uppercase tracking-wider">Disponível agora</p><p id="patDisponivel" class="font-display text-[11px] font-medium text-areia-600">R$ 0,00</p></div>
+                            <div><p class="text-areia-400 text-[9px] uppercase tracking-wider">Provisões</p><p id="patProvisoes" class="font-display text-[11px] font-medium text-areia-600">R$ 0,00</p></div>
+                            <div><p class="text-areia-400 text-[9px] uppercase tracking-wider">Investimentos</p><p id="patInvestimentos" class="font-display text-[11px] font-medium text-areia-600">R$ 0,00</p></div>
+                            <div><p class="text-areia-400 text-[9px] uppercase tracking-wider">Poupança e patrimônio</p><p id="patPatrimonio" class="font-display text-[11px] font-medium text-areia-600">R$ 0,00</p></div>
+                            <div><p class="text-areia-400 text-[9px] uppercase tracking-wider">Faturas abertas</p><p id="patFaturas" class="font-display text-[11px] font-medium text-terracota-500">R$ 0,00</p></div>
+                            <div><p class="text-areia-400 text-[9px] uppercase tracking-wider">Dívidas</p><p id="patDividas" class="font-display text-[11px] font-medium text-terracota-500">R$ 0,00</p></div>
                         </div>
                     </div>
                 </div>
@@ -469,13 +468,13 @@
                 </div>
 
                 <div id="blocoReais" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                    <div class="lg:col-span-12 bg-areia-800 text-areia-50 py-3.5 px-6 rounded-2xl flex flex-col lg:flex-row items-center justify-between gap-1 text-center lg:text-left">
+                    <div class="lg:col-span-12 bg-white border border-areia-200/80 py-2.5 px-4 rounded-2xl flex flex-col lg:flex-row items-center justify-between gap-1 text-center lg:text-left">
                         <div>
-                            <p class="text-[11px] font-medium uppercase text-areia-300 tracking-widest">Patrimônio Líquido</p>
+                            <p class="text-[10px] font-medium uppercase text-areia-400 tracking-widest">Patrimônio líquido</p>
                             <p class="text-[10px] text-areia-400 hidden lg:block mt-0.5">*Contas + Investimentos + Patrimônio, menos faturas abertas e dívidas</p>
                         </div>
                         <div class="lg:text-right">
-                            <h2 id="saldoGeralTotal" class="font-display text-2xl lg:text-3xl font-bold tracking-tight">R$ 0,00</h2>
+                            <h2 id="saldoGeralTotal" class="font-display text-sm font-semibold text-areia-600">R$ 0,00</h2>
                             <p class="text-[10px] text-areia-400 lg:hidden mt-0.5">*Contas + Investimentos + Patrimônio, menos faturas abertas e dívidas</p>
                         </div>
                     </div>
@@ -604,10 +603,6 @@
                             <option value="historico">Todo o histórico</option>
                             <option value="personalizado">Período personalizado</option>
                         </select>
-                        <select id="ordemDataExtrato" onchange="alterarOrdemDataExtrato(this.value)" title="Ordenar datas" class="px-3 py-2 rounded-full bg-white border border-areia-200 text-areia-700 text-[10px] font-bold uppercase tracking-wider">
-                            <option value="desc">Mais recentes no topo</option>
-                            <option value="asc">Mais antigas no topo</option>
-                        </select>
                     </div>
 
                     <div class="flex items-center space-x-2">
@@ -667,16 +662,16 @@
                     <div class="p-4 md:px-6 border-b border-areia-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                         <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-2 w-full lg:flex-1">
                             <select id="filtroContaExtrato" onchange="resgatarLimiteEDecorar(); filtrarExtrato(ultimoFiltroFluxo);" class="w-full min-w-0 p-2 border border-areia-200 rounded-xl text-[11px] font-semibold bg-areia-50 text-areia-800 focus:outline-none">
-                                <option value="TODAS">Todas as contas</option>
+                                <option value="TODAS">CONTAS</option>
                             </select>
                             <select id="filtroMacroExtrato" onchange="atualizarFiltroMicroExtrato(); resgatarLimiteEDecorar(); filtrarExtrato(ultimoFiltroFluxo);" class="w-full min-w-0 p-2 border border-areia-200 rounded-xl text-[11px] font-semibold bg-areia-50 text-areia-800 focus:outline-none">
-                                <option value="TODAS">Todas as categorias</option>
+                                <option value="TODAS">CATEGORIAS</option>
                             </select>
                             <select id="filtroMicroExtrato" onchange="resgatarLimiteEDecorar(); filtrarExtrato(ultimoFiltroFluxo);" class="w-full min-w-0 p-2 border border-areia-200 rounded-xl text-[11px] font-semibold bg-areia-50 text-areia-800 focus:outline-none">
-                                <option value="TODAS">Todas as subcategorias</option>
+                                <option value="TODAS">SUBCATEGORIAS</option>
                             </select>
                             <select id="filtroStatusExtrato" onchange="resgatarLimiteEDecorar(); filtrarExtrato(ultimoFiltroFluxo);" class="w-full min-w-0 p-2 border border-areia-200 rounded-xl text-[11px] font-semibold bg-areia-50 text-areia-800 focus:outline-none">
-                                <option value="TODOS">Todos os status</option>
+                                <option value="TODOS">STATUS</option>
                                 <option value="Pendente">Só pendentes</option>
                                 <option value="Efetivado">Só efetuadas</option>
                             </select>
@@ -685,7 +680,7 @@
                         </div>
 
                         <div class="flex items-center justify-center gap-2 flex-wrap">
-                        <button type="button" onclick="limparFiltrosExtrato()" class="px-3 py-1.5 rounded-full bg-white border border-areia-200 text-[10px] font-bold uppercase tracking-wider text-areia-600 hover:bg-areia-100 transition flex items-center space-x-1"><span class="material-icons text-sm">filter_alt_off</span><span>Limpar filtros</span></button>
+                        <button type="button" onclick="limparFiltrosExtrato()" title="Limpar filtros" aria-label="Limpar filtros" class="w-8 h-8 rounded-full bg-white border border-areia-200 flex items-center justify-center text-areia-500 hover:text-terracota-500 hover:bg-areia-100 transition shrink-0"><span class="material-icons text-base">filter_alt_off</span></button>
                         <button type="button" id="btnVoltarMesAtualExtrato" onclick="irParaMesAtualOrcamento()" class="hidden px-3 py-1.5 rounded-full bg-terracota-500 text-[10px] font-bold uppercase tracking-wider text-white hover:bg-terracota-600 transition">Mês atual</button>
                         <div id="wrapperSeletorMesExtrato" class="flex items-center justify-center">
                             <div class="inline-flex items-center border border-terracota-200 bg-terracota-50/40 rounded-full px-2 py-1 space-x-3">
@@ -753,10 +748,16 @@
                         </button>
                     </div>
 
-                    <button type="button" onclick="abrirNovoGastoCartao('')" class="inline-flex items-center space-x-1.5 bg-oliva-600 hover:bg-oliva-700 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xs transition self-start sm:self-auto">
+                    <div class="flex items-center gap-2 self-start sm:self-auto">
+                    <button type="button" onclick="abrirRecorrencias()" class="inline-flex items-center space-x-1.5 bg-white hover:bg-areia-100 border border-areia-200 text-areia-700 text-xs font-semibold px-4 py-2.5 rounded-full shadow-xs transition">
+                        <span class="material-icons text-base">event_repeat</span>
+                        <span>Recorrências</span>
+                    </button>
+                    <button type="button" onclick="abrirNovoGastoCartao('')" class="inline-flex items-center space-x-1.5 bg-oliva-600 hover:bg-oliva-700 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xs transition">
                         <span class="material-icons text-base">add</span>
                         <span>Nova Despesa no Cartão</span>
                     </button>
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -1134,9 +1135,9 @@
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciarSessao); else iniciarSessao();
 
         // ==========================================
-        // 📲 PWA: service worker + aviso de versão nova (v12.5)
+        // 📲 PWA: service worker + aviso de versão nova (v12.6)
         // ==========================================
-        const VERSAO_APP = '12.5';
+        const VERSAO_APP = '12.6';
         let ultimaChecagemVersao = Date.now();
         if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
             window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
@@ -1235,6 +1236,53 @@
                 const ehMesAtual = (mesSelecionadoGlobal === hoje.getMonth() && anoSelecionadoGlobal === hoje.getFullYear());
                 btnHoje.classList.toggle('hidden', ehMesAtual);
             }
+        }
+
+        // Troca o mês global para (mes, ano) e redesenha as telas
+        function aplicarMesGlobal(mes, ano) {
+            mesSelecionadoGlobal = mes;
+            anoSelecionadoGlobal = ano;
+            atualizarLabelsMesGlobal();
+            renderDashboardExecutivo();
+            renderSparklinesTaxaPatrimonio();
+            renderTelaCartoes();
+            filtrarExtrato(ultimoFiltroFluxo);
+            renderTelaRelatorios();
+            renderTelaOrcamentos();
+            if (typeof renderTelaProvisoes === 'function') renderTelaProvisoes();
+            if (typeof renderTelaFechamento === 'function') renderTelaFechamento();
+            garantirMesesCarregados();
+        }
+
+        // Cartões: ao abrir a página, mostra a fatura com o vencimento mais próximo (a partir de hoje).
+        // O mês só "salta" enquanto você está na página: ao sair, volta para onde estava (se você não mexeu no mês).
+        let cartoesMesOrigem = null; // { mes, ano, aplicadoMes, aplicadoAno }
+        function proximoVencimentoCartoes(hoje) {
+            const base = hoje || new Date();
+            const hoje0 = new Date(base.getFullYear(), base.getMonth(), base.getDate());
+            let melhor = null;
+            (bancoContas || []).filter(c => ehTipoCartao(c.tipo)).forEach(c => {
+                for (let k = -1; k <= 2; k++) {
+                    const d = new Date(base.getFullYear(), base.getMonth() + k, 1);
+                    const v = datasFatura(c.nome, d.getMonth(), d.getFullYear()).venc;
+                    if (v >= hoje0 && (!melhor || v < melhor)) melhor = v;
+                }
+            });
+            return melhor;
+        }
+        function entrarMesCartoes() {
+            const hj = new Date();
+            const noMesAtual = mesSelecionadoGlobal === hj.getMonth() && anoSelecionadoGlobal === hj.getFullYear();
+            if (!noMesAtual) return; // você já escolheu outro mês: respeita
+            const v = proximoVencimentoCartoes(hj);
+            if (!v || (v.getMonth() === mesSelecionadoGlobal && v.getFullYear() === anoSelecionadoGlobal)) return;
+            cartoesMesOrigem = { mes: mesSelecionadoGlobal, ano: anoSelecionadoGlobal, aplicadoMes: v.getMonth(), aplicadoAno: v.getFullYear() };
+            aplicarMesGlobal(v.getMonth(), v.getFullYear());
+        }
+        function sairMesCartoes() {
+            const o = cartoesMesOrigem; cartoesMesOrigem = null;
+            if (!o) return;
+            if (mesSelecionadoGlobal === o.aplicadoMes && anoSelecionadoGlobal === o.aplicadoAno) aplicarMesGlobal(o.mes, o.ano);
         }
 
         function irParaMesAtualOrcamento() {
@@ -1355,7 +1403,7 @@
                     if (nome && !micros.has(nome)) micros.set(nome, i.tipo === 'Receita' ? 'Receita · ' + nome : nome);
                 }
             });
-            select.innerHTML = '<option value="TODAS">Todas as subcategorias / categorias de receita</option>';
+            select.innerHTML = '<option value="TODAS">SUBCATEGORIAS</option>';
             [...micros.entries()].sort((a,b) => a[1].localeCompare(b[1], 'pt-BR')).forEach(([valor, rotulo]) => {
                 select.innerHTML += `<option value="${escaparHtmlModal(valor)}">${escaparHtmlModal(rotulo)}</option>`;
             });
@@ -1366,7 +1414,7 @@
             const conta = document.getElementById('filtroContaExtrato');
             if (conta) {
                 const anterior = conta.value;
-                conta.innerHTML = '<option value="TODAS">Todas as contas</option>';
+                conta.innerHTML = '<option value="TODAS">CONTAS</option>';
                 const contas = new Set([...(bancoContas || []), ...(bancoContasArquivadas || [])].map(c => c.nome).filter(Boolean));
                 obterTodosRegistrosUnificados().forEach(i => { if (i.conta) contas.add(i.conta); if (i.contaDestino) contas.add(i.contaDestino); });
                 [...contas].sort((a,b) => a.localeCompare(b, 'pt-BR')).forEach(c => conta.innerHTML += `<option value="${escaparHtmlModal(c)}">${escaparHtmlModal(c)}</option>`);
@@ -1375,7 +1423,7 @@
             const macro = document.getElementById('filtroMacroExtrato');
             if (macro) {
                 const anterior = macro.value;
-                macro.innerHTML = '<option value="TODAS">Todas as categorias</option>';
+                macro.innerHTML = '<option value="TODAS">CATEGORIAS</option>';
                 obterMacrosExtrato().forEach(m => macro.innerHTML += `<option value="${escaparHtmlModal(m)}">${escaparHtmlModal(m)}</option>`);
                 if ([...macro.options].some(o => o.value === anterior)) macro.value = anterior;
             }
@@ -3265,6 +3313,110 @@
             }
         };
 
+
+        // ==========================================
+        // 🔁 RECORRÊNCIAS (v12.6): lista dos gastos fixos mensais ainda por vir
+        // ==========================================
+        function listarRecorrencias() {
+            const series = {};
+            obterTodosRegistrosUnificados().forEach(i => {
+                const m = /^(.*)_R(\d+)$/.exec(String(i.id || ''));
+                if (!m || i.status !== 'Pendente') return;
+                const base = m[1], n = parseInt(m[2], 10);
+                const s = series[base] || (series[base] = { base, itens: [] });
+                s.itens.push({ n, item: i });
+            });
+            return Object.values(series).map(s => {
+                s.itens.sort((a, b) => a.n - b.n);
+                const p = s.itens[0].item;
+                const ref = i => (i.tipo === 'Cartão' ? (i.dataFatura || i.dataGasto) : i.dataGasto);
+                s.desc = String(p.descricao || '').trim();
+                s.valor = parseFloat(p.valor) || 0;
+                s.conta = p.conta || '';
+                s.tipo = p.tipo;
+                s.categoria = [p.macro, p.micro].filter(Boolean).join(' · ');
+                s.datas = s.itens.map(x => ({ n: x.n, dataBr: formatarDataExibicao(ref(x.item)) }));
+                return s;
+            }).sort((a, b) => a.conta.localeCompare(b.conta, 'pt-BR') || a.desc.localeCompare(b.desc, 'pt-BR'));
+        }
+
+        function abrirRecorrencias() {
+            const antigo = document.getElementById('modalRecorrencias'); if (antigo) antigo.remove();
+            const series = listarRecorrencias();
+            const modal = document.createElement('div');
+            modal.id = 'modalRecorrencias';
+            modal.className = 'fixed inset-0 z-[100] bg-black/50 flex items-center justify-center p-4';
+            const porConta = {};
+            series.forEach(s => { (porConta[s.conta || 'Sem conta'] = porConta[s.conta || 'Sem conta'] || []).push(s); });
+            const nomesContas = Object.keys(porConta);
+            let corpo;
+            if (!series.length) {
+                corpo = '<p class="text-xs text-areia-400 italic py-6 text-center">Nenhuma recorrência ativa. Ao lançar um gasto, toque em "FIXO MENSAL (12M)?" para criar uma.</p>';
+            } else {
+                corpo = nomesContas.map(conta => {
+                    const lista = porConta[conta];
+                    const totalMes = lista.reduce((a, s) => a + s.valor, 0);
+                    const linhas = lista.map(s => {
+                        const ult = s.datas[s.datas.length - 1].dataBr;
+                        const opts = s.datas.map(d => `<option value="${d.n}">${escaparHtmlModal(d.dataBr)}</option>`).join('');
+                        return `<div class="border border-areia-200 rounded-2xl p-3.5 space-y-2.5" data-base="${escaparHtmlModal(s.base)}">
+                            <div class="flex justify-between items-start gap-3">
+                                <div class="min-w-0">
+                                    <p class="text-sm font-bold text-areia-900 truncate">${escaparHtmlModal(s.desc)}</p>
+                                    <p class="text-[11px] text-areia-400">${escaparHtmlModal(s.categoria || '—')} · ${s.datas.length} ${s.datas.length === 1 ? 'mês' : 'meses'} restante${s.datas.length === 1 ? '' : 's'} (até ${escaparHtmlModal(ult)})</p>
+                                </div>
+                                <span class="font-display text-sm font-bold text-terracota-600 whitespace-nowrap">${fmtMoeda(s.valor)}<span class="text-[10px] font-medium text-areia-400">/mês</span></span>
+                            </div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <label class="text-[10px] font-bold uppercase text-areia-400">Apagar a partir de</label>
+                                <select class="rec-desde p-1.5 border border-areia-200 rounded-lg text-xs bg-areia-50">${opts}</select>
+                                <button type="button" class="rec-apagar ml-auto text-[10px] font-bold uppercase tracking-wider text-terracota-600 border border-terracota-200 hover:bg-terracota-50 px-3 py-1.5 rounded-full transition">Apagar daqui pra frente</button>
+                            </div>
+                        </div>`;
+                    }).join('');
+                    return `<div class="space-y-2"><div class="flex justify-between items-center"><h4 class="font-display text-xs font-bold uppercase tracking-widest text-areia-500">${escaparHtmlModal(conta)}</h4><span class="text-[11px] font-semibold text-areia-500">${fmtMoeda(totalMes)}/mês</span></div>${linhas}</div>`;
+                }).join('');
+            }
+            modal.innerHTML = `<div class="bg-white rounded-3xl shadow-2xl w-full max-w-xl max-h-[88vh] overflow-y-auto p-6 md:p-7 space-y-4" role="dialog" aria-modal="true">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-display text-lg font-bold text-areia-900">Recorrências</h3>
+                    <button type="button" id="fecharRecorrencias" class="text-areia-400 hover:text-areia-800 text-2xl" aria-label="Fechar">&times;</button>
+                </div>
+                <p class="text-xs text-areia-500">Gastos fixos mensais que ainda vão cair (cartões e contas). Só as ocorrências <strong>pendentes</strong> são apagadas; o que já foi efetuado fica. Para apagar um único mês, use a lixeira em Transações.</p>
+                ${corpo}
+            </div>`;
+            document.body.appendChild(modal);
+            const fechar = () => modal.remove();
+            modal.querySelector('#fecharRecorrencias').onclick = fechar;
+            modal.addEventListener('click', e => { if (e.target === modal) fechar(); });
+            modal.querySelectorAll('.rec-apagar').forEach(btn => {
+                btn.onclick = () => {
+                    const caixa = btn.closest('[data-base]');
+                    const base = caixa.dataset.base;
+                    const sel = caixa.querySelector('.rec-desde');
+                    const mesTxt = sel.options[sel.selectedIndex].text;
+                    if (!navigator.onLine) { alert('Você está sem conexão.'); return; }
+                    if (!confirm(`Apagar esta recorrência a partir de ${mesTxt}? As ocorrências já efetuadas ficam.`)) return;
+                    btn.disabled = true; btn.textContent = 'Apagando...';
+                    provEnviar({ acao: 'excluirRecorrencia', base, desde: sel.value }, r => {
+                        if (r && r.result === 'success') {
+                            invalidarPeriodos();
+                            const some = i => { const m = /^(.*)_R(\d+)$/.exec(String(i.id || '')); return m && m[1] === base && parseInt(m[2], 10) >= parseInt(sel.value, 10) && i.status === 'Pendente'; };
+                            pendentesGlobais = pendentesGlobais.filter(i => !some(i));
+                            listaExtratoGlobal = listaExtratoGlobal.filter(i => !some(i));
+                            try { localStorage.setItem('cache_pendentes', JSON.stringify(pendentesGlobais)); } catch (e) {}
+                            sincronizarConfiguracoesPlanilha();
+                            puxarExtratoReal(true);
+                            abrirRecorrencias();
+                            renderTelaCartoes();
+                        } else {
+                            btn.disabled = false; btn.textContent = 'Apagar daqui pra frente';
+                            alert('Não consegui apagar: ' + ((r && r.message) || 'tente de novo.'));
+                        }
+                    });
+                };
+            });
+        }
         let cartaoFaturaSelecionado = null;
         function selecionarCartaoFatura(nome) {
             cartaoFaturaSelecionado = (cartaoFaturaSelecionado === nome) ? null : nome;
@@ -3854,6 +4006,7 @@
                 if (historicoPaginas.length > 15) historicoPaginas.shift();
             }
 
+            if (paginaAtualObj && paginaAtualObj.id === 'pagCartoes' && id !== 'pagCartoes') sairMesCartoes();
             const tituloFinal = titulo || MAPA_TITULOS_PAGINAS[id] || 'Dashboard';
             paginaAtualObj = { id, titulo: tituloFinal };
             sessionStorage.setItem('aba_ativa_ianne', id);
@@ -3890,7 +4043,7 @@
             if(id === 'pagProvisoes') abrirPaginaProvisoes();
             if(id === 'pagFechamento') abrirPaginaFechamento();
             if(id === 'pagContas') renderTelaSaldos();
-            if(id === 'pagCartoes') { renderTelaCartoes(); puxarExtratoReal(true); }
+            if(id === 'pagCartoes') { entrarMesCartoes(); renderTelaCartoes(); puxarExtratoReal(true); }
             if(id === 'pagRelatorios') { renderTelaRelatorios(); puxarExtratoReal(true); }
             if(id === 'pagCategorias') renderTelaCategorias();
         }
@@ -4456,7 +4609,7 @@
 
         function atualizarBotoesOpcoes() {
             const podeParcelar = (fluxoAtual === 'Cartão' || fluxoAtual === 'Receita');
-            const podeRecorrer = (fluxoAtual === 'Despesa' || fluxoAtual === 'Receita');
+            const podeRecorrer = (fluxoAtual === 'Despesa' || fluxoAtual === 'Receita' || fluxoAtual === 'Cartão');
             const bP = document.getElementById('btnParcelado');
             const bR = document.getElementById('btnRecorrente');
             if (bP) {
@@ -4602,7 +4755,7 @@
             const vaiParcelar = isParcelado && podeParcelarAgora;
             const qtdParcelasEnviar = vaiParcelar ? parseInt(document.getElementById('numParcelas').value, 10) : 1;
             if (vaiParcelar && !(qtdParcelasEnviar >= 2 && qtdParcelasEnviar <= 60)) { alert("Informe de 2 a 60 parcelas."); return; }
-            const vaiRecorrer = isRecorrente && (fluxoAtual === 'Despesa' || fluxoAtual === 'Receita');
+            const vaiRecorrer = isRecorrente && (fluxoAtual === 'Despesa' || fluxoAtual === 'Receita' || fluxoAtual === 'Cartão');
 
             const btnExtrato = document.getElementById('btnSalvarExtrato');
             const btnOutro = document.getElementById('btnSalvarOutro');
