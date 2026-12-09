@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v12.9</title>
+    <title>Finanças Ianne v12.10</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -153,7 +153,7 @@
         </nav>
 
         <div class="p-3 border-t border-areia-100 text-center">
-            <span class="text-[9px] font-mono text-areia-400">v12.9</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
+            <span class="text-[9px] font-mono text-areia-400">v12.10</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
         </div>
     </aside>
 
@@ -820,24 +820,28 @@
             <section id="pagRelatorios" class="hidden space-y-5">
                 
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                    <div class="inline-flex bg-white p-1 rounded-full border border-areia-200 shadow-xs self-start">
-                        <button type="button" onclick="mudarModoRelatorio('despesas_cat')" id="rel_tab_despesas_cat" class="px-4 py-2 rounded-full text-xs font-semibold bg-terracota-500 text-white transition flex items-center space-x-1.5">
-                            <span class="material-icons text-sm">pie_chart</span>
+                    <div class="inline-flex max-w-full overflow-x-auto scrollbar-none bg-white p-1 rounded-full border border-areia-200 shadow-xs self-start">
+                        <button type="button" onclick="mudarModoRelatorio('despesas_cat')" id="rel_tab_despesas_cat" class="px-2.5 sm:px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap bg-terracota-500 text-white transition flex items-center space-x-1.5">
+                            <span class="material-icons text-sm max-sm:!hidden">pie_chart</span>
                             <span>Despesas</span>
                         </button>
-                        <button type="button" onclick="mudarModoRelatorio('receitas_cat')" id="rel_tab_receitas_cat" class="px-4 py-2 rounded-full text-xs font-semibold text-areia-500 hover:text-areia-800 transition flex items-center space-x-1.5">
-                            <span class="material-icons text-sm">trending_up</span>
+                        <button type="button" onclick="mudarModoRelatorio('receitas_cat')" id="rel_tab_receitas_cat" class="px-2.5 sm:px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap text-areia-500 hover:text-areia-800 transition flex items-center space-x-1.5">
+                            <span class="material-icons text-sm max-sm:!hidden">trending_up</span>
                             <span>Receitas</span>
                         </button>
-                        <button type="button" onclick="mudarModoRelatorio('evolucao_6m')" id="rel_tab_evolucao_6m" class="px-4 py-2 rounded-full text-xs font-semibold text-areia-500 hover:text-areia-800 transition flex items-center space-x-1.5">
-                            <span class="material-icons text-sm">bar_chart</span>
-                            <span>Evolução 6M</span>
+                        <button type="button" onclick="mudarModoRelatorio('evolucao_6m')" id="rel_tab_evolucao_6m" class="px-2.5 sm:px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap text-areia-500 hover:text-areia-800 transition flex items-center space-x-1.5">
+                            <span class="material-icons text-sm max-sm:!hidden">bar_chart</span>
+                            <span class="sm:hidden">6 meses</span><span class="hidden sm:inline">Evolução 6M</span>
+                        </button>
+                        <button type="button" onclick="mudarModoRelatorio('patrimonio')" id="rel_tab_patrimonio" class="px-2.5 sm:px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap text-areia-500 hover:text-areia-800 transition flex items-center space-x-1.5">
+                            <span class="material-icons text-sm max-sm:!hidden">show_chart</span>
+                            <span>Patrimônio</span>
                         </button>
                     </div>
 
-                    <div class="flex items-center space-x-2 self-start md:self-auto">
-                        <button type="button" onclick="baixarRelatorioCsv()" class="px-3.5 py-2 rounded-full bg-white border border-areia-200 text-xs font-semibold text-areia-700 hover:bg-areia-100 transition flex items-center space-x-1"><span class="material-icons text-sm">download</span><span>CSV do mês</span></button>
-                        <button type="button" onclick="abrirRelatorioImpressao()" class="px-3.5 py-2 rounded-full bg-terracota-500 text-white text-xs font-semibold hover:bg-terracota-600 transition flex items-center space-x-1"><span class="material-icons text-sm">picture_as_pdf</span><span>PDF do mês</span></button>
+                    <div class="flex flex-wrap items-center gap-2 self-start md:self-auto">
+                        <button type="button" onclick="baixarRelatorioCsv()" class="whitespace-nowrap px-3.5 py-2 rounded-full bg-white border border-areia-200 text-xs font-semibold text-areia-700 hover:bg-areia-100 transition flex items-center space-x-1"><span class="material-icons text-sm">download</span><span>CSV do mês</span></button>
+                        <button type="button" onclick="abrirRelatorioImpressao()" class="whitespace-nowrap px-3.5 py-2 rounded-full bg-terracota-500 text-white text-xs font-semibold hover:bg-terracota-600 transition flex items-center space-x-1"><span class="material-icons text-sm">picture_as_pdf</span><span>PDF do mês</span></button>
                         <select id="filtroStatusRelatorio" onchange="renderTelaRelatorios()" class="px-3.5 py-2 rounded-full bg-white border border-areia-200 text-xs font-semibold text-areia-700 outline-none">
                             <option value="TODOS">Efetuados + Pendentes</option>
                             <option value="Efetivado">Somente Efetuados</option>
@@ -848,7 +852,7 @@
                 <div class="bg-white p-6 md:p-8 rounded-2xl border border-areia-200/80 space-y-6">
                     
                     <div id="wrapperMesRelatorio" class="flex items-center justify-center">
-                        <div class="inline-flex items-center border border-terracota-200 bg-terracota-50/40 rounded-full px-3 py-1.5 space-x-4">
+                        <div id="pillMesRelatorio" class="inline-flex items-center border border-terracota-200 bg-terracota-50/40 rounded-full px-3 py-1.5 space-x-4">
                             <button type="button" onclick="mudarMesGlobal(-1)" class="w-6 h-6 rounded-full hover:bg-terracota-100 flex items-center justify-center text-terracota-600 transition">
                                 <span class="material-icons text-sm">chevron_left</span>
                             </button>
@@ -880,6 +884,17 @@
                                 <p class="text-xs text-areia-400 italic py-6 text-center">A processar lançamentos...</p>
                             </div>
                         </div>
+                    </div>
+
+                    <div id="viewPatrimonioRel" class="hidden space-y-6 pt-2">
+                        <div class="border-b border-areia-100 pb-3">
+                            <h3 class="font-display text-base font-bold text-areia-900">Evolução patrimonial</h3>
+                            <p class="text-xs text-areia-400">Patrimônio líquido guardado ao fim de cada mês, até o mês selecionado (últimos 12 meses)</p>
+                        </div>
+                        <div id="kpisPatrimonioRel" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+                        <div id="graficoPatrimonioRel" class="w-full"></div>
+                        <div id="tabelaPatrimonioRel" class="overflow-x-auto pt-2"></div>
+                        <p class="text-[10px] text-areia-400 leading-relaxed">Aportes e taxa de poupança seguem a mesma regra do Dashboard (transferências de contas de uso para contas de patrimônio ÷ receitas-base). A variação é calculada contra o mês imediatamente anterior que tem registro.</p>
                     </div>
 
                     <div id="viewBarras6M" class="hidden space-y-6 pt-2">
@@ -1100,7 +1115,7 @@
             </button>
             </div>
             <div class="mt-5 pt-4 border-t border-areia-100 flex items-center justify-between text-[11px] text-areia-400">
-                <span class="font-mono">v12.9</span>
+                <span class="font-mono">v12.10</span>
                 <div class="flex items-center gap-4">
                     <button type="button" onclick="atualizarAppAgora()" class="font-semibold text-areia-500 hover:text-terracota-500 underline">Atualizar app</button>
                     <button type="button" onclick="fecharMenuMobile(); sairDesteAparelho()" class="font-semibold text-areia-500 hover:text-terracota-500 underline">Sair deste aparelho</button>
@@ -1203,9 +1218,9 @@
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciarSessao); else iniciarSessao();
 
         // ==========================================
-        // 📲 PWA: service worker + aviso de versão nova (v12.9)
+        // 📲 PWA: service worker + aviso de versão nova (v12.10)
         // ==========================================
-        const VERSAO_APP = '12.9';
+        const VERSAO_APP = '12.10';
         let ultimaChecagemVersao = Date.now();
         if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
             window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
@@ -1453,7 +1468,7 @@
         }
 
         // ==========================================
-        // 🔎 FILTROS COM VÁRIAS OPÇÕES (v12.9)
+        // 🔎 FILTROS COM VÁRIAS OPÇÕES (v12.10)
         // Vazio = tudo. Marcar mais de uma = "qualquer uma destas".
         // ==========================================
         const filtrosExtrato = { conta: new Set(), macro: new Set(), micro: new Set(), status: new Set() };
@@ -2711,15 +2726,23 @@
 
         function mudarModoRelatorio(modo) {
             modoRelatorioAtual = modo;
-            ['despesas_cat', 'receitas_cat', 'evolucao_6m'].forEach(m => {
+            const verde = (modo === 'receitas_cat' || modo === 'patrimonio');
+            ['despesas_cat', 'receitas_cat', 'evolucao_6m', 'patrimonio'].forEach(m => {
                 const btn = document.getElementById('rel_tab_' + m);
                 if (!btn) return;
                 if (m === modo) {
-                    btn.className = "px-4 py-2 rounded-full text-xs font-semibold bg-terracota-500 text-white transition flex items-center space-x-1.5";
+                    btn.className = "px-2.5 sm:px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap " + (verde ? "bg-oliva-600" : "bg-terracota-500") + " text-white transition flex items-center space-x-1.5";
                 } else {
-                    btn.className = "px-4 py-2 rounded-full text-xs font-semibold text-areia-500 hover:text-areia-800 transition flex items-center space-x-1.5";
+                    btn.className = "px-2.5 sm:px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap text-areia-500 hover:text-areia-800 transition flex items-center space-x-1.5";
                 }
             });
+            const pill = document.getElementById('pillMesRelatorio');
+            if (pill) {
+                pill.className = "inline-flex items-center border rounded-full px-3 py-1.5 space-x-4 " + (verde ? "border-oliva-200 bg-oliva-50/60" : "border-terracota-200 bg-terracota-50/40");
+                pill.querySelectorAll('button').forEach(b => { b.className = "w-6 h-6 rounded-full flex items-center justify-center transition " + (verde ? "hover:bg-oliva-100 text-oliva-600" : "hover:bg-terracota-100 text-terracota-600"); });
+                const lbl = document.getElementById('labelMesGlobalRelatorios');
+                if (lbl) lbl.className = "font-display text-xs font-bold min-w-[130px] text-center " + (verde ? "text-oliva-600" : "text-terracota-600");
+            }
             renderTelaRelatorios();
         }
 
@@ -2802,7 +2825,17 @@
             const viewDonut = document.getElementById('viewDonutRelatorio');
             const viewBarras = document.getElementById('viewBarras6M');
             const wrapMes = document.getElementById('wrapperMesRelatorio');
+            const viewPat = document.getElementById('viewPatrimonioRel');
             if (!viewDonut || !viewBarras) return;
+
+            if (viewPat) viewPat.classList.toggle('hidden', modoRelatorioAtual !== 'patrimonio');
+            if (modoRelatorioAtual === 'patrimonio') {
+                viewDonut.classList.add('hidden');
+                viewBarras.classList.add('hidden');
+                if (wrapMes) wrapMes.classList.remove('hidden');
+                renderRelatorioPatrimonio();
+                return;
+            }
 
             if (modoRelatorioAtual === 'evolucao_6m') {
                 viewDonut.classList.add('hidden');
@@ -2880,7 +2913,7 @@
                 } else {
                     let offsetAcumulado = 0;
                     macrosOrdenadas.forEach((m, idx) => {
-                        const cor = PALETA_RELATORIOS[idx % PALETA_RELATORIOS.length];
+                        const cor = paletaRelatorioAtual()[idx % paletaRelatorioAtual().length];
                         const fracao = m.total / totalGeral;
                         const dashArray = `${fracao * circunferencia} ${circunferencia}`;
                         const dashOffset = -offsetAcumulado;
@@ -2903,7 +2936,7 @@
             const corValor = ehReceita ? 'text-oliva-600' : 'text-terracota-600';
 
             macrosOrdenadas.forEach((m, idx) => {
-                const cor = PALETA_RELATORIOS[idx % PALETA_RELATORIOS.length];
+                const cor = paletaRelatorioAtual()[idx % paletaRelatorioAtual().length];
                 const pctMacro = totalGeral > 0 ? ((m.total / totalGeral) * 100).toFixed(2) : '0.00';
 
                 const microsOrdenadas = Object.keys(m.micros)
@@ -2951,6 +2984,107 @@
                     </div>
                 `;
             });
+        }
+
+        const PALETA_RECEITAS = [
+            '#3F6650', '#6B9080', '#2F4B3A', '#8DB09E', '#4A725B',
+            '#A9C4B4', '#1F3A2C', '#5E8B73', '#C5D6CC', '#7FA38F'
+        ];
+        function paletaRelatorioAtual() { return modoRelatorioAtual === 'receitas_cat' ? PALETA_RECEITAS : PALETA_RELATORIOS; }
+
+        // aba "Patrimônio": valores guardados mês a mês (histórico gravado pelo Dashboard)
+        function dadosEvolucaoPatrimonial() {
+            const mapa = {};
+            Object.keys(historicoPatrimonioNuvem || {}).forEach(k => {
+                const kn = k.replace(/\s+/g, '').toLowerCase();
+                const ord = chaveMesParaOrdenacao(kn);
+                const v = parseFloat(historicoPatrimonioNuvem[k]);
+                if (ord > 0 && isFinite(v)) mapa[ord] = { ord, chave: kn, valor: v };
+            });
+            const limite = anoSelecionadoGlobal * 100 + mesSelecionadoGlobal;
+            const lista = Object.values(mapa).filter(x => x.ord <= limite).sort((a, b) => a.ord - b.ord);
+            const todas = lista.slice();
+            const janela = lista.slice(-12);
+            return janela.map(x => {
+                const ano = Math.floor(x.ord / 100), mes = x.ord % 100;
+                const idx = todas.findIndex(t => t.ord === x.ord);
+                const ant = idx > 0 ? todas[idx - 1] : null;
+                const mesAnt = new Date(ano, mes - 1, 1);
+                const consecutivo = ant && ant.ord === mesAnt.getFullYear() * 100 + mesAnt.getMonth();
+                const met = calcularTaxaPatrimonioMes(mes, ano);
+                return {
+                    ord: x.ord, mes, ano, valor: x.valor,
+                    label: `${NOMES_MESES_PT[mes].substring(0, 3)}/${String(ano).slice(-2)}`,
+                    labelCompleta: `${NOMES_MESES_PT[mes]} ${ano}`,
+                    variacao: consecutivo ? x.valor - ant.valor : null,
+                    variacaoPct: consecutivo && ant.valor > 0 ? ((x.valor - ant.valor) / ant.valor) * 100 : null,
+                    aportes: met.aportesPatrimonio, taxa: met.taxaPct, receitas: met.receitasMes
+                };
+            });
+        }
+
+        function fmtVariacao(v) { return v === null ? '—' : ((v > 0 ? '+ ' : (v < 0 ? '- ' : '')) + fmtMoeda(Math.abs(v))); }
+        function fmtVariacaoPct(v) { return v === null ? '—' : ((v > 0 ? '+' : (v < 0 ? '-' : '')) + Math.abs(v).toFixed(1).replace('.', ',') + '%'); }
+        function corVariacao(v) { return v === null ? 'text-areia-400' : (v > 0 ? 'text-oliva-600' : (v < 0 ? 'text-terracota-600' : 'text-areia-500')); }
+
+        function renderRelatorioPatrimonio() {
+            const kpis = document.getElementById('kpisPatrimonioRel');
+            const graf = document.getElementById('graficoPatrimonioRel');
+            const tab = document.getElementById('tabelaPatrimonioRel');
+            if (!kpis || !graf || !tab) return;
+            const d = dadosEvolucaoPatrimonial();
+            if (!d.length) {
+                kpis.innerHTML = ''; graf.innerHTML = '';
+                tab.innerHTML = '<p class="text-xs text-areia-400 italic py-8 text-center">Ainda não há histórico de patrimônio até este mês. Ele é guardado automaticamente cada vez que você abre o Dashboard.</p>';
+                return;
+            }
+            const ultimo = d[d.length - 1], primeiro = d[0];
+            const cresc = d.length > 1 ? ultimo.valor - primeiro.valor : null;
+            const crescPct = d.length > 1 && primeiro.valor > 0 ? (cresc / primeiro.valor) * 100 : null;
+            const pcts = d.map(x => x.variacaoPct).filter(x => x !== null);
+            const mediaPct = pcts.length ? pcts.reduce((a, b) => a + b, 0) / pcts.length : null;
+            const aportesTot = d.reduce((s, x) => s + x.aportes, 0);
+            const card = (tit, val, sub, cor) => `<div class="bg-areia-50 border border-areia-100 rounded-xl p-3.5"><p class="text-[10px] font-bold uppercase tracking-wider text-areia-400">${tit}</p><p class="font-display text-base font-bold ${cor || 'text-areia-900'} whitespace-nowrap mt-1">${val}</p><p class="text-[10px] text-areia-400 mt-0.5">${sub}</p></div>`;
+            kpis.innerHTML =
+                card('Patrimônio em ' + ultimo.label, fmtMoeda(ultimo.valor), 'último registro do período') +
+                card('Crescimento no período', fmtVariacao(cresc), cresc === null ? 'precisa de 2 meses' : fmtVariacaoPct(crescPct) + ' desde ' + primeiro.label, corVariacao(cresc)) +
+                card('Média mensal', fmtVariacaoPct(mediaPct), 'variação média entre meses', corVariacao(mediaPct)) +
+                card('Aportes no período', fmtMoeda(aportesTot), 'em contas de patrimônio', aportesTot > 0 ? 'text-oliva-600' : 'text-areia-900');
+
+            // gráfico de linha (SVG)
+            const W = Math.max(300, Math.round(graf.clientWidth || 640)), H = 220, pl = 14, pr = 14, pt = 26, pb = 30;
+            const vals = d.map(x => x.valor);
+            let mn = Math.min(...vals), mx = Math.max(...vals);
+            if (mx === mn) { mx = mx + 1; mn = Math.max(0, mn - 1); }
+            const folga = (mx - mn) * 0.12; mn = Math.max(0, mn - folga); mx = mx + folga;
+            const px = i => d.length === 1 ? W / 2 : pl + (i * (W - pl - pr)) / (d.length - 1);
+            const py = v => pt + (1 - (v - mn) / (mx - mn)) * (H - pt - pb);
+            const pts = d.map((x, i) => `${px(i).toFixed(1)},${py(x.valor).toFixed(1)}`);
+            const area = d.length > 1 ? `<polygon points="${pts[0].split(',')[0]},${H - pb} ${pts.join(' ')} ${pts[pts.length - 1].split(',')[0]},${H - pb}" fill="#4A725B" fill-opacity="0.10"></polygon>` : '';
+            const linha = d.length > 1 ? `<polyline points="${pts.join(' ')}" fill="none" stroke="#4A725B" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"></polyline>` : '';
+            const passoRot = Math.max(1, Math.ceil((d.length * 48) / W));
+            const bolas = d.map((x, i) => {
+                const mostrarVal = (i === d.length - 1) || (i === 0) || (W >= 560 && d.length <= 6);
+                const ancora = i === 0 ? 'start' : (i === d.length - 1 ? 'end' : 'middle');
+                return `<circle cx="${px(i).toFixed(1)}" cy="${py(x.valor).toFixed(1)}" r="4" fill="#fff" stroke="#4A725B" stroke-width="2"><title>${x.labelCompleta}: ${fmtMoeda(x.valor)}</title></circle>` +
+                    (mostrarVal ? `<text x="${px(i).toFixed(1)}" y="${(py(x.valor) - 10).toFixed(1)}" text-anchor="${ancora}" font-size="11" font-weight="700" fill="#292524">${fmtMoedaInt(x.valor)}</text>` : '') +
+                    (((d.length - 1 - i) % passoRot === 0) ? `<text x="${px(i).toFixed(1)}" y="${H - 8}" text-anchor="${ancora}" font-size="10" font-weight="700" fill="#78716C">${x.label.toUpperCase()}</text>` : '');
+            }).join('');
+            graf.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="Evolução do patrimônio"><line x1="${pl}" y1="${H - pb}" x2="${W - pr}" y2="${H - pb}" stroke="#E8E2D9"></line>${area}${linha}${bolas}</svg>`;
+
+            let linhas = '';
+            d.slice().reverse().forEach(x => {
+                const taxaTxt = x.receitas > 0 ? x.taxa.toFixed(1).replace('.', ',') + '% da renda' : '—';
+                linhas += `<tr class="border-b border-areia-100 align-top">
+                    <td class="py-2.5 px-2 sm:px-3 font-semibold text-areia-800 whitespace-nowrap">${x.label}</td>
+                    <td class="py-2.5 px-2 sm:px-3 text-right font-display font-bold text-areia-900 whitespace-nowrap">${fmtMoeda(x.valor)}</td>
+                    <td class="py-2.5 px-2 sm:px-3 text-right font-display font-semibold whitespace-nowrap ${corVariacao(x.variacao)}">${fmtVariacao(x.variacao)}<div class="text-[10px] font-medium">${fmtVariacaoPct(x.variacaoPct)}</div></td>
+                    <td class="py-2.5 px-2 sm:px-3 text-right font-display font-semibold whitespace-nowrap ${x.aportes > 0 ? 'text-oliva-600' : 'text-areia-500'}">${fmtMoeda(x.aportes)}<div class="text-[10px] font-medium text-areia-400">${taxaTxt}</div></td>
+                </tr>`;
+            });
+            tab.innerHTML = `<table class="w-full text-left text-[11px] sm:text-xs"><thead><tr class="text-[10px] font-bold uppercase text-areia-400 border-b border-areia-200">
+                <th class="py-2 px-2 sm:px-3">Mês</th><th class="py-2 px-2 sm:px-3 text-right">Patrimônio</th><th class="py-2 px-2 sm:px-3 text-right">Variação</th><th class="py-2 px-2 sm:px-3 text-right">Aportes</th>
+                </tr></thead><tbody>${linhas}</tbody></table>`;
         }
 
         function renderRelatorioEvolucao6M() {
@@ -3443,7 +3577,7 @@
 
 
         // ==========================================
-        // 🔁 RECORRÊNCIAS (v12.9): lista dos gastos fixos mensais ainda por vir
+        // 🔁 RECORRÊNCIAS (v12.10): lista dos gastos fixos mensais ainda por vir
         // ==========================================
         function listarRecorrencias() {
             const series = {};
@@ -4122,7 +4256,7 @@
 
 
         // ==========================================
-        // 📱 MENU COMPLETO NO CELULAR (v12.9)
+        // 📱 MENU COMPLETO NO CELULAR (v12.10)
         // ==========================================
         function abrirMenuMobile() {
             const m = document.getElementById('menuMobile'); if (!m) return;
@@ -4635,7 +4769,7 @@
 
 
         // ==========================================
-        // 💳 VISÃO CONSOLIDADA DO CARTÃO + ✅ SELEÇÃO EM LOTE (v12.9)
+        // 💳 VISÃO CONSOLIDADA DO CARTÃO + ✅ SELEÇÃO EM LOTE (v12.10)
         // ==========================================
         function atualizarBotoesVisaoExtrato() {
             const on = 'px-3 py-1.5 rounded-full transition bg-terracota-500 text-white';
