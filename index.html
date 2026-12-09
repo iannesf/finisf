@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v12.0</title>
+    <title>Finanças Ianne v12.1</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -155,7 +155,7 @@
         </nav>
 
         <div class="p-3 border-t border-areia-100 text-center">
-            <span class="text-[9px] font-mono text-areia-400">v12.0</span>
+            <span class="text-[9px] font-mono text-areia-400">v12.1</span>
         </div>
     </aside>
 
@@ -1582,7 +1582,7 @@
                 }
                 
                 { const pf = document.getElementById('pagFechamento'); if (pf && !pf.classList.contains('hidden') && typeof renderTelaFechamento === 'function') setTimeout(renderTelaFechamento, 50); }
-                if (!provCarregadoSessao) { provCarregadoSessao = true; setTimeout(() => carregarProvisoes(), 400); }
+                if (!provCarregadoSessao) { provCarregadoSessao = true; setTimeout(() => carregarProvisoes(), 400); setTimeout(() => carregarFechamentos(() => verificarLembreteFechamento()), 900); }
                 if (r.config && typeof r.config === 'object') {
                     configApp = Object.assign({}, CONFIG_PADRAO, r.config);
                     try { localStorage.setItem('cache_config_app', JSON.stringify(configApp)); } catch (e) {}
@@ -4963,6 +4963,34 @@
                 if (aoTerminar) aoTerminar(!!(r && r.result === 'success'));
             });
         }
+        // Lembrete: do dia 1 ao 10, se o mês anterior ainda não foi fechado, avisa uma vez por dia ao abrir o app
+        function verificarLembreteFechamento() {
+            const hoje = new Date();
+            if (hoje.getDate() > 10) return;
+            const ant = new Date(hoje.getFullYear(), hoje.getMonth() - 1, 1);
+            const ym = ant.getFullYear() + '-' + provPad(ant.getMonth() + 1);
+            if (fechStatusDoMes(ym)) return;
+            const chave = obterDataHojeIsoLocal();
+            try { if (localStorage.getItem('fech_lembrete_dia') === chave) return; localStorage.setItem('fech_lembrete_dia', chave); } catch (e) {}
+            if (document.getElementById('modalLembreteFech')) return;
+            const modal = document.createElement('div');
+            modal.id = 'modalLembreteFech'; modal.className = 'fixed inset-0 z-[100] bg-black/50 flex items-center justify-center p-4';
+            modal.innerHTML = `<div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm p-6 space-y-4 text-center" role="dialog" aria-modal="true">
+                <span class="material-icons text-4xl text-terracota-500">fact_check</span>
+                <h3 class="font-display text-lg font-bold text-areia-900">Hora do fechamento mensal</h3>
+                <p class="text-xs text-areia-500">O mês de <strong>${NOMES_MESES_PT[ant.getMonth()]}</strong> ainda não foi fechado. Confira os saldos, resolva as pendências e distribua o aporte das provisões.</p>
+                <div class="flex flex-col gap-2"><button type="button" data-fazer class="w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider text-white bg-terracota-500 hover:bg-terracota-600">Fazer agora</button><button type="button" data-depois class="w-full py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider text-areia-500 hover:bg-areia-50">Depois</button></div></div>`;
+            document.body.appendChild(modal);
+            modal.querySelector('[data-depois]').onclick = () => modal.remove();
+            modal.querySelector('[data-fazer]').onclick = () => {
+                modal.remove();
+                let delta = (ant.getFullYear() * 12 + ant.getMonth()) - (anoSelecionadoGlobal * 12 + mesSelecionadoGlobal);
+                const passo = delta > 0 ? 1 : -1;
+                while (delta !== 0) { mudarMesGlobal(passo); delta -= passo; }
+                selecionarMenu('pagFechamento', 'Fechamento do Mês');
+            };
+        }
+
         function abrirPaginaFechamento() {
             renderTelaFechamento(); carregarFechamentos(); carregarProvisoes(); puxarExtratoReal(true);
         }
