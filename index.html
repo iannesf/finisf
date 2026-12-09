@@ -3,12 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v12.3</title>
+    <title>Finanças Ianne v12.4</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Finanças">
+    <meta name="theme-color" content="#C2593F">
+    <link rel="manifest" href="manifest.webmanifest">
 
     <!-- Fontes Contemporâneas: DM Sans & Outfit -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -155,7 +158,7 @@
         </nav>
 
         <div class="p-3 border-t border-areia-100 text-center">
-            <span class="text-[9px] font-mono text-areia-400">v12.3</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
+            <span class="text-[9px] font-mono text-areia-400">v12.4</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
         </div>
     </aside>
 
@@ -1129,6 +1132,40 @@
             mostrarTelaLogin('');
         }
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciarSessao); else iniciarSessao();
+
+        // ==========================================
+        // 📲 PWA: service worker + aviso de versão nova (v12.4)
+        // ==========================================
+        const VERSAO_APP = '12.4';
+        let ultimaChecagemVersao = Date.now();
+        if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+            window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+        }
+        function mostrarAvisoVersaoNova() {
+            if (document.getElementById('avisoVersaoNova')) return;
+            const av = document.createElement('div');
+            av.id = 'avisoVersaoNova';
+            av.className = 'fixed left-3 right-3 bottom-20 md:bottom-5 md:left-auto md:right-5 md:w-80 z-[150] bg-areia-800 text-areia-50 rounded-2xl shadow-2xl p-4 flex items-center justify-between gap-3';
+            av.innerHTML = '<span class="text-xs font-semibold">Há uma versão nova do app.</span><span class="flex items-center space-x-2 shrink-0"><button type="button" data-depois class="text-[11px] text-areia-300 hover:text-white">Depois</button><button type="button" data-atualizar class="px-3 py-1.5 rounded-lg bg-terracota-500 hover:bg-terracota-600 text-white text-[11px] font-bold uppercase tracking-wider">Atualizar</button></span>';
+            document.body.appendChild(av);
+            av.querySelector('[data-depois]').onclick = () => av.remove();
+            av.querySelector('[data-atualizar]').onclick = () => { recarregarPagina(); };
+        }
+        // Compara a versão que está rodando com a do servidor (o app aberto em segundo plano no celular não se atualiza sozinho)
+        function verificarVersaoNova() {
+            if (!navigator.onLine || !window.fetch) return;
+            ultimaChecagemVersao = Date.now();
+            fetch('index.html?vcheck=' + Date.now(), { cache: 'no-store' })
+                .then(r => r.ok ? r.text() : '')
+                .then(txt => {
+                    const m = /<title>[^<]*?v(\d+(?:\.\d+)*)\s*<\/title>/.exec(txt || '');
+                    if (m && m[1] !== VERSAO_APP) mostrarAvisoVersaoNova();
+                }).catch(() => {});
+        }
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && Date.now() - ultimaChecagemVersao > 30 * 60 * 1000) verificarVersaoNova();
+        });
+        window.addEventListener('load', () => setTimeout(verificarVersaoNova, 4000));
 
         // ==========================================
         // 🔙 HISTÓRICO DE NAVEGAÇÃO E PERSISTÊNCIA DE ABA
