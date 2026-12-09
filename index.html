@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v12.4</title>
+    <title>Finanças Ianne v12.5</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -158,7 +158,7 @@
         </nav>
 
         <div class="p-3 border-t border-areia-100 text-center">
-            <span class="text-[9px] font-mono text-areia-400">v12.4</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
+            <span class="text-[9px] font-mono text-areia-400">v12.5</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
         </div>
     </aside>
 
@@ -1134,9 +1134,9 @@
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciarSessao); else iniciarSessao();
 
         // ==========================================
-        // 📲 PWA: service worker + aviso de versão nova (v12.4)
+        // 📲 PWA: service worker + aviso de versão nova (v12.5)
         // ==========================================
-        const VERSAO_APP = '12.4';
+        const VERSAO_APP = '12.5';
         let ultimaChecagemVersao = Date.now();
         if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
             window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
@@ -1676,7 +1676,14 @@
         }
 
         window.processarConfiguracoes = function(r) {
-            if(r.result === "error" && r.message && r.message.indexOf("Acesso negado") !== -1) { localStorage.removeItem('finisf_pin'); alert("PIN incorreto! Seus dados salvos neste aparelho foram preservados. Informe o PIN novamente."); location.reload(); return; }
+            if(r.result === "error" && (r.code === 'auth' || r.code === 'bloqueado' || (r.message && r.message.indexOf("Acesso negado") !== -1))) {
+                // sem credencial válida: mostra a tela de entrada (sem alerta, sem recarregar) e mantém os dados salvos
+                try { localStorage.removeItem('finisf_pin'); } catch (e) {}
+                if (meuToken && r.code === 'auth') { try { localStorage.removeItem('finisf_token'); } catch (e) {} meuToken = ''; }
+                meuPin = '';
+                mostrarTelaLogin(r.code === 'auth' && !meuToken && !document.getElementById('telaLogin') ? 'Sua sessão expirou. Entre com o PIN.' : (r.code === 'bloqueado' ? r.message : ''));
+                return;
+            }
             if(r.result === "success") {
                 const status = document.getElementById('statusApp');
                 if (status) { status.textContent = "ON"; status.className = "text-[10px] bg-oliva-100 text-oliva-700 border border-oliva-200 px-2.5 py-0.5 rounded-full font-semibold tracking-wider"; }
