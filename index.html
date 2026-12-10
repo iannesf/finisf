@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v12.11</title>
+    <title>Finanças Ianne v12.12</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -99,7 +99,7 @@
                 <span class="sidebar-label hidden font-display font-bold text-base text-areia-900 truncate">Finanças Ianne</span>
             </div>
 
-            <button type="button" onclick="selecionarMenu('pagLancamento', 'Novo Lançamento')" id="side_pagLancamento" title="Novo Lançamento" class="w-12 h-12 bg-terracota-500 hover:bg-terracota-600 text-white rounded-full flex items-center justify-center shadow-md active:scale-95 transition-all shrink-0">
+            <button type="button" onclick="abrirMenuNovo(event)" id="side_pagLancamento" title="Novo Lançamento" class="w-12 h-12 bg-terracota-500 hover:bg-terracota-600 text-white rounded-full flex items-center justify-center shadow-md active:scale-95 transition-all shrink-0">
                 <span class="material-icons text-2xl">add</span>
                 <span class="sidebar-label hidden text-xs font-semibold ml-2">Novo Lançamento</span>
             </button>
@@ -153,7 +153,7 @@
         </nav>
 
         <div class="p-3 border-t border-areia-100 text-center">
-            <span class="text-[9px] font-mono text-areia-400">v12.11</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
+            <span class="text-[9px] font-mono text-areia-400">v12.12</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
         </div>
     </aside>
 
@@ -368,8 +368,12 @@
             <!-- 2. PÁGINA NOVO LANÇAMENTO                  -->
             <!-- ========================================== -->
             <section id="pagLancamento" class="hidden space-y-4">
-                <div class="max-w-3xl mx-auto bg-white p-5 md:p-7 rounded-2xl border border-areia-200/80 space-y-5">
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+                <div id="cartaoLancamento" class="max-w-3xl mx-auto bg-white p-5 md:p-7 rounded-2xl border border-areia-200/80 space-y-5">
+                    <div id="lancPopupHeader" class="hidden items-center justify-between">
+                        <h2 id="lancPopupTitulo" class="font-display text-xl font-bold text-areia-900">Nova Despesa</h2>
+                        <button type="button" onclick="fecharLancamentoPopup()" aria-label="Fechar" class="material-icons text-areia-400 hover:text-areia-700 transition">close</button>
+                    </div>
+                    <div id="gridFluxos" class="grid grid-cols-2 md:grid-cols-4 gap-2">
                         <button type="button" id="fluxo_despesa" onclick="setFluxo('Despesa')" class="py-2.5 rounded-xl font-semibold text-xs bg-terracota-500 text-white transition">Despesa</button>
                         <button type="button" id="fluxo_receita" onclick="setFluxo('Receita')" class="py-2.5 rounded-xl font-semibold text-xs bg-areia-100 text-areia-500 border border-areia-200 transition">Receita</button>
                         <button type="button" id="fluxo_cartao" onclick="setFluxo('Cartão')" class="py-2.5 rounded-xl font-semibold text-xs bg-areia-100 text-areia-500 border border-areia-200 transition">Cartão Crédito</button>
@@ -396,11 +400,25 @@
                         <div id="blocoOpcoesAvancadas" class="space-y-2">
                             <div class="grid grid-cols-2 gap-2">
                                 <button type="button" id="btnParcelado" onclick="toggleParcelado()" class="hidden py-2 border border-areia-200 rounded-xl text-[10px] font-bold text-areia-500 bg-areia-50 uppercase tracking-wider">PARCELAR COMPRA?</button>
-                                <button type="button" id="btnRecorrente" onclick="toggleRecorrente()" class="hidden py-2 border border-areia-200 rounded-xl text-[10px] font-bold text-areia-500 bg-areia-50 uppercase tracking-wider">FIXO MENSAL (12M)?</button>
+                                <button type="button" id="btnRecorrente" onclick="toggleRecorrente()" class="hidden py-2 border border-areia-200 rounded-xl text-[10px] font-bold text-areia-500 bg-areia-50 uppercase tracking-wider">REPETIR?</button>
                             </div>
                             <div id="wrapperNumeroParcelas" class="hidden">
                                 <label class="block text-[11px] font-bold text-areia-400 uppercase tracking-wider mb-1">Quantas parcelas? (de 2 a 60)</label>
                                 <input type="number" id="numParcelas" min="2" max="60" step="1" value="2" inputmode="numeric" class="w-full p-3 border border-ocre-200 rounded-xl text-sm font-semibold bg-ocre-50 text-ocre-600 focus:outline-none" oninput="calcularPreviaParcela()">
+                            </div>
+                        </div>
+                        <div id="wrapperRepeticao" class="hidden grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[11px] font-bold text-areia-400 uppercase tracking-wider mb-1">Repetir quantas vezes? (de 2 a 60)</label>
+                                <input type="number" id="numRepeticoes" min="2" max="60" step="1" value="12" inputmode="numeric" oninput="calcularPreviaParcela()" class="w-full p-3 border border-oliva-200 rounded-xl text-sm font-semibold bg-oliva-50 text-oliva-700 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-areia-400 uppercase tracking-wider mb-1">A cada</label>
+                                <select id="periodoRepeticao" onchange="calcularPreviaParcela()" class="w-full p-3 border border-oliva-200 rounded-xl text-sm font-semibold bg-oliva-50 text-oliva-700 focus:outline-none">
+                                    <option value="MES">Mês</option>
+                                    <option value="SEMANA">Semana</option>
+                                    <option value="ANO">Ano</option>
+                                </select>
                             </div>
                         </div>
                         <p id="previewParcelamento" class="hidden text-[11px] text-ocre-600 font-semibold bg-ocre-50 p-2.5 rounded-xl border border-ocre-200"></p>
@@ -1052,7 +1070,7 @@
                 <span class="text-[9px] font-semibold mt-1">Contas</span>
             </button>
             <div class="absolute left-1/2 -translate-x-1/2 -top-6">
-                <button onclick="selecionarMenu('pagLancamento', 'Novo Lançamento')" id="nav_pagLancamento" class="w-15 h-15 p-3.5 bg-terracota-500 hover:bg-terracota-600 text-white rounded-full flex items-center justify-center shadow-lg border-4 border-areia-50 active:scale-90 transition">
+                <button type="button" onclick="abrirMenuNovo(event)" id="nav_pagLancamento" class="w-15 h-15 p-3.5 bg-terracota-500 hover:bg-terracota-600 text-white rounded-full flex items-center justify-center shadow-lg border-4 border-areia-50 active:scale-90 transition">
                     <span class="material-icons text-3xl">add</span>
                 </button>
             </div>
@@ -1115,7 +1133,7 @@
             </button>
             </div>
             <div class="mt-5 pt-4 border-t border-areia-100 flex items-center justify-between text-[11px] text-areia-400">
-                <span class="font-mono">v12.11</span>
+                <span class="font-mono">v12.12</span>
                 <div class="flex items-center gap-4">
                     <button type="button" onclick="atualizarAppAgora()" class="font-semibold text-areia-500 hover:text-terracota-500 underline">Atualizar app</button>
                     <button type="button" onclick="fecharMenuMobile(); sairDesteAparelho()" class="font-semibold text-areia-500 hover:text-terracota-500 underline">Sair deste aparelho</button>
@@ -1218,9 +1236,9 @@
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciarSessao); else iniciarSessao();
 
         // ==========================================
-        // 📲 PWA: service worker + aviso de versão nova (v12.11)
+        // 📲 PWA: service worker + aviso de versão nova (v12.12)
         // ==========================================
-        const VERSAO_APP = '12.11';
+        const VERSAO_APP = '12.12';
         let ultimaChecagemVersao = Date.now();
         if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
             window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
@@ -1468,7 +1486,7 @@
         }
 
         // ==========================================
-        // 🔎 FILTROS COM VÁRIAS OPÇÕES (v12.11)
+        // 🔎 FILTROS COM VÁRIAS OPÇÕES (v12.12)
         // Vazio = tudo. Marcar mais de uma = "qualquer uma destas".
         // ==========================================
         const filtrosExtrato = { conta: new Set(), macro: new Set(), micro: new Set(), status: new Set() };
@@ -3416,7 +3434,8 @@
                     metaBadge = `<span class="text-[9px] text-oliva-700 bg-oliva-50 border border-oliva-200 px-1.5 py-0.5 rounded ml-1.5 font-semibold">${pctMeta}% da meta</span>`;
                 }
                 
-                div.innerHTML = `<div class="flex items-center space-x-3"><span class="material-icons ${corIcone} text-xl">${icone}</span><div><p class="text-xs font-semibold text-areia-800 leading-tight flex items-center">${escaparHtmlModal(c.nome)}${metaBadge}</p><p class="text-[10px] text-areia-400 font-medium">${escaparHtmlModal(c.banco || c.tipo)}</p></div></div><div class="flex items-center space-x-2"><p class="font-display text-xs ${corTextoSaldo}">${formatador}</p><button type="button" onclick="arquivarConta(${argJs(c.nome)}, true)" title="Arquivar" aria-label="Arquivar ${escaparHtmlModal(c.nome)}" class="material-icons text-base text-areia-300 hover:text-areia-600 transition">inventory_2</button></div>`;
+                const btnAjusteSaldo = (!ehCartao && !ehDivida && !ehProvisao) ? `<button type="button" onclick="abrirAjusteSaldo(${argJs(c.nome)})" title="Ajustar saldo" aria-label="Ajustar saldo de ${escaparHtmlModal(c.nome)}" class="material-icons text-base text-areia-300 hover:text-terracota-500 transition">tune</button>` : '';
+                div.innerHTML = `<div class="flex items-center space-x-3"><span class="material-icons ${corIcone} text-xl">${icone}</span><div><p class="text-xs font-semibold text-areia-800 leading-tight flex items-center">${escaparHtmlModal(c.nome)}${metaBadge}</p><p class="text-[10px] text-areia-400 font-medium">${escaparHtmlModal(c.banco || c.tipo)}</p></div></div><div class="flex items-center space-x-2"><p class="font-display text-xs ${corTextoSaldo}">${formatador}</p>${btnAjusteSaldo}<button type="button" onclick="arquivarConta(${argJs(c.nome)}, true)" title="Arquivar" aria-label="Arquivar ${escaparHtmlModal(c.nome)}" class="material-icons text-base text-areia-300 hover:text-areia-600 transition">inventory_2</button></div>`;
                 
                 if (ehDivida) {
                     if (cDividas) cDividas.appendChild(div);
@@ -3577,7 +3596,7 @@
 
 
         // ==========================================
-        // 🔁 RECORRÊNCIAS (v12.11): lista dos gastos fixos mensais ainda por vir
+        // 🔁 RECORRÊNCIAS (v12.12): lista dos gastos fixos mensais ainda por vir
         // ==========================================
         function listarRecorrencias() {
             const series = {};
@@ -3613,7 +3632,7 @@
             const nomesContas = Object.keys(porConta);
             let corpo;
             if (!series.length) {
-                corpo = '<p class="text-xs text-areia-400 italic py-6 text-center">Nenhuma recorrência ativa. Ao lançar um gasto, toque em "FIXO MENSAL (12M)?" para criar uma.</p>';
+                corpo = '<p class="text-xs text-areia-400 italic py-6 text-center">Nenhuma recorrência ativa. Ao lançar um gasto, toque em "REPETIR?" para criar uma.</p>';
             } else {
                 corpo = nomesContas.map(conta => {
                     const lista = porConta[conta];
@@ -4256,7 +4275,7 @@
 
 
         // ==========================================
-        // 📱 MENU COMPLETO NO CELULAR (v12.11)
+        // 📱 MENU COMPLETO NO CELULAR (v12.12)
         // ==========================================
         function abrirMenuMobile() {
             const m = document.getElementById('menuMobile'); if (!m) return;
@@ -4278,7 +4297,132 @@
         }
         document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharMenuMobile(); });
 
+
+        // ==========================================
+        // ➕ MENU "+" E FORMULÁRIO EM POPUP (v12.12)
+        // ==========================================
+        let lancPopupAtivo = false;
+        const TITULOS_POPUP_LANC = { 'Despesa': 'Nova Despesa', 'Receita': 'Nova Receita', 'Cartão': 'Nova Despesa no Cartão', 'Transferência': 'Nova Transferência', 'Reembolso': 'Novo Reembolso', 'Ajuste Saldo': 'Ajustar Saldo' };
+        function fecharMenuNovo() { const m = document.getElementById('menuNovo'); if (m) m.remove(); const f = document.getElementById('menuNovoFundo'); if (f) f.remove(); }
+        function abrirMenuNovo(ev) {
+            if (ev && ev.stopPropagation) ev.stopPropagation();
+            if (document.getElementById('menuNovo')) { fecharMenuNovo(); return; }
+            const btn = ev && ev.currentTarget;
+            const fundo = document.createElement('div');
+            fundo.id = 'menuNovoFundo'; fundo.className = 'fixed inset-0 z-[118]'; fundo.onclick = fecharMenuNovo;
+            const itens = [
+                ['Despesa', 'trending_down', 'text-terracota-500', 'Despesa'],
+                ['Receita', 'trending_up', 'text-oliva-600', 'Receita'],
+                ['Cartão', 'credit_card', 'text-ocre-600', 'Despesa cartão'],
+                ['Transferência', 'swap_horiz', 'text-areia-700', 'Transferência'],
+                ['Reembolso', 'undo', 'text-oliva-600', 'Reembolso']
+            ];
+            const m = document.createElement('div');
+            m.id = 'menuNovo'; m.setAttribute('role', 'menu');
+            m.className = 'fixed z-[119] bg-white rounded-2xl shadow-2xl border border-areia-100 py-2 w-56';
+            m.innerHTML = itens.map(i => `<button type="button" role="menuitem" data-tipo="${i[0]}" class="w-full flex items-center gap-4 px-5 py-3 text-sm text-areia-700 hover:bg-areia-50 active:bg-areia-100 transition text-left"><span class="material-icons text-xl ${i[2]}">${i[1]}</span><span>${i[3]}</span></button>`).join('');
+            document.body.appendChild(fundo); document.body.appendChild(m);
+            if (window.innerWidth >= 768 && btn) {
+                const r = btn.getBoundingClientRect();
+                m.style.left = (r.right + 10) + 'px'; m.style.top = Math.max(8, Math.min(r.top, window.innerHeight - m.offsetHeight - 8)) + 'px';
+            } else {
+                m.style.left = '50%'; m.style.transform = 'translateX(-50%)'; m.style.bottom = '104px';
+            }
+            m.querySelectorAll('button').forEach(b => { b.onclick = () => abrirLancamentoPopup(b.dataset.tipo); });
+        }
+        function atualizarTituloPopup() {
+            const t = document.getElementById('lancPopupTitulo');
+            if (t) t.textContent = TITULOS_POPUP_LANC[fluxoAtual] || 'Novo Lançamento';
+        }
+        function abrirLancamentoPopup(tipo) {
+            fecharMenuNovo(); fecharMenuMobile();
+            const s = document.getElementById('pagLancamento'); if (!s) return;
+            if (!lancPopupAtivo) {
+                lancPopupAtivo = true;
+                s.className = 'fixed inset-0 z-[110] bg-black/45 overflow-y-auto p-3 md:p-8';
+                document.body.classList.add('overflow-hidden');
+                const hd = document.getElementById('lancPopupHeader'); if (hd) { hd.classList.remove('hidden'); hd.classList.add('flex'); }
+                const gr = document.getElementById('gridFluxos'); if (gr) gr.classList.add('hidden');
+                const cartao = document.getElementById('cartaoLancamento'); if (cartao) cartao.classList.add('shadow-2xl', 'my-2');
+            }
+            setFluxo(tipo || 'Despesa');
+            s.scrollTop = 0;
+            setTimeout(() => { const v = document.getElementById('valorFalsoInput'); if (v && lancPopupAtivo) v.focus(); }, 60);
+        }
+        function fecharLancamentoPopup() {
+            if (!lancPopupAtivo) return;
+            lancPopupAtivo = false;
+            const s = document.getElementById('pagLancamento');
+            if (s) s.className = 'hidden space-y-4';
+            document.body.classList.remove('overflow-hidden');
+            const hd = document.getElementById('lancPopupHeader'); if (hd) { hd.classList.add('hidden'); hd.classList.remove('flex'); }
+            const gr = document.getElementById('gridFluxos'); if (gr) gr.classList.remove('hidden');
+            const cartao = document.getElementById('cartaoLancamento'); if (cartao) cartao.classList.remove('shadow-2xl', 'my-2');
+            const caixa = document.getElementById('boxSugestoes'); if (caixa) caixa.classList.add('hidden');
+        }
+        (function () {
+            const s = document.getElementById('pagLancamento');
+            if (s) s.addEventListener('pointerdown', e => { if (lancPopupAtivo && e.target === s) fecharLancamentoPopup(); });
+        })();
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') { fecharMenuNovo(); fecharLancamentoPopup(); } });
+
+        // ==========================================
+        // ⚖️ AJUSTAR SALDO DIRETO NA CONTA (v12.12)
+        // ==========================================
+        function fecharAjusteSaldo() { const m = document.getElementById('modalAjusteSaldo'); if (m) m.remove(); }
+        function abrirAjusteSaldo(nome) {
+            const c = (bancoContas || []).find(x => x.nome === nome); if (!c) return;
+            fecharAjusteSaldo();
+            const app = provArred(saldosVivosContas[nome] || 0);
+            const invest = ehContaDePatrimonioOuInvestimento(nome);
+            const modal = document.createElement('div');
+            modal.id = 'modalAjusteSaldo'; modal.className = 'fixed inset-0 z-[125] bg-black/50 flex items-center justify-center p-4';
+            modal.innerHTML = `<div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm p-6 space-y-4" role="dialog" aria-modal="true" aria-label="Ajustar saldo">
+                <div class="flex items-start justify-between gap-3"><div><h3 class="font-display text-lg font-bold text-areia-900">Ajustar saldo</h3><p class="text-xs text-areia-400">${escaparHtmlModal(nome)}</p></div><button type="button" data-fechar aria-label="Fechar" class="material-icons text-areia-400 hover:text-areia-700">close</button></div>
+                <div class="bg-areia-50 border border-areia-100 rounded-xl px-4 py-3 flex justify-between items-center"><span class="text-xs text-areia-500">Saldo no app</span><span class="font-display font-bold text-areia-900 whitespace-nowrap">${fmtMoeda(app)}</span></div>
+                <div><label class="block text-[11px] font-bold text-areia-400 uppercase tracking-wider mb-1">Saldo real agora</label>
+                <input type="text" id="ajusteSaldoValor" inputmode="decimal" autocomplete="off" placeholder="0,00" class="font-display w-full p-3.5 bg-areia-50 border border-areia-200 rounded-xl text-xl font-bold text-areia-900 outline-none focus:ring-1 focus:ring-terracota-500"></div>
+                <p id="ajusteSaldoDif" class="text-xs min-h-[1.25rem]"></p>
+                <div><label class="block text-[11px] font-bold text-areia-400 uppercase tracking-wider mb-1">Como registrar a diferença?</label>
+                <select id="ajusteSaldoTipo" class="w-full p-3 border border-areia-200 rounded-xl text-xs bg-areia-50 font-medium text-areia-800 outline-none"><option value="CONCILIACAO" ${invest ? '' : 'selected'}>Ajuste de saldo (conciliação)</option><option value="RENDIMENTO" ${invest ? 'selected' : ''}>Rendimento</option></select></div>
+                <div class="grid grid-cols-2 gap-2 pt-1"><button type="button" data-fechar class="py-3 rounded-xl text-xs font-bold uppercase tracking-wider text-areia-600 bg-areia-100 hover:bg-areia-200">Cancelar</button><button type="button" id="ajusteSaldoSalvar" disabled class="py-3 rounded-xl text-xs font-bold uppercase tracking-wider text-white bg-terracota-500 hover:bg-terracota-600 disabled:opacity-40">Ajustar</button></div></div>`;
+            document.body.appendChild(modal);
+            const inp = modal.querySelector('#ajusteSaldoValor'), dif = modal.querySelector('#ajusteSaldoDif'), salvar = modal.querySelector('#ajusteSaldoSalvar');
+            modal.querySelectorAll('[data-fechar]').forEach(b => b.onclick = fecharAjusteSaldo);
+            modal.addEventListener('pointerdown', e => { if (e.target === modal) fecharAjusteSaldo(); });
+            const atualizar = () => {
+                const banco = fechLerSaldo(inp.value);
+                salvar.disabled = true;
+                if (banco === null) { dif.innerHTML = ''; return; }
+                const d = provArred(banco - app);
+                if (Math.abs(d) < 0.01) { dif.innerHTML = '<span class="text-oliva-700 font-semibold">✓ O saldo já confere</span>'; return; }
+                dif.innerHTML = `Diferença: <span class="${d > 0 ? 'text-oliva-700' : 'text-terracota-600'} font-semibold">${d > 0 ? '+' : '−'} ${fmtMoeda(Math.abs(d))}</span>`;
+                salvar.disabled = false;
+            };
+            inp.addEventListener('input', atualizar);
+            inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !salvar.disabled) salvar.click(); });
+            salvar.onclick = () => {
+                const banco = fechLerSaldo(inp.value); if (banco === null) return;
+                const d = provArred(banco - provArred(saldosVivosContas[nome] || 0)); if (Math.abs(d) < 0.01) return;
+                const rend = modal.querySelector('#ajusteSaldoTipo').value === 'RENDIMENTO';
+                const params = { descricao: rend ? 'Rendimento' : 'Ajuste de conciliação', valor: Math.abs(d).toFixed(2), macro: rend ? 'RENDIMENTO' : 'CONCILIAÇÃO', micro: '', tipo: d > 0 ? 'Ajuste +' : 'Ajuste -', contaOrigem: nome, contaDestino: '', dataGasto: obterDataHojeIsoLocal(), dataFatura: '', parcelado: 'NÃO', qtdParcelas: '1', recorrente: 'NÃO', status: 'Efetivado', idCliente: gerarIdCliente() };
+                const fila = obterFila(); fila.push(params); salvarFila(fila);
+                processarFilaOffline();
+                saldosVivosContas[nome] = banco;
+                fecharAjusteSaldo();
+                renderTelaSaldos();
+            };
+            setTimeout(() => inp.focus(), 60);
+        }
+
         function selecionarMenu(id, titulo, ehVoltar = false, inicializando = false) {
+            // o formulário de lançamento agora abre em popup (não é mais uma página)
+            if (id === 'pagLancamento') {
+                if (inicializando) return selecionarMenu('pagDashboard', null, ehVoltar, inicializando);
+                abrirLancamentoPopup((fluxoAtual && fluxoAtual !== 'Ajuste Saldo') ? fluxoAtual : 'Despesa');
+                return;
+            }
+            fecharLancamentoPopup(); fecharMenuNovo();
             const secaoAtual = document.getElementById(id);
             if (!secaoAtual) return;
 
@@ -4769,7 +4913,7 @@
 
 
         // ==========================================
-        // 💳 VISÃO CONSOLIDADA DO CARTÃO + ✅ SELEÇÃO EM LOTE (v12.11)
+        // 💳 VISÃO CONSOLIDADA DO CARTÃO + ✅ SELEÇÃO EM LOTE (v12.12)
         // ==========================================
         function atualizarBotoesVisaoExtrato() {
             const on = 'px-3 py-1.5 rounded-full transition bg-terracota-500 text-white';
@@ -5074,12 +5218,12 @@
         }
 
         function atualizarBotoesOpcoes() {
-            const podeParcelar = (fluxoAtual === 'Cartão' || fluxoAtual === 'Receita');
-            const podeRecorrer = (fluxoAtual === 'Despesa' || fluxoAtual === 'Receita' || fluxoAtual === 'Cartão');
+            const podeParcelar = (fluxoAtual === 'Cartão' || fluxoAtual === 'Receita' || fluxoAtual === 'Reembolso');
+            const podeRecorrer = (fluxoAtual === 'Despesa' || fluxoAtual === 'Receita' || fluxoAtual === 'Cartão' || fluxoAtual === 'Reembolso');
             const bP = document.getElementById('btnParcelado');
             const bR = document.getElementById('btnRecorrente');
             if (bP) {
-                bP.textContent = fluxoAtual === 'Receita' ? 'PARCELAR RECEBIMENTO?' : 'PARCELAR COMPRA?';
+                bP.textContent = (fluxoAtual === 'Receita' || fluxoAtual === 'Reembolso') ? 'PARCELAR RECEBIMENTO?' : 'PARCELAR COMPRA?';
                 bP.className = "py-2 border rounded-xl text-[10px] font-bold uppercase tracking-wider " +
                     (isParcelado ? "border-ocre-200 text-ocre-600 bg-ocre-50" : "border-areia-200 text-areia-500 bg-areia-50") + (podeParcelar ? "" : " hidden");
             }
@@ -5089,6 +5233,8 @@
             }
             const wrap = document.getElementById('wrapperNumeroParcelas');
             if (wrap) wrap.classList.toggle('hidden', !(isParcelado && podeParcelar));
+            const wrapRep = document.getElementById('wrapperRepeticao');
+            if (wrapRep) wrapRep.classList.toggle('hidden', !(isRecorrente && podeRecorrer));
         }
 
         function setFluxo(t, manter = false) {
@@ -5096,7 +5242,7 @@
             // manter = true: só remonta as listas (ex.: quando chegam dados novos da planilha) sem apagar o que você já digitou
             const guardado = manter ? { macro: g('macroCat').value, micro: g('microCat').value, origem: g('contaOrigem').value, destino: g('contaDestino').value } : null;
             fluxoAtual = t;
-            if (!manter) { isParcelado = false; isRecorrente = false; if (g('numParcelas')) g('numParcelas').value = 2; }
+            if (!manter) { isParcelado = false; isRecorrente = false; if (g('numParcelas')) g('numParcelas').value = 2; if (g('numRepeticoes')) g('numRepeticoes').value = 12; if (g('periodoRepeticao')) g('periodoRepeticao').value = 'MES'; }
 
             const categoriasAtivas = t === 'Receita' ? dadosCategoriasReceitas : dadosCategorias;
             const selectMacro = g('macroCat');
@@ -5158,6 +5304,7 @@
             }
             atualizarBotoesOpcoes();
             calcularPreviaParcela();
+            atualizarTituloPopup();
 
             if (guardado) {
                 const setSe = (el, v) => { if (el && v && [...el.options].some(o => o.value === v)) el.value = v; };
@@ -5179,10 +5326,16 @@
             const prev = document.getElementById('previewParcelamento'); if (!prev) return;
             const v = parseFloat(document.getElementById('valorInput').value) || 0;
             const n = parseInt(document.getElementById('numParcelas').value, 10);
+            const nr = parseInt((document.getElementById('numRepeticoes') || {}).value, 10);
+            const per = (document.getElementById('periodoRepeticao') || {}).value || 'MES';
             if (isParcelado && v > 0 && n >= 2 && n <= 60) {
                 const total = Math.round(v * 100), base = Math.floor(total / n), resto = total - base * n;
-                const txt = resto === 0 ? `${n}x de ${formatarBrl(base / 100)}` : `${resto}x de ${formatarBrl((base + 1) / 100)} + ${n - resto}x de ${formatarBrl(base / 100)}`;
-                prev.textContent = txt + ' · uma parcela por mês';
+                const detalhe = resto === 0 ? `${n} parcelas de ${formatarBrl(base / 100)}` : `${resto} parcela${resto > 1 ? 's' : ''} de ${formatarBrl((base + 1) / 100)} e ${n - resto} de ${formatarBrl(base / 100)}`;
+                prev.textContent = `Total ${formatarBrl(total / 100)} dividido em ${n}: ${detalhe}${resto === 0 ? '' : ' (os centavos que sobram vão para as primeiras)'} · uma por mês`;
+                prev.classList.remove('hidden');
+            } else if (isRecorrente && v > 0 && nr >= 2 && nr <= 60) {
+                const un = { MES: 'mês', SEMANA: 'semana', ANO: 'ano' }[per] || 'mês';
+                prev.textContent = `${formatarBrl(v)} em cada uma das ${nr} repetições (1 por ${un}) · total ${formatarBrl(Math.round(v * 100) * nr / 100)}`;
                 prev.classList.remove('hidden');
             } else prev.classList.add('hidden');
         }
@@ -5220,11 +5373,13 @@
                 dataFaturaIso = lerDataIso('dataFatura');
                 if (!dataFaturaIso) { alert("Vencimento da fatura inválido. Use o formato DD/MM/AAAA."); return; }
             }
-            const podeParcelarAgora = (fluxoAtual === 'Cartão' || fluxoAtual === 'Receita');
+            const podeParcelarAgora = (fluxoAtual === 'Cartão' || fluxoAtual === 'Receita' || fluxoAtual === 'Reembolso');
             const vaiParcelar = isParcelado && podeParcelarAgora;
             const qtdParcelasEnviar = vaiParcelar ? parseInt(document.getElementById('numParcelas').value, 10) : 1;
             if (vaiParcelar && !(qtdParcelasEnviar >= 2 && qtdParcelasEnviar <= 60)) { alert("Informe de 2 a 60 parcelas."); return; }
-            const vaiRecorrer = isRecorrente && (fluxoAtual === 'Despesa' || fluxoAtual === 'Receita' || fluxoAtual === 'Cartão');
+            const vaiRecorrer = isRecorrente && (fluxoAtual === 'Despesa' || fluxoAtual === 'Receita' || fluxoAtual === 'Cartão' || fluxoAtual === 'Reembolso');
+            const qtdRepeticoesEnviar = vaiRecorrer ? parseInt(document.getElementById('numRepeticoes').value, 10) : 1;
+            if (vaiRecorrer && !(qtdRepeticoesEnviar >= 2 && qtdRepeticoesEnviar <= 60)) { alert("Informe de 2 a 60 repetições."); return; }
 
             const btnExtrato = document.getElementById('btnSalvarExtrato');
             const btnOutro = document.getElementById('btnSalvarOutro');
@@ -5259,6 +5414,7 @@
                 contaDestino: document.getElementById('contaDestino').value, dataGasto: dataGastoIso,
                 dataFatura: dataFaturaIso, parcelado: vaiParcelar ? "SIM" : "NÃO",
                 qtdParcelas: String(qtdParcelasEnviar), recorrente: vaiRecorrer ? "SIM" : "NÃO",
+                qtdRepeticoes: String(qtdRepeticoesEnviar), periodoRepeticao: vaiRecorrer ? document.getElementById('periodoRepeticao').value : "MES",
                 status: document.getElementById('statusInput').value,
                 tag: ehReembolsoForm ? 'REEMB' : tagProvisaoDoFormulario(),
                 idCliente: gerarIdCliente()
