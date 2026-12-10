@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v12.12</title>
+    <title>Finanças Ianne v12.13</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -136,9 +136,9 @@
                 <span class="sidebar-label hidden text-xs font-semibold ml-3 truncate">Orçamento Mensal</span>
             </button>
 
-            <button type="button" onclick="selecionarMenu('pagProvisoes', 'Provisões')" id="side_pagProvisoes" title="Provisões" class="side-nav-btn w-full flex items-center justify-center px-3 py-3 rounded-xl text-areia-400 hover:text-areia-800 hover:bg-areia-50 transition">
+            <button type="button" onclick="selecionarMenu('pagProvisoes', 'Provisionado')" id="side_pagProvisoes" title="Provisionado" class="side-nav-btn w-full flex items-center justify-center px-3 py-3 rounded-xl text-areia-400 hover:text-areia-800 hover:bg-areia-50 transition">
                 <span class="material-icons text-xl shrink-0">savings</span>
-                <span class="sidebar-label hidden text-xs font-semibold ml-3 truncate">Provisões</span>
+                <span class="sidebar-label hidden text-xs font-semibold ml-3 truncate">Provisionado</span>
             </button>
 
             <button type="button" onclick="selecionarMenu('pagFechamento', 'Fechamento do Mês')" id="side_pagFechamento" title="Fechamento do Mês" class="side-nav-btn w-full flex items-center justify-center px-3 py-3 rounded-xl text-areia-400 hover:text-areia-800 hover:bg-areia-50 transition">
@@ -153,7 +153,7 @@
         </nav>
 
         <div class="p-3 border-t border-areia-100 text-center">
-            <span class="text-[9px] font-mono text-areia-400">v12.12</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
+            <span class="text-[9px] font-mono text-areia-400">v12.13</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
         </div>
     </aside>
 
@@ -425,10 +425,14 @@
 
                         <p id="dicaReembolso" class="hidden text-[11px] text-oliva-800 bg-oliva-50 border border-oliva-200 rounded-xl px-3 py-2.5 leading-relaxed"><strong>Como funciona:</strong> escolha a categoria da despesa que está sendo reembolsada. O valor <strong>entra na conta</strong>, <strong>diminui o gasto</strong> dessa categoria e <strong>não conta como receita</strong>.</p>
                         <div id="blocoCategorias" class="grid grid-cols-2 gap-3">
-                            <select id="macroCat" class="p-3 border border-areia-200 rounded-xl text-xs bg-areia-50 font-medium text-areia-800 outline-none" onchange="alwaysUpdateMicros(); checarAlertaOrcamento();">
-                                <option value="">Macro</option>
-                            </select>
-                            <select id="microCat" class="p-3 border border-areia-200 rounded-xl text-xs bg-areia-100/60 text-areia-500 outline-none" disabled><option value="">Micro</option></select>
+                            <div>
+                                <label class="block text-[11px] font-bold text-areia-400 uppercase tracking-wider mb-1">Categoria</label>
+                                <select id="macroCat" class="w-full p-3 border border-areia-200 rounded-xl text-xs bg-areia-50 font-medium text-areia-800 outline-none" onchange="alwaysUpdateMicros(); checarAlertaOrcamento();"></select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-areia-400 uppercase tracking-wider mb-1">Subcategoria</label>
+                                <select id="microCat" class="w-full p-3 border border-areia-200 rounded-xl text-xs bg-areia-100/60 text-areia-500 outline-none" disabled></select>
+                            </div>
                         </div>
                         <p id="alertaOrcamentoGasto" class="hidden text-[11px] p-2.5 rounded-xl font-medium"></p>
 
@@ -438,7 +442,7 @@
                                 <select id="contaOrigem" required class="w-full p-3 border border-areia-200 rounded-xl text-xs bg-areia-50 font-medium text-areia-800 outline-none" onchange="autoAjustarVencimento(); atualizarBlocoProvisao()"></select>
                             </div>
                             <div id="blocoProvisaoUso" class="hidden">
-                                <label class="block text-[11px] font-bold text-areia-400 uppercase tracking-wider mb-1">Pagar com a provisão</label>
+                                <label id="labelProvisaoUso" class="block text-[11px] font-bold text-areia-400 uppercase tracking-wider mb-1">Pagar com a provisão</label>
                                 <select id="provisaoUso" class="w-full p-3 border border-areia-200 rounded-xl text-xs bg-areia-50 font-medium text-areia-800 outline-none"></select>
                             </div>
                             <div id="blocoContaDestino" class="hidden">
@@ -545,7 +549,7 @@
                                     <span class="material-icons text-sm text-ocre-600">event_available</span>
                                     <span>Provisões</span>
                                 </h3>
-                                <span class="flex items-center space-x-2"><button type="button" onclick="selecionarMenu('pagProvisoes', 'Provisões')" class="text-xs font-semibold text-terracota-500 hover:text-terracota-600">Distribuir</button><span id="subtotalProvisoes" class="font-display text-[11px] font-bold text-areia-800 bg-areia-100 px-2.5 py-0.5 rounded-lg">R$ 0,00</span></span>
+                                <span class="flex items-center space-x-2"><button type="button" onclick="selecionarMenu('pagProvisoes', 'Provisionado')" class="text-xs font-semibold text-terracota-500 hover:text-terracota-600">Distribuir</button><span id="subtotalProvisoes" class="font-display text-[11px] font-bold text-areia-800 bg-areia-100 px-2.5 py-0.5 rounded-lg">R$ 0,00</span></span>
                             </div>
                             <div id="listaSaldosProvisoes" class="space-y-2 divide-y divide-areia-100"></div>
                         </div>
@@ -634,6 +638,8 @@
                         </button>
                     </div>
                 </div>
+
+                <div id="chipFaturaExtrato" class="hidden bg-ocre-50 border border-ocre-200 rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"></div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                     <div class="bg-white p-4 rounded-2xl border border-areia-200/80 flex items-center space-x-3.5">
@@ -1119,9 +1125,9 @@
                 <span class="material-icons text-2xl">flag</span>
                 <span class="text-[11px] font-semibold">Orçamento</span>
             </button>
-            <button type="button" id="mm_pagProvisoes" onclick="irPeloMenuMobile('pagProvisoes', 'Provisões')" class="mm-tile flex flex-col items-center justify-center gap-1.5 py-3.5 rounded-2xl border border-areia-200 bg-areia-50 text-areia-500 transition active:scale-95">
+            <button type="button" id="mm_pagProvisoes" onclick="irPeloMenuMobile('pagProvisoes', 'Provisionado')" class="mm-tile flex flex-col items-center justify-center gap-1.5 py-3.5 rounded-2xl border border-areia-200 bg-areia-50 text-areia-500 transition active:scale-95">
                 <span class="material-icons text-2xl">savings</span>
-                <span class="text-[11px] font-semibold">Provisões</span>
+                <span class="text-[11px] font-semibold">Provisionado</span>
             </button>
             <button type="button" id="mm_pagFechamento" onclick="irPeloMenuMobile('pagFechamento', 'Fechamento')" class="mm-tile flex flex-col items-center justify-center gap-1.5 py-3.5 rounded-2xl border border-areia-200 bg-areia-50 text-areia-500 transition active:scale-95">
                 <span class="material-icons text-2xl">fact_check</span>
@@ -1133,7 +1139,7 @@
             </button>
             </div>
             <div class="mt-5 pt-4 border-t border-areia-100 flex items-center justify-between text-[11px] text-areia-400">
-                <span class="font-mono">v12.12</span>
+                <span class="font-mono">v12.13</span>
                 <div class="flex items-center gap-4">
                     <button type="button" onclick="atualizarAppAgora()" class="font-semibold text-areia-500 hover:text-terracota-500 underline">Atualizar app</button>
                     <button type="button" onclick="fecharMenuMobile(); sairDesteAparelho()" class="font-semibold text-areia-500 hover:text-terracota-500 underline">Sair deste aparelho</button>
@@ -1236,9 +1242,9 @@
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciarSessao); else iniciarSessao();
 
         // ==========================================
-        // 📲 PWA: service worker + aviso de versão nova (v12.12)
+        // 📲 PWA: service worker + aviso de versão nova (v12.13)
         // ==========================================
-        const VERSAO_APP = '12.12';
+        const VERSAO_APP = '12.13';
         let ultimaChecagemVersao = Date.now();
         if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
             window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
@@ -1279,7 +1285,7 @@
             pagCartoes: 'Cartões de Crédito',
             pagRelatorios: 'Relatórios',
             pagOrcamento: 'Orçamento Mensal',
-            pagProvisoes: 'Provisões',
+            pagProvisoes: 'Provisionado',
             pagFechamento: 'Fechamento do Mês',
             pagCategorias: 'Categorias',
             pagLancamento: 'Novo Lançamento'
@@ -2354,7 +2360,7 @@
         function checarAlertaOrcamento() {
             const macro = document.getElementById('macroCat').value; const valor = parseFloat(document.getElementById('valorInput').value) || 0;
             const dataG = lerDataIso('dataGasto'); const alerta = document.getElementById('alertaOrcamentoGasto');
-            if(!macro || valor <= 0 || !dataG || !alerta || fluxoAtual === 'Reembolso') { if(alerta) alerta.classList.add('hidden'); return; }
+            if(!macro || valor <= 0 || !dataG || !alerta || fluxoAtual === 'Reembolso' || modoEstorno) { if(alerta) alerta.classList.add('hidden'); return; }
             const txtMes = dataGastoToKey(dataG);
             const pDt = dataG.split('-');
             const planejado = orcamentoEfetivo(macro, parseInt(pDt[1], 10) - 1, parseInt(pDt[0], 10)).total;
@@ -2380,6 +2386,8 @@
         // ==========================================
         // Reembolso = Receita com a TAG 'REEMB'. A categoria guardada é a da DESPESA reembolsada.
         // Não conta como receita; abate o gasto da categoria (e continua entrando no saldo da conta).
+        function ehEstorno(i) { return !!i && i.tipo === 'Cartão' && String(i.tag || '') === 'ESTORNO'; }
+        function valorExibidoItem(i) { return fmtMoeda(ehEstorno(i) ? Math.abs(parseFloat(i.valor) || 0) : i.valor); }
         function ehReembolso(i) { return !!i && i.tipo === 'Receita' && String(i.tag || '') === 'REEMB'; }
         function ehReceitaReal(i) { return !!i && i.tipo === 'Receita' && String(i.tag || '') !== 'REEMB'; }
         function obterTodosRegistrosUnificados() {
@@ -3434,7 +3442,7 @@
                     metaBadge = `<span class="text-[9px] text-oliva-700 bg-oliva-50 border border-oliva-200 px-1.5 py-0.5 rounded ml-1.5 font-semibold">${pctMeta}% da meta</span>`;
                 }
                 
-                const btnAjusteSaldo = (!ehCartao && !ehDivida && !ehProvisao) ? `<button type="button" onclick="abrirAjusteSaldo(${argJs(c.nome)})" title="Ajustar saldo" aria-label="Ajustar saldo de ${escaparHtmlModal(c.nome)}" class="material-icons text-base text-areia-300 hover:text-terracota-500 transition">tune</button>` : '';
+                const btnAjusteSaldo = (!ehCartao && !ehDivida) ? `<button type="button" onclick="abrirAjusteSaldo(${argJs(c.nome)})" title="Ajustar saldo" aria-label="Ajustar saldo de ${escaparHtmlModal(c.nome)}" class="material-icons text-base text-areia-300 hover:text-terracota-500 transition">tune</button>` : '';
                 div.innerHTML = `<div class="flex items-center space-x-3"><span class="material-icons ${corIcone} text-xl">${icone}</span><div><p class="text-xs font-semibold text-areia-800 leading-tight flex items-center">${escaparHtmlModal(c.nome)}${metaBadge}</p><p class="text-[10px] text-areia-400 font-medium">${escaparHtmlModal(c.banco || c.tipo)}</p></div></div><div class="flex items-center space-x-2"><p class="font-display text-xs ${corTextoSaldo}">${formatador}</p>${btnAjusteSaldo}<button type="button" onclick="arquivarConta(${argJs(c.nome)}, true)" title="Arquivar" aria-label="Arquivar ${escaparHtmlModal(c.nome)}" class="material-icons text-base text-areia-300 hover:text-areia-600 transition">inventory_2</button></div>`;
                 
                 if (ehDivida) {
@@ -3791,7 +3799,7 @@
                 }
 
                 grid.innerHTML += `
-                    <div onclick="selecionarCartaoFatura(${argJs(c.nome)})" title="Ver compras desta fatura" class="bg-white p-5 rounded-2xl border ${selecionado ? 'border-terracota-400 ring-1 ring-terracota-300' : 'border-areia-200/80'} space-y-3 flex flex-col justify-between cursor-pointer hover:border-terracota-300 transition">
+                    <div onclick="abrirFaturaNoExtrato(${argJs(c.nome)})" title="Ver os lançamentos desta fatura" class="bg-white p-5 rounded-2xl border ${selecionado ? 'border-terracota-400 ring-1 ring-terracota-300' : 'border-areia-200/80'} space-y-3 flex flex-col justify-between cursor-pointer hover:border-terracota-300 transition">
                         <div>
                             <div class="flex justify-between items-center border-b border-areia-100 pb-3">
                                 <div class="flex items-center space-x-2.5">
@@ -3823,10 +3831,11 @@
                             ${barraHtml}
                         </div>
 
-                        <div class="pt-3 border-t border-areia-100 flex justify-between items-center">
+                        <div class="pt-3 border-t border-areia-100 flex flex-wrap justify-between items-center gap-x-3 gap-y-2">
                             ${botaoPagar}
                             <button type="button" onclick="event.stopPropagation(); arquivarConta(${argJs(c.nome)}, true)" title="Arquivar cartão" aria-label="Arquivar cartão" class="material-icons text-base text-areia-300 hover:text-areia-600 transition">inventory_2</button>
-                            <button type="button" onclick="event.stopPropagation(); abrirNovoGastoCartao(${argJs(c.nome)})" class="text-[11px] font-bold uppercase tracking-wider text-oliva-700 hover:text-oliva-600 transition">+ Adicionar Despesa</button>
+                            <button type="button" onclick="event.stopPropagation(); abrirEstornoCartao(${argJs(c.nome)}, ${argJs(dataLocalParaIso(dtsFat.venc))})" class="text-[11px] font-bold uppercase tracking-wider text-areia-600 hover:text-areia-800 transition whitespace-nowrap">Lançar estorno</button>
+                            <button type="button" onclick="event.stopPropagation(); abrirNovoGastoCartao(${argJs(c.nome)})" class="text-[11px] font-bold uppercase tracking-wider text-oliva-700 hover:text-oliva-600 transition whitespace-nowrap">+ Despesa</button>
                         </div>
                     </div>
                 `;
@@ -4302,7 +4311,8 @@
         // ➕ MENU "+" E FORMULÁRIO EM POPUP (v12.12)
         // ==========================================
         let lancPopupAtivo = false;
-        const TITULOS_POPUP_LANC = { 'Despesa': 'Nova Despesa', 'Receita': 'Nova Receita', 'Cartão': 'Nova Despesa no Cartão', 'Transferência': 'Nova Transferência', 'Reembolso': 'Novo Reembolso', 'Ajuste Saldo': 'Ajustar Saldo' };
+        let modoEstorno = false; // 'Estorno' é uma compra de cartão com valor negativo (abate a fatura)
+        const TITULOS_POPUP_LANC = { 'Estorno': 'Novo Estorno',  'Despesa': 'Nova Despesa', 'Receita': 'Nova Receita', 'Cartão': 'Nova Despesa no Cartão', 'Transferência': 'Nova Transferência', 'Reembolso': 'Novo Reembolso', 'Ajuste Saldo': 'Ajustar Saldo' };
         function fecharMenuNovo() { const m = document.getElementById('menuNovo'); if (m) m.remove(); const f = document.getElementById('menuNovoFundo'); if (f) f.remove(); }
         function abrirMenuNovo(ev) {
             if (ev && ev.stopPropagation) ev.stopPropagation();
@@ -4332,7 +4342,26 @@
         }
         function atualizarTituloPopup() {
             const t = document.getElementById('lancPopupTitulo');
-            if (t) t.textContent = TITULOS_POPUP_LANC[fluxoAtual] || 'Novo Lançamento';
+            if (t) t.textContent = (modoEstorno && fluxoAtual === 'Cartão') ? TITULOS_POPUP_LANC['Estorno'] : (TITULOS_POPUP_LANC[fluxoAtual] || 'Novo Lançamento');
+        }
+        function ativarModoEstorno() {
+            modoEstorno = true;
+            const g = id => document.getElementById(id);
+            isParcelado = false; isRecorrente = false;
+            g('labelValorExibido').textContent = 'Valor do estorno';
+            if (g('descricaoInput')) g('descricaoInput').placeholder = 'Ex: Estorno da compra X';
+            g('labelDataGasto').textContent = 'Data do estorno';
+            const dica = g('dicaReembolso');
+            if (dica) { dica.classList.remove('hidden'); dica.innerHTML = '<strong>Como funciona:</strong> o estorno entra na fatura como um crédito: <strong>abate o valor da fatura</strong> e o gasto da categoria que você escolher.'; }
+            atualizarBotoesOpcoes(); calcularPreviaParcela(); atualizarBlocoProvisao(); atualizarTituloPopup();
+        }
+        // Abre o popup de estorno já no cartão e na fatura que você está vendo
+        function abrirEstornoCartao(nomeCartao, vencIso) {
+            abrirLancamentoPopup('Estorno');
+            const sel = document.getElementById('contaOrigem');
+            if (nomeCartao && sel && [...sel.options].some(o => o.value === nomeCartao)) sel.value = nomeCartao;
+            autoAjustarVencimento();
+            if (vencIso) gravarDataIso('dataFatura', vencIso);
         }
         function abrirLancamentoPopup(tipo) {
             fecharMenuNovo(); fecharMenuMobile();
@@ -4345,7 +4374,7 @@
                 const gr = document.getElementById('gridFluxos'); if (gr) gr.classList.add('hidden');
                 const cartao = document.getElementById('cartaoLancamento'); if (cartao) cartao.classList.add('shadow-2xl', 'my-2');
             }
-            setFluxo(tipo || 'Despesa');
+            if (tipo === 'Estorno') { setFluxo('Cartão'); ativarModoEstorno(); } else setFluxo(tipo || 'Despesa');
             s.scrollTop = 0;
             setTimeout(() => { const v = document.getElementById('valorFalsoInput'); if (v && lancPopupAtivo) v.focus(); }, 60);
         }
@@ -4374,7 +4403,7 @@
             const c = (bancoContas || []).find(x => x.nome === nome); if (!c) return;
             fecharAjusteSaldo();
             const app = provArred(saldosVivosContas[nome] || 0);
-            const invest = ehContaDePatrimonioOuInvestimento(nome);
+            const invest = ehContaDePatrimonioOuInvestimento(nome) || ehTipoProvisao(c.tipo);
             const modal = document.createElement('div');
             modal.id = 'modalAjusteSaldo'; modal.className = 'fixed inset-0 z-[125] bg-black/50 flex items-center justify-center p-4';
             modal.innerHTML = `<div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm p-6 space-y-4" role="dialog" aria-modal="true" aria-label="Ajustar saldo">
@@ -4725,7 +4754,54 @@
         function resgatarLimiteEDecorar() { limiteLinhasExibidas = 30; }
         function incrementarPaginaExtrato() { limiteLinhasExibidas += 30; filtrarExtrato(ultimoFiltroFluxo); }
 
+        // ---- Filtro "fatura": usado ao tocar num cartão na tela Cartões
+        let filtroFaturaExtrato = null; // { conta, ym, vencIso, vencTxt }
+        function ymDeDataBr(s) { const d = parseDataBr(s); return d ? d.getFullYear() + '-' + provPad(d.getMonth() + 1) : ''; }
+        function itemDaFaturaFiltrada(i) {
+            const f = filtroFaturaExtrato; if (!f) return true;
+            if (i.tipo === 'Cartão') return i.conta === f.conta && ymDeDataBr(i.dataFatura || i.dataGasto) === f.ym;
+            // pagamento da fatura (entrada na conta do cartão)
+            return i.tipo === 'Receita' && i.macro === 'TRANSFERÊNCIA' && i.conta === f.conta && String(i.tag || '') === 'FATURA|' + f.conta + '|' + f.ym;
+        }
+        function abrirFaturaNoExtrato(nomeCartao) {
+            limparFiltrosExtrato();
+            const dts = datasFatura(nomeCartao, mesSelecionadoGlobal, anoSelecionadoGlobal);
+            filtroFaturaExtrato = {
+                conta: nomeCartao, ym: anoSelecionadoGlobal + '-' + provPad(mesSelecionadoGlobal + 1),
+                vencIso: dataLocalParaIso(dts.venc), vencTxt: formatarDataExibicao(dataLocalParaIso(dts.venc))
+            };
+            filtrosExtrato.conta.add(nomeCartao); mfRender('conta');
+            if (modoVisaoExtrato !== 'detalhado') { modoVisaoExtrato = 'detalhado'; }
+            selecionarMenu('pagExtrato', 'Transações');
+            filtrarExtrato('TODOS');
+        }
+        function limparFiltroFatura() {
+            if (!filtroFaturaExtrato) return;
+            filtroFaturaExtrato = null;
+            filtrosExtrato.conta.clear(); mfRender('conta');
+            filtrarExtrato(ultimoFiltroFluxo);
+        }
+        function atualizarChipFatura() {
+            const box = document.getElementById('chipFaturaExtrato'); if (!box) return;
+            const f = filtroFaturaExtrato;
+            if (!f) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+            let total = 0, n = 0, pago = false;
+            obterTodosRegistrosUnificados().forEach(i => {
+                if (!itemDaFaturaFiltrada(i)) return;
+                if (i.tipo === 'Cartão') { total += parseFloat(i.valor) || 0; n++; } else pago = true;
+            });
+            box.classList.remove('hidden');
+            box.innerHTML = `<div class="min-w-0"><p class="text-[10px] font-bold uppercase tracking-widest text-ocre-600">Fatura ${pago ? '· paga' : ''}</p>
+                <p class="font-display text-sm font-bold text-areia-900 truncate">${escaparHtmlModal(f.conta)} · vence ${escaparHtmlModal(f.vencTxt)}</p>
+                <p class="text-xs text-areia-600">${n} ${n === 1 ? 'lançamento' : 'lançamentos'} · total <strong class="text-areia-900">${fmtMoeda(total)}</strong></p></div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="abrirEstornoCartao(${argJs(f.conta)}, ${argJs(f.vencIso)})" class="px-3.5 py-2 rounded-full bg-white border border-ocre-200 text-[11px] font-bold uppercase tracking-wider text-ocre-600 hover:bg-ocre-100 transition">Lançar estorno</button>
+                    <button type="button" onclick="limparFiltroFatura()" title="Ver todas as transações" aria-label="Limpar filtro da fatura" class="w-8 h-8 rounded-full bg-white border border-areia-200 text-areia-500 hover:text-areia-800 flex items-center justify-center"><span class="material-icons text-base">close</span></button>
+                </div>`;
+        }
+
         function limparFiltrosExtrato() {
+            filtroFaturaExtrato = null;
             Object.keys(filtrosExtrato).forEach(t => filtrosExtrato[t].clear());
             ['conta', 'macro', 'status'].forEach(mfRender);
             ['buscaExtratoTexto', 'filtroDataInicioExtrato', 'filtroDataFimExtrato'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
@@ -4736,6 +4812,7 @@
         }
 
         function registroPassaPeriodoExtrato(item) {
+            if (filtroFaturaExtrato) return itemDaFaturaFiltrada(item);
             const d = parseDataBr(item.dataGasto);
             if (modoPeriodoExtrato === 'historico') return true;
             if (modoPeriodoExtrato === 'mes') return !!d && d.getMonth() === mesSelecionadoGlobal && d.getFullYear() === anoSelecionadoGlobal;
@@ -4749,7 +4826,8 @@
         }
 
         function filtrarExtrato(tipoFluxo) {
-            ultimoFiltroFluxo = tipoFluxo; 
+            ultimoFiltroFluxo = tipoFluxo; atualizarChipFatura();
+            
             const contaSel = filtrosExtrato.conta, macroSel = filtrosExtrato.macro, microSel = filtrosExtrato.micro, statusSel = filtrosExtrato.status;
             const termo = document.getElementById('buscaExtratoTexto') ? document.getElementById('buscaExtratoTexto').value.toLowerCase().trim() : '';
 
@@ -4827,7 +4905,7 @@
 
             const adicionarLinhaItem = (i, filho) => {
                 const ehTransf = (i.tipo === 'Transferência');
-                const ehPositivo = (i.tipo === 'Receita' || i.tipo === 'Ajuste +');
+                const ehPositivo = (i.tipo === 'Receita' || i.tipo === 'Ajuste +' || ehEstorno(i));
                 const sCor = ehTransf ? 'text-areia-800' : (ehPositivo ? 'text-oliva-600' : 'text-terracota-600');
                 const dataFormatada = formatarDataExibicao(i.dataGasto);
                 const ehPendente = (i.status === 'Pendente');
@@ -4848,10 +4926,10 @@
                             <td class="py-3.5 pl-4 pr-0"><input type="checkbox" class="chk-linha-extrato accent-terracota-500" data-id="${escaparHtmlModal(String(i.id))}" ${selecaoExtrato.has(String(i.id)) ? 'checked' : ''} onchange="selecionarLinhaExtrato(this.dataset.id, this.checked)" aria-label="Selecionar"></td>
                             <td class="py-3.5 px-5 text-center">${iconeSituacao}</td>
                             <td class="py-3.5 px-4 text-areia-600 font-medium whitespace-nowrap">${dataFormatada}</td>
-                            <td class="py-3.5 px-4 font-semibold text-areia-900 ${filho ? 'pl-8' : ''}">${escaparHtmlModal(i.descricao)}${ehReembolso(i) ? ' <span class="ml-1 align-middle bg-oliva-100 text-oliva-700 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wide">Reembolso</span>' : ''}</td>
+                            <td class="py-3.5 px-4 font-semibold text-areia-900 ${filho ? 'pl-8' : ''}">${escaparHtmlModal(i.descricao)}${ehReembolso(i) ? ' <span class="ml-1 align-middle bg-oliva-100 text-oliva-700 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wide">Reembolso</span>' : ''}${ehEstorno(i) ? ' <span class="ml-1 align-middle bg-oliva-100 text-oliva-700 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wide">Estorno</span>' : ''}</td>
                             <td class="py-3.5 px-4 text-areia-700">${catTexto}</td>
                             <td class="py-3.5 px-4"><span class="bg-areia-100 text-areia-800 px-2 py-0.5 rounded-md font-medium text-[11px]">${contaExibicao}</span></td>
-                            <td class="py-3.5 px-4 text-right font-display font-bold ${sCor} whitespace-nowrap">${fmtMoeda(i.valor)}</td>
+                            <td class="py-3.5 px-4 text-right font-display font-bold ${sCor} whitespace-nowrap">${(ehEstorno(i) ? '+ ' : '') + valorExibidoItem(i)}</td>
                             <td class="py-3.5 px-5 text-center">
                                 <div class="inline-flex items-center space-x-2">
                                     ${btnEfetivarAcao}
@@ -4865,7 +4943,7 @@
                 if (containerMob) {
                     const badgeStatus = ehPendente ? ` · <span class="bg-ocre-100 px-1.5 py-0.5 rounded font-semibold text-ocre-600 text-[9px]">NÃO EFETUADO</span>` : '';
                     const botaoEfetivarMob = ehPendente ? `<button type="button" onclick="efetivarLinha('${i.id}')" title="Efetuar lançamento" class="material-icons text-oliva-500 text-lg hover:text-oliva-700 transition active:scale-90">check_circle</button>` : '';
-                    containerMob.innerHTML += `<div class="py-3.5 flex justify-between items-center first:pt-1 ${filho ? 'pl-4 bg-areia-50/60' : ''}"><div class="flex items-center gap-2.5 min-w-0"><input type="checkbox" class="chk-linha-extrato accent-terracota-500 shrink-0" data-id="${escaparHtmlModal(String(i.id))}" ${selecaoExtrato.has(String(i.id)) ? 'checked' : ''} onchange="selecionarLinhaExtrato(this.dataset.id, this.checked)" aria-label="Selecionar"><div class="min-w-0"><p class="text-xs font-semibold text-areia-800">${escaparHtmlModal(i.descricao)}${ehReembolso(i) ? ' <span class="ml-1 bg-oliva-100 text-oliva-700 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase">Reembolso</span>' : ''}</p><p class="text-[10px] text-areia-400 mt-0.5">${dataFormatada} · <span class="bg-areia-100 px-1.5 py-0.5 rounded font-medium text-areia-800">${contaExibicao}</span> · <span class="text-areia-500">${escaparHtmlModal(i.macro || i.micro || (i.tipo === 'Receita' ? 'Receita · sem categoria' : '-'))}</span>${badgeStatus}</p></div></div><div class="flex items-center space-x-3"><p class="font-display text-xs font-semibold ${sCor}">${fmtMoeda(i.valor)}</p>${botaoEfetivarMob}<button type="button" onclick="editarLinha('${i.id}')" title="Editar" class="material-icons text-areia-400 text-lg hover:text-oliva-600 transition">edit</button><button type="button" onclick="excluirLinha('${i.id}')" title="Excluir" class="material-icons text-areia-300 text-lg hover:text-terracota-500 transition">delete_outline</button></div></div>`;
+                    containerMob.innerHTML += `<div class="py-3.5 flex justify-between items-center first:pt-1 ${filho ? 'pl-4 bg-areia-50/60' : ''}"><div class="flex items-center gap-2.5 min-w-0"><input type="checkbox" class="chk-linha-extrato accent-terracota-500 shrink-0" data-id="${escaparHtmlModal(String(i.id))}" ${selecaoExtrato.has(String(i.id)) ? 'checked' : ''} onchange="selecionarLinhaExtrato(this.dataset.id, this.checked)" aria-label="Selecionar"><div class="min-w-0"><p class="text-xs font-semibold text-areia-800">${escaparHtmlModal(i.descricao)}${ehEstorno(i) ? ' <span class="bg-oliva-100 text-oliva-700 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase">Estorno</span>' : ''}${ehReembolso(i) ? ' <span class="ml-1 bg-oliva-100 text-oliva-700 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase">Reembolso</span>' : ''}</p><p class="text-[10px] text-areia-400 mt-0.5">${dataFormatada} · <span class="bg-areia-100 px-1.5 py-0.5 rounded font-medium text-areia-800">${contaExibicao}</span> · <span class="text-areia-500">${escaparHtmlModal(i.macro || i.micro || (i.tipo === 'Receita' ? 'Receita · sem categoria' : '-'))}</span>${badgeStatus}</p></div></div><div class="flex items-center space-x-3"><p class="font-display text-xs font-semibold ${sCor}">${(ehEstorno(i) ? '+ ' : '') + valorExibidoItem(i)}</p>${botaoEfetivarMob}<button type="button" onclick="editarLinha('${i.id}')" title="Editar" class="material-icons text-areia-400 text-lg hover:text-oliva-600 transition">edit</button><button type="button" onclick="excluirLinha('${i.id}')" title="Excluir" class="material-icons text-areia-300 text-lg hover:text-terracota-500 transition">delete_outline</button></div></div>`;
                 }
             };
 
@@ -5047,7 +5125,34 @@
             });
         }
 
+        function ehLancamentoDeSerie(id) { return /^[A-Za-z0-9]{8,64}_(P|R)\d+$/.test(String(id || '')); }
+        function fecharModalSerie() { const m = document.getElementById('modalExcluirSerie'); if (m) m.remove(); }
+        function abrirModalExcluirSerie(id) {
+            fecharModalSerie();
+            const m = document.createElement('div');
+            m.id = 'modalExcluirSerie';
+            m.className = 'fixed inset-0 z-[110] bg-black/50 flex items-end sm:items-center justify-center p-4';
+            const opc = (modo, titulo, sub) => `<button type="button" data-modo="${modo}" class="w-full text-left px-4 py-3 rounded-xl border border-areia-200 hover:bg-areia-50 transition"><span class="block text-sm font-semibold text-areia-900">${titulo}</span><span class="block text-[11px] text-areia-500">${sub}</span></button>`;
+            m.innerHTML = `<div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm p-6 space-y-3" role="dialog" aria-modal="true">
+                <h3 class="font-display text-lg font-semibold text-areia-900">Excluir lançamento</h3>
+                <p class="text-xs text-areia-500">Este lançamento faz parte de uma série (parcelas ou repetições). O que você quer apagar?</p>
+                ${opc('ESTA', 'Somente esta', 'Apaga só este lançamento')}
+                ${opc('FUTURAS', 'Esta e as futuras', 'Mantém os já efetivados antes deste')}
+                ${opc('TODAS', 'Todas (incluindo efetivadas)', 'Apaga a série inteira')}
+                <button type="button" data-modo="" class="w-full py-2.5 text-xs font-bold uppercase tracking-wider text-areia-500">Cancelar</button>
+            </div>`;
+            m.addEventListener('click', ev => {
+                if (ev.target === m) return fecharModalSerie();
+                const b = ev.target.closest('button[data-modo]'); if (!b) return;
+                const modo = b.getAttribute('data-modo');
+                fecharModalSerie();
+                if (!modo || !navigator.onLine) return;
+                provEnviar({ acao: 'excluirSerie', id: id, modo: modo }, r => window.posExcluir(r));
+            });
+            document.body.appendChild(m);
+        }
         function excluirLinha(id) {
+            if (ehLancamentoDeSerie(id)) return abrirModalExcluirSerie(id);
             if(!confirm("Deseja eliminar?") || !navigator.onLine) return;
             const script = document.createElement('script'); script.src = WEB_APP_URL + "?callback=posExcluir&acao=excluir&" + authQS() + "&idLinha=" + id;
             document.body.appendChild(script);
@@ -5075,7 +5180,7 @@
                 <div class="flex items-center justify-between mb-4"><h3 class="text-xl font-semibold text-areia-900">Editar transação</h3><button type="button" id="fecharEditarTransacao" class="text-areia-400 text-2xl" aria-label="Fechar">&times;</button></div>
                 <form id="formEditarTransacao" class="space-y-3">
                     <div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Descrição</label><input id="editarDescricao" required value="${escaparHtmlModal(item.descricao)}" class="w-full p-3 border border-areia-200 rounded-xl text-sm"></div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Valor (R$)</label><input id="editarValor" type="number" min="0.01" step="0.01" required value="${Number(item.valor || 0).toFixed(2)}" class="w-full p-3 border border-areia-200 rounded-xl text-sm"></div><div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Data</label><input id="editarData" data-calendario type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" oninput="mascaraData(this)" required value="${escaparHtmlModal(formatarDataExibicao(item.dataGasto))}" class="w-full p-3 border border-areia-200 rounded-xl text-sm"></div></div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Valor (R$)</label><input id="editarValor" type="number" min="0.01" step="0.01" required value="${Math.abs(Number(item.valor || 0)).toFixed(2)}" class="w-full p-3 border border-areia-200 rounded-xl text-sm"></div><div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Data</label><input id="editarData" data-calendario type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" oninput="mascaraData(this)" required value="${escaparHtmlModal(formatarDataExibicao(item.dataGasto))}" class="w-full p-3 border border-areia-200 rounded-xl text-sm"></div></div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Grupo da categoria</label><select id="editarMacro" class="w-full p-3 border border-areia-200 rounded-xl text-sm">${optionsMacro}</select></div><div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Categoria / subcategoria</label><select id="editarMicro" class="w-full p-3 border border-areia-200 rounded-xl text-sm">${optionsMicro}</select></div></div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Conta</label><select id="editarConta" required class="w-full p-3 border border-areia-200 rounded-xl text-sm">${optionsConta}</select></div>
@@ -5218,8 +5323,8 @@
         }
 
         function atualizarBotoesOpcoes() {
-            const podeParcelar = (fluxoAtual === 'Cartão' || fluxoAtual === 'Receita' || fluxoAtual === 'Reembolso');
-            const podeRecorrer = (fluxoAtual === 'Despesa' || fluxoAtual === 'Receita' || fluxoAtual === 'Cartão' || fluxoAtual === 'Reembolso');
+            const podeParcelar = (fluxoAtual === 'Cartão' || fluxoAtual === 'Receita' || fluxoAtual === 'Reembolso') && !modoEstorno;
+            const podeRecorrer = (fluxoAtual === 'Despesa' || fluxoAtual === 'Receita' || fluxoAtual === 'Cartão' || fluxoAtual === 'Reembolso') && !modoEstorno;
             const bP = document.getElementById('btnParcelado');
             const bR = document.getElementById('btnRecorrente');
             if (bP) {
@@ -5242,6 +5347,7 @@
             // manter = true: só remonta as listas (ex.: quando chegam dados novos da planilha) sem apagar o que você já digitou
             const guardado = manter ? { macro: g('macroCat').value, micro: g('microCat').value, origem: g('contaOrigem').value, destino: g('contaDestino').value } : null;
             fluxoAtual = t;
+            if (!manter) modoEstorno = false;
             if (!manter) { isParcelado = false; isRecorrente = false; if (g('numParcelas')) g('numParcelas').value = 2; if (g('numRepeticoes')) g('numRepeticoes').value = 12; if (g('periodoRepeticao')) g('periodoRepeticao').value = 'MES'; }
 
             const categoriasAtivas = t === 'Receita' ? dadosCategoriasReceitas : dadosCategorias;
@@ -5249,13 +5355,15 @@
             const selectMicro = g('microCat');
 
             if(selectMacro) {
-                selectMacro.innerHTML = '<option value="">Macro</option>';
+                selectMacro.innerHTML = '';
                 Object.keys(categoriasAtivas).forEach(m => {
                     selectMacro.innerHTML += `<option value="${escaparHtmlModal(m)}">${escaparHtmlModal(m)}</option>`;
                 });
+                selectMacro.selectedIndex = -1; // começa vazio, sem opção "Macro" na lista
             }
             if(selectMicro) {
-                selectMicro.innerHTML = '<option value="">Micro</option>';
+                selectMicro.innerHTML = '';
+                selectMicro.selectedIndex = -1;
                 selectMicro.disabled = true;
             }
 
@@ -5279,7 +5387,7 @@
                 const cor = { 'Despesa': 'bg-terracota-500', 'Receita': 'bg-oliva-600', 'Cartão': 'bg-ocre-600', 'Transferência': 'bg-areia-800', 'Reembolso': 'bg-oliva-600' };
                 if(g(map[t])) g(map[t]).className = (t === 'Reembolso' ? 'col-span-1 md:col-span-2 py-2 rounded-xl font-semibold text-[11px] uppercase tracking-wider' : 'py-2.5 rounded-xl font-semibold text-xs') + ` ${cor[t]} text-white transition`;
                 g('labelValorExibido').textContent = t === 'Reembolso' ? 'Quanto voltou pra você?' : 'Quanto?';
-                const dica = g('dicaReembolso'); if (dica) dica.classList.toggle('hidden', t !== 'Reembolso');
+                const dica = g('dicaReembolso'); if (dica) { if (t === 'Reembolso') dica.innerHTML = '<strong>Como funciona:</strong> escolha a categoria da despesa que está sendo reembolsada. O valor <strong>entra na conta</strong>, <strong>diminui o gasto</strong> dessa categoria e <strong>não conta como receita</strong>.'; dica.classList.toggle('hidden', t !== 'Reembolso' && !(modoEstorno && t === 'Cartão')); }
                 if (g('descricaoInput')) g('descricaoInput').placeholder = t === 'Reembolso' ? 'Ex: Reembolso do jantar' : 'Ex: Supermercado';
             }
 
@@ -5345,18 +5453,19 @@
             const s = document.getElementById('microCat');
             if (!s) return;
 
-            s.innerHTML = '<option value="">Micro</option>';
+            s.innerHTML = '';
             const categoriasAtivas = fluxoAtual === 'Receita' ? dadosCategoriasReceitas : dadosCategorias;
 
             if(m && categoriasAtivas[m]) {
                 s.disabled = false;
-                s.className = "p-3 border border-areia-200 rounded-xl text-xs bg-areia-50 font-medium text-areia-800 outline-none";
+                s.className = "w-full p-3 border border-areia-200 rounded-xl text-xs bg-areia-50 font-medium text-areia-800 outline-none";
                 categoriasAtivas[m].forEach(mi => {
                     s.innerHTML += `<option value="${escaparHtmlModal(mi)}">${escaparHtmlModal(mi)}</option>`;
                 });
+                s.selectedIndex = -1;
             } else {
                 s.disabled = true;
-                s.className = "p-3 border border-areia-200 rounded-xl text-xs bg-areia-100/60 text-areia-500 outline-none";
+                s.className = "w-full p-3 border border-areia-200 rounded-xl text-xs bg-areia-100/60 text-areia-500 outline-none";
             }
         }
 
@@ -5374,10 +5483,10 @@
                 if (!dataFaturaIso) { alert("Vencimento da fatura inválido. Use o formato DD/MM/AAAA."); return; }
             }
             const podeParcelarAgora = (fluxoAtual === 'Cartão' || fluxoAtual === 'Receita' || fluxoAtual === 'Reembolso');
-            const vaiParcelar = isParcelado && podeParcelarAgora;
+            const vaiParcelar = isParcelado && podeParcelarAgora && !modoEstorno;
             const qtdParcelasEnviar = vaiParcelar ? parseInt(document.getElementById('numParcelas').value, 10) : 1;
             if (vaiParcelar && !(qtdParcelasEnviar >= 2 && qtdParcelasEnviar <= 60)) { alert("Informe de 2 a 60 parcelas."); return; }
-            const vaiRecorrer = isRecorrente && (fluxoAtual === 'Despesa' || fluxoAtual === 'Receita' || fluxoAtual === 'Cartão' || fluxoAtual === 'Reembolso');
+            const vaiRecorrer = isRecorrente && !modoEstorno && (fluxoAtual === 'Despesa' || fluxoAtual === 'Receita' || fluxoAtual === 'Cartão' || fluxoAtual === 'Reembolso');
             const qtdRepeticoesEnviar = vaiRecorrer ? parseInt(document.getElementById('numRepeticoes').value, 10) : 1;
             if (vaiRecorrer && !(qtdRepeticoesEnviar >= 2 && qtdRepeticoesEnviar <= 60)) { alert("Informe de 2 a 60 repetições."); return; }
 
@@ -5401,7 +5510,7 @@
                 macroParaEnviar = "CONCILIAÇÃO";
             }
 
-            if(fluxoAtual !== 'Transferência' && fluxoAtual !== 'Ajuste Saldo' && !ehReembolsoForm) {
+            if(fluxoAtual !== 'Transferência' && fluxoAtual !== 'Ajuste Saldo' && !ehReembolsoForm && !modoEstorno) {
                 memoria = memoria.filter(m => m.desc.toLowerCase() !== document.getElementById('descricaoInput').value.toLowerCase());
                 memoria.unshift({ desc: document.getElementById('descricaoInput').value, tipo: fluxoAtual, macro: macroParaEnviar, micro: document.getElementById('microCat').value, conta: contaSel, valor: valorRealParaEnviar });
                 localStorage.setItem('mem_ianne', JSON.stringify(memoria.slice(0, 50)));
@@ -5414,9 +5523,9 @@
                 contaDestino: document.getElementById('contaDestino').value, dataGasto: dataGastoIso,
                 dataFatura: dataFaturaIso, parcelado: vaiParcelar ? "SIM" : "NÃO",
                 qtdParcelas: String(qtdParcelasEnviar), recorrente: vaiRecorrer ? "SIM" : "NÃO",
-                qtdRepeticoes: String(qtdRepeticoesEnviar), periodoRepeticao: vaiRecorrer ? document.getElementById('periodoRepeticao').value : "MES",
+                estorno: (modoEstorno && fluxoAtual === 'Cartão') ? "SIM" : "NÃO", qtdRepeticoes: String(qtdRepeticoesEnviar), periodoRepeticao: vaiRecorrer ? document.getElementById('periodoRepeticao').value : "MES",
                 status: document.getElementById('statusInput').value,
-                tag: ehReembolsoForm ? 'REEMB' : tagProvisaoDoFormulario(),
+                tag: ehReembolsoForm ? 'REEMB' : (modoEstorno ? '' : tagProvisaoDoFormulario()),
                 idCliente: gerarIdCliente()
             };
 
@@ -5461,7 +5570,9 @@
             document.getElementById('valorInput').value = "";
             document.getElementById('alertaOrcamentoGasto').classList.add('hidden');
             gravarDataIso('dataGasto', obterDataHojeIsoLocal());
+            const eraEstorno = modoEstorno;
             setFluxo(fluxoAtual);
+            if (eraEstorno) ativarModoEstorno();
         }
 
         window.posEnv = function(r) {
@@ -5857,13 +5968,17 @@
             const bloco = document.getElementById('blocoProvisaoUso'); if (!bloco) return;
             const cx = contaCaixinha();
             const conta = (document.getElementById('contaOrigem') || {}).value;
-            const mostrar = fluxoAtual === 'Despesa' && cx && conta === cx && provAtivas().length > 0;
+            const noCartao = (fluxoAtual === 'Cartão' && !modoEstorno);
+            const mostrar = ((fluxoAtual === 'Despesa' && cx && conta === cx) || noCartao) && provAtivas().length > 0;
             bloco.classList.toggle('hidden', !mostrar);
+            const rotulo = document.getElementById('labelProvisaoUso');
+            if (rotulo) rotulo.textContent = noCartao ? 'Vai pagar a fatura com qual provisão?' : 'Pagar com a provisão';
             const sel = document.getElementById('provisaoUso');
             if (sel) {
                 const atual = sel.value;
-                sel.required = !!mostrar;
-                sel.innerHTML = '<option value="">Escolha a provisão…</option>' + provAtivas().map(p => `<option value="${escaparHtmlModal(p.nome)}">${escaparHtmlModal(p.nome)}</option>`).join('') + '<option value="__nenhuma__">Nenhuma (não abater de provisão)</option>';
+                sel.required = !!mostrar && !noCartao;
+                sel.innerHTML = (noCartao ? '' : '<option value="">Escolha a provisão…</option>') + provAtivas().map(p => `<option value="${escaparHtmlModal(p.nome)}">${escaparHtmlModal(p.nome)}</option>`).join('') + '<option value="__nenhuma__">Nenhuma (não abater de provisão)</option>';
+                if (noCartao && !atual) sel.value = '__nenhuma__';
                 if (atual && [...sel.options].some(o => o.value === atual)) sel.value = atual;
             }
         }
@@ -5956,7 +6071,7 @@
             let receitas = 0, despesas = 0, cartoes = 0;
             (pendentesGlobais || []).forEach(i => {
                 if (i.status !== 'Pendente') return;
-                const val = parseFloat(i.valor) || 0; if (val <= 0) return;
+                const val = parseFloat(i.valor) || 0; if (!val || (val < 0 && i.tipo !== 'Cartão')) return;
                 if (i.tipo === 'Cartão') {
                     const dt = parseDataBr(i.dataFatura || i.dataGasto);
                     if (dt && dt <= fim) cartoes += val;
@@ -6031,7 +6146,7 @@
                 const difCx = provArred((saldosVivosContas[cx] || 0) - soma);
                 const ok1 = aDist !== null && Math.abs(aDist) < 0.01, ok2 = Math.abs(difCx) < 0.01;
                 corpoProv = `<div class="space-y-1">${lin('Aporte recebido na caixinha', rec === null ? 0 : rec)}${lin('Já distribuído entre as provisões', dist)}${lin('A distribuir', aDist === null ? 0 : aDist, ok1 ? 'text-oliva-700' : 'text-terracota-600')}${lin('Caixinha × soma das provisões', difCx, ok2 ? 'text-oliva-700' : 'text-ocre-600')}</div>
-                    <button type="button" onclick="selecionarMenu('pagProvisoes', 'Provisões')" class="text-xs font-semibold text-terracota-500 hover:text-terracota-600">${ok1 && ok2 ? 'Tudo certo. Abrir Provisões' : 'Resolver na página Provisões →'}</button>`;
+                    <button type="button" onclick="selecionarMenu('pagProvisoes', 'Provisionado')" class="text-xs font-semibold text-terracota-500 hover:text-terracota-600">${ok1 && ok2 ? 'Tudo certo. Abrir Provisões' : 'Resolver na página Provisões →'}</button>`;
             }
             const sec3 = caixa(3, 'Provisões e caixinha', '', corpoProv);
 
