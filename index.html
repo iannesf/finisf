@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v12.15</title>
+    <title>Finanças Ianne v12.16</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -153,7 +153,7 @@
         </nav>
 
         <div class="p-3 border-t border-areia-100 text-center">
-            <span class="text-[9px] font-mono text-areia-400">v12.15</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
+            <span class="text-[9px] font-mono text-areia-400">v12.16</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
         </div>
     </aside>
 
@@ -197,9 +197,9 @@
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
-
+                <div class="lg:col-span-2 space-y-4 min-w-0">
                 <!-- 1. Quanto posso gastar -->
-                <div class="lg:col-span-2 bg-areia-800 text-areia-50 p-5 md:p-7 rounded-2xl">
+                <div class="bg-areia-800 text-areia-50 p-5 md:p-7 rounded-2xl">
                     <p class="text-[11px] font-semibold uppercase tracking-widest text-areia-300">Pode gastar até o fim do mês</p>
                     <h2 id="dashPodeGastar" class="font-display text-4xl md:text-5xl font-bold text-white mt-2">R$ 0,00</h2>
                     <p id="dashPodeGastarDetalhe" class="text-sm text-areia-200 mt-1"></p>
@@ -211,6 +211,38 @@
                     <p id="dashPodeGastarConta" class="text-[11px] text-areia-300 mt-4 leading-relaxed"></p>
                 </div>
 
+                <!-- 5. Alertas (só aparece se houver) -->
+                <div id="dashAlertas" class="hidden flex flex-wrap gap-2"></div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
+                <!-- 2. Orçamento -->
+                <div class="h-full bg-ocre-50 border border-ocre-200 p-5 rounded-2xl space-y-3 cursor-pointer" onclick="selecionarMenu('pagOrcamento', 'Orçamento Mensal')">
+                    <div class="flex justify-between items-baseline">
+                        <p class="text-[11px] font-semibold uppercase tracking-widest text-ocre-600">Orçamento do mês</p>
+                        <p id="dashOrcResumo" class="text-[11px] font-semibold text-areia-700"></p>
+                    </div>
+                    <div class="w-full bg-white rounded-full h-2.5"><div id="dashOrcBarra" class="h-2.5 rounded-full bg-areia-300" style="width:0%"></div></div>
+                    <div id="dashOrcLista" class="space-y-1.5 text-xs"></div>
+                </div>
+
+                <!-- 3. Cartões e vencimentos -->
+                <div class="h-full bg-terracota-50 border border-terracota-200 p-5 rounded-2xl space-y-3">
+                    <div class="flex justify-between items-baseline">
+                        <p class="text-[11px] font-semibold uppercase tracking-widest text-terracota-600">Faturas dos cartões</p>
+                        <button type="button" onclick="selecionarMenu('pagCartoes', 'Cartões de Crédito')" class="text-[11px] font-semibold text-terracota-500 hover:text-terracota-600">Ver cartões</button>
+                    </div>
+                    <div id="dashListaCartoes" class="divide-y divide-terracota-100"><p class="text-xs text-areia-400 py-2">A carregar faturas...</p></div>
+                </div>
+
+                </div>
+                <!-- Insights -->
+                <div class="bg-white border border-areia-200/80 p-5 rounded-2xl space-y-3">
+                    <p class="text-[11px] font-semibold uppercase tracking-widest text-areia-500">Insights sobre o seu comportamento</p>
+                    <div id="dashInsights" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+                </div>
+
+                </div>
+                <div class="space-y-4 min-w-0">
                 <!-- 4. Resumo do mês -->
                 <div class="bg-oliva-50 border border-oliva-200 p-5 rounded-2xl space-y-3">
                     <div class="flex justify-between items-baseline">
@@ -233,37 +265,9 @@
                     </div>
                 </div>
 
-                <!-- 5. Alertas (só aparece se houver) -->
-                <div id="dashAlertas" class="hidden lg:col-span-3 flex flex-wrap gap-2"></div>
-
-                <!-- 2. Orçamento -->
-                <div class="bg-ocre-50 border border-ocre-200 p-5 rounded-2xl space-y-3 cursor-pointer" onclick="selecionarMenu('pagOrcamento', 'Orçamento Mensal')">
-                    <div class="flex justify-between items-baseline">
-                        <p class="text-[11px] font-semibold uppercase tracking-widest text-ocre-600">Orçamento do mês</p>
-                        <p id="dashOrcResumo" class="text-[11px] font-semibold text-areia-700"></p>
-                    </div>
-                    <div class="w-full bg-white rounded-full h-2.5"><div id="dashOrcBarra" class="h-2.5 rounded-full bg-areia-300" style="width:0%"></div></div>
-                    <div id="dashOrcLista" class="space-y-1.5 text-xs"></div>
-                </div>
-
-                <!-- 3. Cartões e vencimentos -->
-                <div class="bg-terracota-50 border border-terracota-200 p-5 rounded-2xl space-y-3">
-                    <div class="flex justify-between items-baseline">
-                        <p class="text-[11px] font-semibold uppercase tracking-widest text-terracota-600">Faturas dos cartões</p>
-                        <button type="button" onclick="selecionarMenu('pagCartoes', 'Cartões de Crédito')" class="text-[11px] font-semibold text-terracota-500 hover:text-terracota-600">Ver cartões</button>
-                    </div>
-                    <div id="dashListaCartoes" class="divide-y divide-terracota-100"><p class="text-xs text-areia-400 py-2">A carregar faturas...</p></div>
-                </div>
-
                 <div class="bg-white border border-areia-200/80 p-5 rounded-2xl space-y-3">
                     <p class="text-[11px] font-semibold uppercase tracking-widest text-areia-500">Próximos vencimentos</p>
                     <div id="dashListaVencimentos" class="space-y-2 text-xs"></div>
-                </div>
-
-                <!-- Insights -->
-                <div class="lg:col-span-2 bg-white border border-areia-200/80 p-5 rounded-2xl space-y-3">
-                    <p class="text-[11px] font-semibold uppercase tracking-widest text-areia-500">Insights sobre o seu comportamento</p>
-                    <div id="dashInsights" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
                 </div>
 
                 <!-- Objetivos (só contas com meta) -->
@@ -275,6 +279,7 @@
                     <div id="dashListaObjetivos" class="space-y-4"></div>
                 </div>
 
+                </div>
                 </div>
 
                 <div class="pt-1 max-w-sm mx-auto">
@@ -1062,7 +1067,7 @@
             </button>
             </div>
             <div class="mt-5 pt-4 border-t border-areia-100 flex items-center justify-between text-[11px] text-areia-400">
-                <span class="font-mono">v12.15</span>
+                <span class="font-mono">v12.16</span>
                 <div class="flex items-center gap-4">
                     <button type="button" onclick="atualizarAppAgora()" class="font-semibold text-areia-500 hover:text-terracota-500 underline">Atualizar app</button>
                     <button type="button" onclick="fecharMenuMobile(); sairDesteAparelho()" class="font-semibold text-areia-500 hover:text-terracota-500 underline">Sair deste aparelho</button>
@@ -1165,9 +1170,9 @@
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciarSessao); else iniciarSessao();
 
         // ==========================================
-        // 📲 PWA: service worker + aviso de versão nova (v12.15)
+        // 📲 PWA: service worker + aviso de versão nova (v12.16)
         // ==========================================
-        const VERSAO_APP = '12.15';
+        const VERSAO_APP = '12.16';
         let ultimaChecagemVersao = Date.now();
         if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
             window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
