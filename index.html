@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v12.16</title>
+    <title>Finanças Ianne v12.17</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -153,7 +153,7 @@
         </nav>
 
         <div class="p-3 border-t border-areia-100 text-center">
-            <span class="text-[9px] font-mono text-areia-400">v12.16</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
+            <span class="text-[9px] font-mono text-areia-400">v12.17</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
         </div>
     </aside>
 
@@ -165,9 +165,6 @@
         <header class="bg-areia-50/90 backdrop-blur-md border-b border-areia-200 text-areia-800 px-4 py-3.5 md:px-8 sticky top-0 z-40">
             <div class="max-w-7xl mx-auto flex justify-between items-center">
                 <div class="flex items-center space-x-2.5">
-                    <button type="button" id="btnVoltarPagina" onclick="voltarPaginaAnterior()" title="Voltar para a página anterior" class="hidden w-8 h-8 rounded-full bg-white border border-areia-200 hover:bg-areia-100 text-areia-700 flex items-center justify-center transition active:scale-95">
-                        <span class="material-icons text-base">arrow_back</span>
-                    </button>
                     <span id="iconeHeaderMobile" class="material-icons text-terracota-500 text-xl md:hidden">spa</span>
                     <h1 id="tituloPagina" class="font-display text-xl md:text-2xl font-bold tracking-tight text-areia-900">Dashboard</h1>
                 </div>
@@ -1067,7 +1064,7 @@
             </button>
             </div>
             <div class="mt-5 pt-4 border-t border-areia-100 flex items-center justify-between text-[11px] text-areia-400">
-                <span class="font-mono">v12.16</span>
+                <span class="font-mono">v12.17</span>
                 <div class="flex items-center gap-4">
                     <button type="button" onclick="atualizarAppAgora()" class="font-semibold text-areia-500 hover:text-terracota-500 underline">Atualizar app</button>
                     <button type="button" onclick="fecharMenuMobile(); sairDesteAparelho()" class="font-semibold text-areia-500 hover:text-terracota-500 underline">Sair deste aparelho</button>
@@ -1170,9 +1167,9 @@
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciarSessao); else iniciarSessao();
 
         // ==========================================
-        // 📲 PWA: service worker + aviso de versão nova (v12.16)
+        // 📲 PWA: service worker + aviso de versão nova (v12.17)
         // ==========================================
-        const VERSAO_APP = '12.16';
+        const VERSAO_APP = '12.17';
         let ultimaChecagemVersao = Date.now();
         if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
             window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
@@ -4768,6 +4765,13 @@
             selecionarMenu('pagExtrato', 'Transações');
             filtrarExtrato('TODOS');
         }
+        // Ao trocar de mês, a fatura filtrada acompanha o mês escolhido (mesmo cartão, fatura do novo mês)
+        function sincronizarFiltroFatura() {
+            const f = filtroFaturaExtrato; if (!f) return;
+            f.ym = anoSelecionadoGlobal + '-' + provPad(mesSelecionadoGlobal + 1);
+            const dts = datasFatura(f.conta, mesSelecionadoGlobal, anoSelecionadoGlobal);
+            f.vencIso = dataLocalParaIso(dts.venc); f.vencTxt = formatarDataExibicao(f.vencIso);
+        }
         function limparFiltroFatura() {
             if (!filtroFaturaExtrato) return;
             filtroFaturaExtrato = null;
@@ -4818,7 +4822,7 @@
         }
 
         function filtrarExtrato(tipoFluxo) {
-            ultimoFiltroFluxo = tipoFluxo; atualizarChipFatura();
+            ultimoFiltroFluxo = tipoFluxo; sincronizarFiltroFatura(); atualizarChipFatura();
             
             const contaSel = filtrosExtrato.conta, macroSel = filtrosExtrato.macro, microSel = filtrosExtrato.micro, statusSel = filtrosExtrato.status;
             const termo = document.getElementById('buscaExtratoTexto') ? document.getElementById('buscaExtratoTexto').value.toLowerCase().trim() : '';
@@ -5162,6 +5166,7 @@
             if (item.micro && !microsDisponiveis.includes(item.micro)) microsDisponiveis.push(item.micro);
             const optionsMacro = ['<option value="">Sem categoria</option>', ...macros.map(m => `<option value="${escaparHtmlModal(m)}" ${m === macroInicial ? 'selected' : ''}>${escaparHtmlModal(m)}${normalizarCategoriaExtrato(m).startsWith('RECEITA') ? ' · entradas' : ''}</option>`)].join('');
             const optionsMicro = ['<option value="">Selecione a categoria</option>', ...microsDisponiveis.map(m => `<option value="${escaparHtmlModal(m)}" ${m === item.micro ? 'selected' : ''}>${escaparHtmlModal(m)}</option>`)].join('');
+            const dicaTrocaCartao = (item.tipo === 'Cartão' && typeof ehLancamentoDeSerie === 'function' && ehLancamentoDeSerie(item.id)) ? '<p class="text-[11px] text-areia-500 mt-1">Se trocar o cartão, as parcelas seguintes também mudam.</p>' : '';
             const optionsConta = [...new Set([...(bancoContas || []).map(c => c.nome), item.conta].filter(Boolean))].map(c => `<option value="${escaparHtmlModal(c)}" ${c === item.conta ? 'selected' : ''}>${escaparHtmlModal(c)}</option>`).join('');
             const statusAtualItem = item.status === 'Pendente' ? 'Pendente' : 'Efetivado';
 
@@ -5175,7 +5180,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Valor (R$)</label><input id="editarValor" type="number" min="0.01" step="0.01" required value="${Math.abs(Number(item.valor || 0)).toFixed(2)}" class="w-full p-3 border border-areia-200 rounded-xl text-sm"></div><div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Data</label><input id="editarData" data-calendario type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" oninput="mascaraData(this)" required value="${escaparHtmlModal(formatarDataExibicao(item.dataGasto))}" class="w-full p-3 border border-areia-200 rounded-xl text-sm"></div></div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Grupo da categoria</label><select id="editarMacro" class="w-full p-3 border border-areia-200 rounded-xl text-sm">${optionsMacro}</select></div><div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Categoria / subcategoria</label><select id="editarMicro" class="w-full p-3 border border-areia-200 rounded-xl text-sm">${optionsMicro}</select></div></div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Conta</label><select id="editarConta" required class="w-full p-3 border border-areia-200 rounded-xl text-sm">${optionsConta}</select></div>
+                        <div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Conta</label><select id="editarConta" required class="w-full p-3 border border-areia-200 rounded-xl text-sm">${optionsConta}</select>${dicaTrocaCartao}</div>
                         <div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Situação</label>
                             <select id="editarStatus" class="w-full p-3 border border-areia-200 rounded-xl text-sm font-semibold">
                                 <option value="Efetivado" ${statusAtualItem === 'Efetivado' ? 'selected' : ''}>Efetuado / Pago</option>
