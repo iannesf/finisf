@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v12.17</title>
+    <title>Finanças Ianne v12.18</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -153,7 +153,7 @@
         </nav>
 
         <div class="p-3 border-t border-areia-100 text-center">
-            <span class="text-[9px] font-mono text-areia-400">v12.17</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
+            <span class="text-[9px] font-mono text-areia-400">v12.18</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
         </div>
     </aside>
 
@@ -447,6 +447,18 @@
                                 <p class="text-center text-xs p-4 text-areia-400 animate-pulse">A calcular...</p>
                             </div>
                         </div>
+
+                        <div id="blocoBeneficios" class="hidden bg-white p-5 rounded-2xl border border-areia-200/80 space-y-3">
+                            <div class="flex justify-between items-center border-b border-areia-100 pb-2.5">
+                                <h3 class="font-display font-semibold text-xs uppercase tracking-widest text-areia-800 flex items-center space-x-1.5">
+                                    <span class="material-icons text-sm text-ocre-600">restaurant</span>
+                                    <span>Benefícios</span>
+                                </h3>
+                                <span id="subtotalBeneficios" class="font-display text-[11px] font-bold text-ocre-700 bg-ocre-50 border border-ocre-200/60 px-2.5 py-0.5 rounded-lg">R$ 0,00</span>
+                            </div>
+                            <p class="text-[10px] text-areia-400">Uso restrito (restaurantes e mercados). Fica fora do "Pode gastar" e da receita livre.</p>
+                            <div id="listaSaldosBeneficios" class="space-y-2 divide-y divide-areia-100"></div>
+                        </div>
                     </div>
 
                     <div class="lg:col-span-5 space-y-4">
@@ -467,11 +479,34 @@
                             <div class="flex justify-between items-center border-b border-areia-100 pb-2.5">
                                 <h3 class="font-display font-semibold text-xs uppercase tracking-widest text-areia-800 flex items-center space-x-1.5">
                                     <span class="material-icons text-sm text-ocre-600">event_available</span>
-                                    <span>Provisões</span>
+                                    <span>Provisionado</span>
                                 </h3>
                                 <span class="flex items-center space-x-2"><button type="button" onclick="selecionarMenu('pagProvisoes', 'Provisionado')" class="text-xs font-semibold text-terracota-500 hover:text-terracota-600">Distribuir</button><span id="subtotalProvisoes" class="font-display text-[11px] font-bold text-areia-800 bg-areia-100 px-2.5 py-0.5 rounded-lg">R$ 0,00</span></span>
                             </div>
                             <div id="listaSaldosProvisoes" class="space-y-2 divide-y divide-areia-100"></div>
+                        </div>
+
+                        <div id="blocoComprometido" class="hidden bg-white p-5 rounded-2xl border border-areia-200/80 space-y-3">
+                            <div class="flex justify-between items-center border-b border-areia-100 pb-2.5">
+                                <h3 class="font-display font-semibold text-xs uppercase tracking-widest text-areia-800 flex items-center space-x-1.5">
+                                    <span class="material-icons text-sm text-terracota-500">lock</span>
+                                    <span>Comprometido</span>
+                                </h3>
+                                <span id="subtotalComprometido" class="font-display text-[11px] font-bold text-terracota-700 bg-terracota-50 border border-terracota-200/60 px-2.5 py-0.5 rounded-lg">R$ 0,00</span>
+                            </div>
+                            <p class="text-[10px] text-areia-400">Dinheiro já separado para pagar faturas e contas. Não é saldo livre.</p>
+                            <div id="listaSaldosComprometido" class="space-y-2 divide-y divide-areia-100"></div>
+                        </div>
+
+                        <div id="blocoObjetivos" class="hidden bg-white p-5 rounded-2xl border border-areia-200/80 space-y-3">
+                            <div class="flex justify-between items-center border-b border-areia-100 pb-2.5">
+                                <h3 class="font-display font-semibold text-xs uppercase tracking-widest text-areia-800 flex items-center space-x-1.5">
+                                    <span class="material-icons text-sm text-oliva-600">flag</span>
+                                    <span>Objetivos</span>
+                                </h3>
+                                <span id="subtotalObjetivos" class="font-display text-[11px] font-bold text-oliva-700 bg-oliva-50 border border-oliva-200/60 px-2.5 py-0.5 rounded-lg">R$ 0,00</span>
+                            </div>
+                            <div id="listaSaldosObjetivos" class="space-y-2 divide-y divide-areia-100"></div>
                         </div>
 
                         <div class="bg-white p-5 rounded-2xl border border-areia-200/80 space-y-3">
@@ -1064,7 +1099,7 @@
             </button>
             </div>
             <div class="mt-5 pt-4 border-t border-areia-100 flex items-center justify-between text-[11px] text-areia-400">
-                <span class="font-mono">v12.17</span>
+                <span class="font-mono">v12.18</span>
                 <div class="flex items-center gap-4">
                     <button type="button" onclick="atualizarAppAgora()" class="font-semibold text-areia-500 hover:text-terracota-500 underline">Atualizar app</button>
                     <button type="button" onclick="fecharMenuMobile(); sairDesteAparelho()" class="font-semibold text-areia-500 hover:text-terracota-500 underline">Sair deste aparelho</button>
@@ -1167,9 +1202,9 @@
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciarSessao); else iniciarSessao();
 
         // ==========================================
-        // 📲 PWA: service worker + aviso de versão nova (v12.17)
+        // 📲 PWA: service worker + aviso de versão nova (v12.18)
         // ==========================================
-        const VERSAO_APP = '12.17';
+        const VERSAO_APP = '12.18';
         let ultimaChecagemVersao = Date.now();
         if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
             window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
@@ -1680,7 +1715,15 @@
         const PALAVRAS_CUSTO_VIDA = ['CUSTO DE VIDA FIXO', 'CUSTO DE VIDA VARIAVEL', 'CUSTO FIXO', 'CUSTO VARIAVEL', 'PSICOLOG'];
         const PALAVRAS_RECEITA_BASE = ['SALARIO', 'ALUGUEL', 'EMPREST'];
         function ehTipoProvisao(tipo) { const t = String(tipo || '').trim().toLowerCase(); return t === 'provisões' || t === 'provisoes' || t === 'provisão' || t === 'provisao'; }
+        function tipoNorm(tipo) { return String(tipo || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+        function ehTipoComprometido(tipo) { return tipoNorm(tipo) === 'comprometido'; }
+        function ehTipoObjetivo(tipo) { const t = tipoNorm(tipo); return t === 'objetivo' || t === 'objetivos'; }
+        function ehTipoBeneficio(tipo) { const t = tipoNorm(tipo); return t === 'beneficio' || t === 'beneficios'; }
+        // Contas que NÃO são "dia a dia": têm um papel próprio e ficam fora do Disponível agora
+        function ehContaComPapelProprio(c) { return !!c && (ehTipoProvisao(c.tipo) || ehTipoComprometido(c.tipo) || ehTipoObjetivo(c.tipo) || ehTipoBeneficio(c.tipo)); }
+        const TIPOS_CONTA_EDITAVEIS = ['Conta Corrente', 'Patrimônio', 'Investimento', 'Provisões', 'Comprometido', 'Objetivo', 'Benefício', 'Dívida'];
 
+        let saldoComprometidoGlobal = 0, saldoBeneficioGlobal = 0;
         let saldoRealConsolidadoGlobal = 0; // = disponível agora (contas do dia a dia)
         let patrimonioLiquidoGlobal = 0;
         function ehTipoDivida(tipo) {
@@ -3235,12 +3278,14 @@
             const nomeCx = (typeof contaCaixinha === 'function') ? contaCaixinha() : '';
             const reservado = (nomeCx && nomesContasDisponiveis.has(nomeCx)) ? Math.max(0, saldosVivosContas[nomeCx] || 0) : 0;
             if (ehMesAtual) {
-                const pode = saldoRealConsolidadoGlobal - reservado - somaFaturasAbertas - somaPend;
+                const obrigacoes = somaFaturasAbertas + somaPend;
+                const cobertura = Math.min(obrigacoes, Math.max(0, saldoComprometidoGlobal)); // já separado em "Comprometido"
+                const pode = saldoRealConsolidadoGlobal - reservado - obrigacoes + cobertura;
                 const elPode = document.getElementById('dashPodeGastar');
                 if (elPode) { elPode.textContent = fmtMoeda(pode); elPode.className = 'font-display text-4xl md:text-5xl font-bold mt-2 ' + (pode < 0 ? 'text-terracota-200' : 'text-white'); }
                 const dias = dashDiasParaFimDoMes(hoje);
                 setT('dashPodeGastarDetalhe', pode > 0 ? `cerca de ${fmtMoeda(pode / dias)} por dia · ${dias === 1 ? 'último dia do mês' : 'faltam ' + dias + ' dias'}` : (pode < 0 ? 'Os compromissos do mês passam do que você tem disponível.' : 'Tudo o que está disponível já está comprometido.'));
-                setT('dashPodeGastarConta', `Conta: disponível ${fmtMoeda(saldoRealConsolidadoGlobal)}` + (reservado > 0 ? ` − provisionado ${fmtMoeda(reservado)}` : '') + ` − faturas em aberto ${fmtMoeda(somaFaturasAbertas)} − contas pendentes ${fmtMoeda(somaPend)}`);
+                setT('dashPodeGastarConta', `Conta: disponível ${fmtMoeda(saldoRealConsolidadoGlobal)}` + (reservado > 0 ? ` − provisionado ${fmtMoeda(reservado)}` : '') + ` − faturas em aberto ${fmtMoeda(somaFaturasAbertas)} − contas pendentes ${fmtMoeda(somaPend)}` + (cobertura > 0 ? ` + já separado em Comprometido ${fmtMoeda(cobertura)}` : '') + (saldoBeneficioGlobal > 0 ? `. À parte (só restaurantes e mercados): ${fmtMoeda(saldoBeneficioGlobal)}` : ''));
             } else {
                 const elPode = document.getElementById('dashPodeGastar'); if (elPode) { elPode.textContent = '—'; elPode.className = 'font-display text-4xl md:text-5xl font-bold mt-2 text-areia-400'; }
                 setT('dashPodeGastarDetalhe', 'Esse cálculo vale só para o mês atual.');
@@ -3311,6 +3356,40 @@
         // ==========================================
         // 🏦 RENDERIZAÇÃO DAS SEÇÕES DE CONTAS
         // ==========================================
+        // ---- Editar conta: nome e tipo (o servidor corrige lançamentos e configurações que usam o nome)
+        function abrirEditarConta(nome) {
+            const c = (bancoContas || []).find(x => x.nome === nome); if (!c) return;
+            const ehCart = ehTipoCartao(c.tipo);
+            const atual = ehCart ? c.tipo : (TIPOS_CONTA_EDITAVEIS.find(t => tipoNorm(t) === tipoNorm(c.tipo)) || 'Conta Corrente');
+            const opts = TIPOS_CONTA_EDITAVEIS.map(t => `<option value="${t}" ${t === atual ? 'selected' : ''}>${t}</option>`).join('');
+            const m = document.createElement('div'); m.id = 'modalEditarConta';
+            m.className = 'fixed inset-0 z-[110] bg-black/50 flex items-end sm:items-center justify-center p-4';
+            m.innerHTML = `<form class="bg-white rounded-3xl shadow-2xl w-full max-w-sm p-6 space-y-4" role="dialog" aria-modal="true">
+                <h3 class="font-display text-lg font-semibold text-areia-900">Editar conta</h3>
+                <div><label class="block text-[11px] font-bold text-areia-400 uppercase tracking-wider mb-1">Nome</label><input id="editarContaNome" maxlength="60" required value="${escaparHtmlModal(c.nome)}" class="w-full p-3 border border-areia-200 rounded-xl text-sm"></div>
+                ${ehCart ? '<p class="text-[11px] text-areia-500">O tipo de um cartão não pode ser trocado.</p>' : `<div><label class="block text-[11px] font-bold text-areia-400 uppercase tracking-wider mb-1">Tipo</label><select id="editarContaTipo" class="w-full p-3 border border-areia-200 rounded-xl text-sm">${opts}</select>
+                <p class="text-[10px] text-areia-400 mt-1.5 leading-relaxed">Conta Corrente = dia a dia · Provisões = caixinha da página Provisionado · Comprometido = separado para faturas e contas · Objetivo = meta grande (viagem) · Benefício = vale-refeição · Patrimônio e Investimento = o que você acumula.</p></div>`}
+                <p class="text-[11px] text-areia-500">Ao trocar o nome, os lançamentos antigos dessa conta acompanham o novo nome.</p>
+                <div class="flex gap-2 pt-1"><button type="button" id="cancelarEditarConta" class="flex-1 py-2.5 text-xs font-bold uppercase tracking-wider text-areia-500 border border-areia-200 rounded-xl">Cancelar</button><button type="submit" id="salvarEditarConta" class="flex-1 py-2.5 text-xs font-bold uppercase tracking-wider text-white bg-areia-800 rounded-xl">Salvar</button></div></form>`;
+            m.addEventListener('click', ev => { if (ev.target === m) m.remove(); });
+            m.querySelector('#cancelarEditarConta').onclick = () => m.remove();
+            m.querySelector('form').onsubmit = ev => {
+                ev.preventDefault();
+                if (!navigator.onLine) { alert('Você está sem conexão.'); return; }
+                const novoNome = m.querySelector('#editarContaNome').value.trim();
+                const selTipo = m.querySelector('#editarContaTipo');
+                const novoTipo = selTipo ? selTipo.value : '';
+                if (novoNome === c.nome && (!selTipo || tipoNorm(novoTipo) === tipoNorm(c.tipo))) { m.remove(); return; }
+                const btn = m.querySelector('#salvarEditarConta'); btn.disabled = true; btn.textContent = 'Salvando...';
+                provEnviar({ acao: 'editarConta', nome: c.nome, novoNome: novoNome, novoTipo: novoTipo }, r => {
+                    if (r && r.result === 'success') {
+                        m.remove(); invalidarPeriodos(); puxarExtratoReal(true); sincronizarConfiguracoesPlanilha();
+                    } else { btn.disabled = false; btn.textContent = 'Salvar'; alert('Erro ao editar a conta: ' + ((r && r.message) || 'tente novamente.')); }
+                });
+            };
+            document.body.appendChild(m);
+        }
+
         function arquivarConta(nome, arquivar) {
             if (!navigator.onLine) { alert('Você está sem conexão.'); return; }
             const saldo = saldosVivosContas[nome] || 0;
@@ -3364,7 +3443,9 @@
             let subPatrimonio = 0;
             let subCartoes = 0;
             let subDividas = 0;
-            let subProvisoes = 0;
+            let subProvisoes = 0, subComprometido = 0, subObjetivo = 0, subBeneficio = 0;
+            const cComp = document.getElementById('listaSaldosComprometido'), cObj = document.getElementById('listaSaldosObjetivos'), cBen = document.getElementById('listaSaldosBeneficios');
+            [cComp, cObj, cBen].forEach(el => { if (el) el.innerHTML = ''; });
             const cProv = document.getElementById('listaSaldosProvisoes');
             if (cProv) cProv.innerHTML = '';
             const cDividas = document.getElementById('listaSaldosDividas');
@@ -3380,6 +3461,7 @@
                 const ehInvestimento = tipoNorm === 'investimento' || tipoNorm === 'investimentos' || tipoNorm === 'caixinha';
                 const ehDivida = ehTipoDivida(c.tipo);
                 const ehProvisao = ehTipoProvisao(c.tipo);
+                const ehComp = ehTipoComprometido(c.tipo), ehObj = ehTipoObjetivo(c.tipo), ehBen = ehTipoBeneficio(c.tipo);
 
                 if (!ehCartao && !ehDivida) {
                     totalConsolidado += saldoVal;
@@ -3405,6 +3487,12 @@
                     corTextoSaldo = "text-ocre-600 font-semibold";
                     formatador = "Fatura: " + fmtMoeda(Math.abs(saldoVal));
                     subCartoes += Math.abs(saldoVal);
+                } else if (ehComp) {
+                    icone = "lock"; corIcone = "text-terracota-500"; subComprometido += saldoVal;
+                } else if (ehObj) {
+                    icone = "flag"; corIcone = "text-oliva-600"; subObjetivo += saldoVal;
+                } else if (ehBen) {
+                    icone = "restaurant"; corIcone = "text-ocre-600"; subBeneficio += saldoVal;
                 } else if (ehProvisao) {
                     icone = "event_available";
                     corIcone = "text-ocre-600";
@@ -3434,12 +3522,18 @@
                     const pctB = Math.min(100, Math.max(0, (saldoVal / c.meta) * 100));
                     barraMeta = `<div class="mt-2 pl-8"><div class="w-full bg-areia-100 rounded-full h-1.5 overflow-hidden"><div class="bg-oliva-600 h-1.5 rounded-full transition-all" style="width: ${pctB}%"></div></div><p class="text-[10px] text-areia-400 mt-1">${fmtMoeda(saldoVal)} de ${fmtMoeda(c.meta)} · <span class="font-semibold text-oliva-700">${Math.round(pctB)}%</span></p></div>`;
                 }
-                div.innerHTML = `<div class="flex justify-between items-center"><div class="flex items-center space-x-3"><span class="material-icons ${corIcone} text-xl">${icone}</span><div><p class="text-xs font-semibold text-areia-800 leading-tight flex items-center">${escaparHtmlModal(c.nome)}</p><p class="text-[10px] text-areia-400 font-medium">${escaparHtmlModal(c.banco || c.tipo)}</p></div></div><div class="flex items-center space-x-2"><p class="font-display text-xs ${corTextoSaldo}">${formatador}</p>${btnAjusteSaldo}<button type="button" onclick="arquivarConta(${argJs(c.nome)}, true)" title="Arquivar" aria-label="Arquivar ${escaparHtmlModal(c.nome)}" class="material-icons text-base text-areia-300 hover:text-areia-600 transition">inventory_2</button></div></div>${barraMeta}`;
+                div.innerHTML = `<div class="flex justify-between items-center"><div class="flex items-center space-x-3"><span class="material-icons ${corIcone} text-xl">${icone}</span><div><p class="text-xs font-semibold text-areia-800 leading-tight flex items-center">${escaparHtmlModal(c.nome)}</p><p class="text-[10px] text-areia-400 font-medium">${escaparHtmlModal(c.banco || c.tipo)}</p></div></div><div class="flex items-center space-x-2"><p class="font-display text-xs ${corTextoSaldo}">${formatador}</p>${btnAjusteSaldo}<button type="button" onclick="abrirEditarConta(${argJs(c.nome)})" title="Editar nome e tipo" aria-label="Editar ${escaparHtmlModal(c.nome)}" class="material-icons text-base text-areia-300 hover:text-areia-600 transition">edit</button><button type="button" onclick="arquivarConta(${argJs(c.nome)}, true)" title="Arquivar" aria-label="Arquivar ${escaparHtmlModal(c.nome)}" class="material-icons text-base text-areia-300 hover:text-areia-600 transition">inventory_2</button></div></div>${barraMeta}`;
                 
                 if (ehDivida) {
                     if (cDividas) cDividas.appendChild(div);
                 } else if (ehCartao) {
                     cCartoes.appendChild(div);
+                } else if (ehComp && cComp) {
+                    cComp.appendChild(div);
+                } else if (ehObj && cObj) {
+                    cObj.appendChild(div);
+                } else if (ehBen && cBen) {
+                    cBen.appendChild(div);
                 } else if (ehProvisao && cProv) {
                     cProv.appendChild(div);
                 } else if (ehPatrimonio && cPatrimonio) {
@@ -3462,6 +3556,11 @@
             const passivosTotal = subCartoes + subDividas;
             const patrimonioLiquido = ativosTotal - passivosTotal;
             saldoRealConsolidadoGlobal = subCorrente;
+            saldoComprometidoGlobal = subComprometido; saldoBeneficioGlobal = subBeneficio;
+            [['blocoComprometido', cComp, 'subtotalComprometido', subComprometido], ['blocoObjetivos', cObj, 'subtotalObjetivos', subObjetivo], ['blocoBeneficios', cBen, 'subtotalBeneficios', subBeneficio]].forEach(([bid, lista, sid, v]) => {
+                const b = document.getElementById(bid); if (b) b.classList.toggle('hidden', !(lista && lista.children.length));
+                const s = document.getElementById(sid); if (s) s.textContent = fmtMoeda(v);
+            });
             patrimonioLiquidoGlobal = patrimonioLiquido;
             const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
             setTxt('saldoGeralTotal', fmtMoeda(patrimonioLiquido));
@@ -4394,7 +4493,7 @@
             const c = (bancoContas || []).find(x => x.nome === nome); if (!c) return;
             fecharAjusteSaldo();
             const app = provArred(saldosVivosContas[nome] || 0);
-            const invest = ehContaDePatrimonioOuInvestimento(nome) || ehTipoProvisao(c.tipo);
+            const invest = ehContaDePatrimonioOuInvestimento(nome) || ehTipoProvisao(c.tipo) || ehTipoComprometido(c.tipo) || ehTipoObjetivo(c.tipo);
             const modal = document.createElement('div');
             modal.id = 'modalAjusteSaldo'; modal.className = 'fixed inset-0 z-[125] bg-black/50 flex items-center justify-center p-4';
             modal.innerHTML = `<div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm p-6 space-y-4" role="dialog" aria-modal="true" aria-label="Ajustar saldo">
@@ -5997,7 +6096,7 @@
         function fechEhCorrente(nome) {
             const c = (bancoContas || []).find(x => x.nome === nome);
             if (!c) return false;
-            return !ehTipoCartao(c.tipo) && !ehTipoDivida(c.tipo) && !ehTipoProvisao(c.tipo) && !ehContaDePatrimonioOuInvestimento(nome);
+            return !ehTipoCartao(c.tipo) && !ehTipoDivida(c.tipo) && !ehContaComPapelProprio(c) && !ehContaDePatrimonioOuInvestimento(nome);
         }
         function fechLerSaldo(txt) {
             const t = String(txt || '').trim(); if (!t) return null;
@@ -6113,7 +6212,7 @@
             const concMes = {}; (fechDados.conciliacoes || []).filter(x => x.mes === ym).forEach(x => { concMes[x.conta] = x; });
             const linhasSaldo = fechContasLista.map((c, i) => {
                 const app = provArred(saldosVivosContas[c.nome] || 0);
-                if (fechTipoAjuste[c.nome] === undefined) fechTipoAjuste[c.nome] = (ehContaDePatrimonioOuInvestimento(c.nome) || ehTipoProvisao(c.tipo)) ? 'RENDIMENTO' : 'CONCILIAÇÃO';
+                if (fechTipoAjuste[c.nome] === undefined) fechTipoAjuste[c.nome] = (ehContaDePatrimonioOuInvestimento(c.nome) || ehTipoProvisao(c.tipo) || ehTipoComprometido(c.tipo) || ehTipoObjetivo(c.tipo)) ? 'RENDIMENTO' : 'CONCILIAÇÃO';
                 const digitado = fechEntradas[c.nome] !== undefined ? fechEntradas[c.nome] : '';
                 const conf = concMes[c.nome];
                 return `<tr class="border-t border-areia-100" data-i="${i}">
@@ -6272,8 +6371,7 @@
         // Para onde foi a receita no mês: objetivos (caixinha de provisões) e guardar (reservas, investimentos, patrimônio, viagem)
         function ehContaDeGuardar(nome) {
             const c = (bancoContas || []).find(x => x.nome === nome); if (!c) return false;
-            if (ehContaDePatrimonioOuInvestimento(nome)) return true;
-            return ehTipoProvisao(c.tipo) && !/comprometid/i.test(c.nome);
+            return ehContaDePatrimonioOuInvestimento(nome) || ehTipoObjetivo(c.tipo);
         }
         function destinosDoMes(mesIdx, anoNum) {
             const cx = (typeof contaCaixinha === 'function') ? contaCaixinha() : '';
