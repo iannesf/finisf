@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v13.0</title>
+    <title>Finanças Ianne v13.1</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -136,6 +136,10 @@
                 <span class="material-icons text-xl shrink-0">savings</span>
                 <span class="sidebar-label hidden text-xs font-semibold ml-3 truncate">Provisionado</span>
             </button>
+            <button type="button" onclick="selecionarMenu('pagInvestimentos', 'Investimentos')" id="side_pagInvestimentos" title="Investimentos" class="side-nav-btn w-full flex items-center justify-center px-3 py-3 rounded-xl text-areia-400 hover:text-areia-800 hover:bg-areia-50 transition">
+                <span class="material-icons text-xl shrink-0">show_chart</span>
+                <span class="sidebar-label hidden text-xs font-semibold ml-3 truncate">Investimentos</span>
+            </button>
             <button type="button" onclick="selecionarMenu('pagRelatorios', 'Relatórios')" id="side_pagRelatorios" title="Relatórios" class="side-nav-btn w-full flex items-center justify-center px-3 py-3 rounded-xl text-areia-400 hover:text-areia-800 hover:bg-areia-50 transition">
                 <span class="material-icons text-xl shrink-0">pie_chart</span>
                 <span class="sidebar-label hidden text-xs font-semibold ml-3 truncate">Relatórios</span>
@@ -153,7 +157,7 @@
         </nav>
 
         <div class="p-3 border-t border-areia-100 text-center">
-            <span class="text-[9px] font-mono text-areia-400">v13.0</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
+            <span class="text-[9px] font-mono text-areia-400">v13.1</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
         </div>
     </aside>
 
@@ -984,6 +988,28 @@
                 <div id="provConteudo" class="space-y-5"></div>
             </section>
 
+            <!-- ========================================== -->
+            <!-- PÁGINA INVESTIMENTOS (v13.1)               -->
+            <!-- ========================================== -->
+            <section id="pagInvestimentos" class="hidden space-y-5">
+                <div class="bg-areia-800 p-5 md:p-6 rounded-2xl text-areia-50 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="inline-flex items-center bg-areia-900 border border-areia-500/40 rounded-full px-2 py-1 space-x-2 self-start">
+                            <button type="button" onclick="mudarMesGlobal(-1)" title="Mês anterior" class="w-7 h-7 rounded-full hover:bg-areia-800 flex items-center justify-center text-areia-200 transition"><span class="material-icons text-base">chevron_left</span></button>
+                            <span id="labelMesGlobalInvestimentos" class="font-display text-xs font-bold uppercase tracking-wider text-areia-50 min-w-[130px] text-center">Dezembro 2026</span>
+                            <button type="button" onclick="mudarMesGlobal(1)" title="Próximo mês" class="w-7 h-7 rounded-full hover:bg-areia-800 flex items-center justify-center text-areia-200 transition"><span class="material-icons text-base">chevron_right</span></button>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" id="btnInvAtualizar" onclick="invAtualizarCotacoes()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-areia-900 hover:bg-black border border-areia-500/40 text-areia-100 text-[11px] font-bold uppercase tracking-wider disabled:opacity-60"><span class="material-icons text-sm">refresh</span><span>Atualizar cotações</span></button>
+                            <button type="button" onclick="abrirFotoMesInvestimentos()" class="px-4 py-2 rounded-xl bg-terracota-500 hover:bg-terracota-600 text-white text-[11px] font-bold uppercase tracking-wider">Foto do mês</button>
+                            <button type="button" onclick="abrirEditarAtivo('')" class="px-4 py-2 rounded-xl bg-areia-900 hover:bg-black border border-areia-500/40 text-areia-100 text-[11px] font-bold uppercase tracking-wider">+ Ativo</button>
+                        </div>
+                    </div>
+                    <p id="invStatusMes" class="text-xs font-semibold"></p>
+                </div>
+                <div id="invConteudo" class="space-y-5"></div>
+            </section>
+
             <section id="pagCategorias" class="hidden space-y-5">
                 <div class="bg-white p-6 rounded-2xl border border-areia-200/80 space-y-5">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-areia-100 pb-3">
@@ -1077,6 +1103,10 @@
                 <span class="material-icons text-2xl">savings</span>
                 <span class="text-[11px] font-semibold">Provisionado</span>
             </button>
+            <button type="button" id="mm_pagInvestimentos" onclick="irPeloMenuMobile('pagInvestimentos', 'Investimentos')" class="mm-tile flex flex-col items-center justify-center gap-1.5 py-3.5 rounded-2xl border border-areia-200 bg-areia-50 text-areia-500 transition active:scale-95">
+                <span class="material-icons text-2xl">show_chart</span>
+                <span class="text-[11px] font-semibold">Investimentos</span>
+            </button>
             <button type="button" id="mm_pagRelatorios" onclick="irPeloMenuMobile('pagRelatorios', 'Relatórios')" class="mm-tile flex flex-col items-center justify-center gap-1.5 py-3.5 rounded-2xl border border-areia-200 bg-areia-50 text-areia-500 transition active:scale-95">
                 <span class="material-icons text-2xl">pie_chart</span>
                 <span class="text-[11px] font-semibold">Relatórios</span>
@@ -1091,7 +1121,7 @@
             </button>
             </div>
             <div class="mt-5 pt-4 border-t border-areia-100 flex items-center justify-between text-[11px] text-areia-400">
-                <span class="font-mono">v13.0</span>
+                <span class="font-mono">v13.1</span>
                 <div class="flex items-center gap-4">
                     <button type="button" onclick="atualizarAppAgora()" class="font-semibold text-areia-500 hover:text-terracota-500 underline">Atualizar app</button>
                     <button type="button" onclick="fecharMenuMobile(); sairDesteAparelho()" class="font-semibold text-areia-500 hover:text-terracota-500 underline">Sair deste aparelho</button>
@@ -1194,9 +1224,9 @@
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciarSessao); else iniciarSessao();
 
         // ==========================================
-        // 📲 PWA: service worker + aviso de versão nova (v13.0)
+        // 📲 PWA: service worker + aviso de versão nova (v13.1)
         // ==========================================
-        const VERSAO_APP = '13.0';
+        const VERSAO_APP = '13.1';
         let ultimaChecagemVersao = Date.now();
         if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
             window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
@@ -1239,6 +1269,7 @@
             pagOrcamento: 'Orçamento Mensal',
             pagProvisoes: 'Provisionado',
             pagFechamento: 'Fechamento do Mês',
+            pagInvestimentos: 'Investimentos',
             pagCategorias: 'Categorias',
             pagLancamento: 'Novo Lançamento'
         };
@@ -1288,7 +1319,7 @@
 
         function atualizarLabelsMesGlobal() {
             const texto = `${NOMES_MESES_PT[mesSelecionadoGlobal]} ${anoSelecionadoGlobal}`;
-            ['labelMesGlobalDash', 'labelMesGlobalCartoes', 'labelMesGlobalExtrato', 'labelMesGlobalRelatorios', 'labelMesGlobalOrcamento', 'labelMesGlobalProvisoes', 'labelMesGlobalFechamento'].forEach(id => {
+            ['labelMesGlobalDash', 'labelMesGlobalCartoes', 'labelMesGlobalExtrato', 'labelMesGlobalRelatorios', 'labelMesGlobalOrcamento', 'labelMesGlobalProvisoes', 'labelMesGlobalFechamento', 'labelMesGlobalInvestimentos'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.textContent = texto;
             });
@@ -1315,6 +1346,7 @@
             renderTelaOrcamentos();
             if (typeof renderTelaProvisoes === 'function') renderTelaProvisoes();
             if (typeof renderTelaFechamento === 'function') renderTelaFechamento();
+            if (typeof renderTelaInvestimentos === 'function') renderTelaInvestimentos();
             garantirMesesCarregados();
         }
 
@@ -1362,6 +1394,7 @@
             renderTelaOrcamentos();
             if (typeof renderTelaProvisoes === 'function') renderTelaProvisoes();
             if (typeof renderTelaFechamento === 'function') renderTelaFechamento();
+            if (typeof renderTelaInvestimentos === 'function') renderTelaInvestimentos();
             garantirMesesCarregados();
         }
 
@@ -1383,6 +1416,7 @@
             renderTelaOrcamentos();
             if (typeof renderTelaProvisoes === 'function') renderTelaProvisoes();
             if (typeof renderTelaFechamento === 'function') renderTelaFechamento();
+            if (typeof renderTelaInvestimentos === 'function') renderTelaInvestimentos();
             garantirMesesCarregados();
         }
 
@@ -1613,6 +1647,7 @@
             renderTelaProjecao();
             renderTelaOrcamentos();
             filtrarExtrato(ultimoFiltroFluxo);
+            if (typeof renderTelaInvestimentos === 'function') renderTelaInvestimentos();
         }
 
         // ==========================================
@@ -4587,6 +4622,7 @@
             if(id === 'pagOrcamento') renderTelaOrcamentos();
             if(id === 'pagProvisoes') abrirPaginaProvisoes();
             if(id === 'pagFechamento') abrirPaginaFechamento();
+            if(id === 'pagInvestimentos') abrirPaginaInvestimentos();
             if(id === 'pagContas') renderTelaSaldos();
             if(id === 'pagCartoes') { entrarMesCartoes(); renderTelaCartoes(); puxarExtratoReal(true); }
             if(id === 'pagRelatorios') { renderTelaRelatorios(); puxarExtratoReal(true); }
@@ -6158,7 +6194,7 @@
         }
 
         function abrirPaginaFechamento() {
-            renderTelaFechamento(); carregarFechamentos(); carregarProvisoes(); puxarExtratoReal(true);
+            renderTelaFechamento(); carregarFechamentos(); carregarProvisoes(); carregarInvestimentos(false); puxarExtratoReal(true);
         }
 
         // Saldo projetado até o fim do mês de HOJE: disponível + receitas pendentes − despesas pendentes − cartão (fatura) pendente
@@ -6259,11 +6295,12 @@
             const tx = calcularTaxaPatrimonioMes(mesIdx, ano);
             const res = calcularReservaEmergencia();
             const hist = (fechDados.fechamentos || []).slice().sort((a, b) => b.mes.localeCompare(a.mes)).slice(0, 12).map(f => `<tr class="border-t border-areia-100"><td class="py-2 px-2 text-xs font-semibold">${provRotuloMes(f.mes)}</td><td class="py-2 px-2 text-right text-xs">${fmtMoeda(f.receitas)}</td><td class="py-2 px-2 text-right text-xs">${fmtMoeda(f.despesas)}</td><td class="py-2 px-2 text-right text-xs">${f.taxa.toFixed(1).replace('.', ',')}%</td><td class="py-2 px-2 text-right text-xs">${f.reserva ? f.reserva.toFixed(1).replace('.', ',') : '–'}</td></tr>`).join('');
-            const sec5 = caixa(5, 'Resumo e fechamento', '', `<div class="space-y-1">${lin('Receitas (base)', tx.receitasMes)}${lin('Despesas do mês', totGasto)}${lin('Foi para patrimônio', tx.aportesPatrimonio)}${lin('Taxa de poupança', 0).replace(fmtMoeda(0), tx.taxaPct.toFixed(1).replace('.', ',') + '%')}${lin('Reserva de emergência', 0).replace(fmtMoeda(0), res.meses === null ? '–' : res.meses.toFixed(1).replace('.', ',') + ' meses')}</div>
+            const secInv = invSecaoFechamento(caixa, 5, ym);
+            const sec5 = caixa(6, 'Resumo e fechamento', '', `<div class="space-y-1">${lin('Receitas (base)', tx.receitasMes)}${lin('Despesas do mês', totGasto)}${lin('Foi para patrimônio', tx.aportesPatrimonio)}${lin('Taxa de poupança', 0).replace(fmtMoeda(0), tx.taxaPct.toFixed(1).replace('.', ',') + '%')}${lin('Reserva de emergência', 0).replace(fmtMoeda(0), res.meses === null ? '–' : res.meses.toFixed(1).replace('.', ',') + ' meses')}</div>
                 <div class="flex flex-wrap gap-2 pt-1"><button type="button" onclick="fecharMesAtual()" class="px-5 py-2.5 rounded-xl bg-terracota-500 hover:bg-terracota-600 text-white text-xs font-bold uppercase tracking-wider">${fechado ? 'Fechar de novo (atualizar)' : 'Fechar mês'}</button>${fechado ? '<button type="button" onclick="reabrirMesAtual()" class="px-5 py-2.5 rounded-xl border border-areia-200 text-xs font-bold uppercase tracking-wider text-areia-600">Reabrir</button>' : ''}</div>
                 ${hist ? `<div class="overflow-x-auto pt-2"><p class="text-[10px] font-bold uppercase tracking-wider text-areia-400 mb-1">Meses fechados</p><table class="w-full min-w-[420px]"><thead><tr class="text-[10px] font-bold uppercase tracking-wider text-areia-400"><th class="py-1 px-2 text-left">Mês</th><th class="py-1 px-2 text-right">Receitas</th><th class="py-1 px-2 text-right">Despesas</th><th class="py-1 px-2 text-right">Poupança</th><th class="py-1 px-2 text-right">Reserva</th></tr></thead><tbody>${hist}</tbody></table></div>` : ''}`);
 
-            raiz.innerHTML = projetado + sec1 + sec2 + sec3 + sec4 + sec5;
+            raiz.innerHTML = projetado + sec1 + sec2 + sec3 + sec4 + secInv + sec5;
             fechContasLista.forEach((c, i) => fechAtualizarLinha(i));
         }
 
@@ -6311,6 +6348,7 @@
             let msg = '';
             if (pendentesDif) msg += pendentesDif + ' conta(s) ainda com diferença. ';
             if (semConferir) msg += semConferir + ' conta(s) sem conferência. ';
+            if (invAtivosAtivos().length && !invFotoDoMes(ym).length) msg += 'A foto dos investimentos não foi registrada. ';
             if (msg && !confirm(msg + 'Fechar o mês mesmo assim?')) return;
             const tx = calcularTaxaPatrimonioMes(mesIdx, ano), res = calcularReservaEmergencia();
             let despesas = 0; const gm = gastosAgrupadosMesMacro[obterChaveMesOrcamento(mesIdx, ano)] || {}; Object.keys(gm).forEach(k => despesas += gm[k]);
@@ -6519,6 +6557,416 @@
             sincronizarConfiguracoesPlanilha();
             puxarExtratoReal(true);
         };
+
+        // ==========================================
+        // 📈 INVESTIMENTOS (v13.1): carteira de ações, FIIs e ETFs
+        // Cotações: Google Finanças via planilha (até ~20 min de atraso). Foto do mês: valores do fim do mês, para o histórico.
+        // ==========================================
+        const INV_CLASSES = ['Ações', 'Imobiliário', 'Internacional', 'Renda fixa', 'Outros'];
+        const INV_DESC_CLASSE = { 'Ações': 'Ação brasileira', 'Imobiliário': 'Fundo imobiliário (FII)', 'Internacional': 'ETF / BDR do exterior', 'Renda fixa': 'Renda fixa', 'Outros': 'Outros' };
+        const INV_CORES_CLASSE = { 'Ações': '#C2593F', 'Imobiliário': '#4A725B', 'Internacional': '#B87A3D', 'Renda fixa': '#78716C', 'Outros': '#A89F91' };
+        const INV_PALETA = ['#C2593F', '#4A725B', '#B87A3D', '#78716C', '#8A3824', '#2F4B3A', '#9A632E', '#A89F91', '#F4CFC5', '#C5D6CC'];
+        let invDados = (() => { try { return JSON.parse(localStorage.getItem('cache_investimentos') || 'null') || { ativos: [], cotacoes: {}, atualizadoEm: '', historico: [] }; } catch (e) { return { ativos: [], cotacoes: {}, atualizadoEm: '', historico: [] }; } })();
+        let invVisao = localStorage.getItem('inv_visao') === 'ativo' ? 'ativo' : 'classe';
+        let invAtualizando = false;
+
+        function invAtivosAtivos() { return (invDados.ativos || []).filter(a => !a.arquivado); }
+        function invFotoDoMes(ym) { return (invDados.historico || []).filter(h => h.mes === ym); }
+        function invMesesComFoto() { return [...new Set((invDados.historico || []).map(h => h.mes))].sort(); }
+        function invPaginaVisivel(id) { const s = document.getElementById(id); return !!(s && !s.classList.contains('hidden')); }
+
+        function invLerNum(txt) {
+            const t = String(txt === undefined || txt === null ? '' : txt).trim(); if (!t) return null;
+            const n = parseFloat(t.replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'));
+            return isFinite(n) ? n : null;
+        }
+        function invNumParaCampo(v, casas) { return (v === null || v === undefined || v === '') ? '' : Number(v).toLocaleString('pt-BR', { useGrouping: false, maximumFractionDigits: casas === undefined ? 2 : casas }); }
+        function invFmtQtd(v) { return valoresOcultos ? '•••' : Number(v || 0).toLocaleString('pt-BR', { maximumFractionDigits: 6 }); }
+        function invFmtPct(v, casas) {
+            if (v === null || v === undefined || !isFinite(v)) return '—';
+            const c = casas === undefined ? 2 : casas;
+            return (v > 0 ? '+' : (v < 0 ? '−' : '')) + Math.abs(v).toLocaleString('pt-BR', { minimumFractionDigits: c, maximumFractionDigits: c }) + '%';
+        }
+        function invCorSinal(v) { return v > 0.00001 ? 'text-oliva-700' : (v < -0.00001 ? 'text-terracota-600' : 'text-areia-500'); }
+        function invSeta(v) { return v > 0.00001 ? 'arrow_upward' : (v < -0.00001 ? 'arrow_downward' : 'remove'); }
+
+        // Cotação usada nos cálculos: a do Google; se não houver, a da última foto do mês; se não houver, o preço médio
+        function invCotacao(a) {
+            const c = (invDados.cotacoes || {})[a.ticker];
+            if (c && c.preco > 0) return { preco: c.preco, fonte: 'auto', c };
+            const fotos = (invDados.historico || []).filter(h => h.ticker === a.ticker && h.cotacao > 0).sort((x, y) => y.mes.localeCompare(x.mes));
+            if (fotos.length) return { preco: fotos[0].cotacao, fonte: 'foto', mes: fotos[0].mes, c: c || null };
+            return { preco: a.precoMedio || 0, fonte: 'pm', c: c || null };
+        }
+        function invLinhas() {
+            return invAtivosAtivos().map(a => {
+                const cot = invCotacao(a);
+                const valor = provArred(a.quantidade * cot.preco);
+                const investido = provArred(a.quantidade * a.precoMedio);
+                const c = cot.c || {};
+                const temDia = cot.fonte === 'auto' && c.fechAnt > 0;
+                const ganhoDia = temDia ? provArred(a.quantidade * (cot.preco - c.fechAnt)) : null;
+                return {
+                    a, preco: cot.preco, fonte: cot.fonte, mesFoto: cot.mes || '', valor, investido,
+                    resultado: provArred(valor - investido), resultadoPct: investido > 0 ? (valor / investido - 1) * 100 : null,
+                    varDia: cot.fonte === 'auto' && c.varDia !== null && c.varDia !== undefined ? c.varDia : null, ganhoDia,
+                    max52: c.max52 > 0 ? c.max52 : null, min52: c.min52 > 0 ? c.min52 : null, nomeGoogle: c.nome || ''
+                };
+            }).sort((x, y) => y.valor - x.valor);
+        }
+        function invTotais(linhas) {
+            const total = linhas.reduce((s, l) => s + l.valor, 0), investido = linhas.reduce((s, l) => s + l.investido, 0);
+            const comDia = linhas.filter(l => l.ganhoDia !== null);
+            const ganhoDia = comDia.reduce((s, l) => s + l.ganhoDia, 0), baseDia = comDia.reduce((s, l) => s + (l.valor - l.ganhoDia), 0);
+            return { total: provArred(total), investido: provArred(investido), resultado: provArred(total - investido), resultadoPct: investido > 0 ? (total / investido - 1) * 100 : null, ganhoDia: comDia.length ? provArred(ganhoDia) : null, ganhoDiaPct: baseDia > 0 ? ganhoDia / baseDia * 100 : null };
+        }
+        // Resumo de uma foto do mês
+        function invResumoFoto(ym) {
+            const f = invFotoDoMes(ym);
+            if (!f.length) return null;
+            const total = f.reduce((s, x) => s + x.valor, 0), investido = f.reduce((s, x) => s + x.quantidade * x.precoMedio, 0), proventos = f.reduce((s, x) => s + (x.proventos || 0), 0);
+            return { mes: ym, total: provArred(total), investido: provArred(investido), resultado: provArred(total - investido), proventos: provArred(proventos), data: f[0].data, itens: f };
+        }
+
+        function invAplicarPacote(r) {
+            invDados = { ativos: r.ativos || [], cotacoes: r.cotacoes || {}, atualizadoEm: r.atualizadoEm || '', historico: r.historico || [] };
+            try { localStorage.setItem('cache_investimentos', JSON.stringify(invDados)); } catch (e) {}
+            if (r.config && typeof r.config === 'object') configApp = Object.assign({}, configApp, r.config);
+        }
+        function invRenderTudo() {
+            renderTelaInvestimentos();
+            if (invPaginaVisivel('pagFechamento') && typeof renderTelaFechamento === 'function') renderTelaFechamento();
+        }
+        function carregarInvestimentos(atualizar, aoTerminar) {
+            if (!navigator.onLine) { invRenderTudo(); if (aoTerminar) aoTerminar(false); return; }
+            provEnviar({ acao: atualizar ? 'atualizarCotacoes' : 'puxarAtivos' }, r => {
+                const ok = !!(r && r.result === 'success');
+                if (ok) invAplicarPacote(r);
+                else if (atualizar) alert('Não consegui atualizar as cotações: ' + (r ? r.message : 'sem resposta'));
+                invRenderTudo();
+                if (aoTerminar) aoTerminar(ok);
+            });
+        }
+        function abrirPaginaInvestimentos() { renderTelaInvestimentos(); carregarInvestimentos(false); }
+        function invAtualizarCotacoes() {
+            if (invAtualizando) return;
+            if (!invAtivosAtivos().length) { abrirEditarAtivo(''); return; }
+            invAtualizando = true;
+            const btn = document.getElementById('btnInvAtualizar');
+            if (btn) { btn.disabled = true; btn.innerHTML = '<span class="material-icons text-sm animate-spin">autorenew</span><span>Buscando…</span>'; }
+            carregarInvestimentos(true, () => {
+                invAtualizando = false;
+                if (btn) { btn.disabled = false; btn.innerHTML = '<span class="material-icons text-sm">refresh</span><span>Atualizar cotações</span>'; }
+            });
+        }
+        function invTrocarVisao(v) { invVisao = v === 'ativo' ? 'ativo' : 'classe'; try { localStorage.setItem('inv_visao', invVisao); } catch (e) {} renderTelaInvestimentos(); }
+
+        function invDonutSvg(fatias) {
+            const raio = 80, circ = 2 * Math.PI * raio, total = fatias.reduce((s, f) => s + f.valor, 0);
+            let off = 0, arcos = '';
+            if (total <= 0) arcos = `<circle cx="110" cy="110" r="${raio}" fill="transparent" stroke="#E8E2D9" stroke-width="28"></circle>`;
+            else fatias.forEach(f => {
+                const fr = f.valor / total;
+                arcos += `<circle cx="110" cy="110" r="${raio}" fill="transparent" stroke="${f.cor}" stroke-width="28" stroke-dasharray="${fr * circ} ${circ}" stroke-dashoffset="${-off}"></circle>`;
+                off += fr * circ;
+            });
+            return `<svg viewBox="0 0 220 220" class="w-full h-full -rotate-90" role="img" aria-label="Distribuição da carteira">${arcos}</svg>`;
+        }
+
+        function invBarra52(l) {
+            if (!(l.max52 > l.min52) || l.fonte !== 'auto') return '';
+            const pos = Math.max(0, Math.min(1, (l.preco - l.min52) / (l.max52 - l.min52)));
+            const dica = pos <= 0.2 ? 'perto da mínima do ano' : (pos >= 0.8 ? 'perto da máxima do ano' : 'no meio da faixa do ano');
+            return `<div class="pt-2"><div class="flex justify-between text-[10px] text-areia-400"><span>Mín. 12 meses ${fmtMoeda(l.min52)}</span><span>Máx. ${fmtMoeda(l.max52)}</span></div>
+                <div class="relative h-1.5 rounded-full bg-areia-100 mt-1"><div class="absolute -top-[3px] w-3 h-3 rounded-full bg-areia-800 border-2 border-white" style="left:calc(${(pos * 100).toFixed(1)}% - 6px)"></div></div>
+                <p class="text-[10px] text-areia-400 mt-1">Hoje está ${dica}.</p></div>`;
+        }
+
+        function invCardAtivo(l) {
+            const a = l.a, t = JSON.stringify(a.ticker);
+            const fonte = l.fonte === 'auto' ? '' : (l.fonte === 'foto' ? `<span class="text-[9px] text-ocre-600" title="Sem cotação automática">· da foto de ${provRotuloMes(l.mesFoto)}</span>` : '<span class="text-[9px] text-ocre-600" title="Sem cotação automática nem foto do mês">· sem cotação</span>');
+            const linha = (rot, val) => `<div class="flex justify-between text-xs"><span class="text-areia-500">${rot}</span><span class="font-semibold text-areia-800 text-right">${val}</span></div>`;
+            return `<div class="bg-white p-5 rounded-2xl border border-areia-200/80 space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-10 h-10 shrink-0 rounded-full flex items-center justify-center text-white text-[11px] font-bold" style="background:${INV_CORES_CLASSE[a.classe] || '#A89F91'}">${escaparHtmlModal(a.ticker.slice(0, 4))}</span>
+                        <div class="min-w-0"><p class="font-display text-sm font-bold text-areia-900 truncate">${escaparHtmlModal(a.ticker)}${a.nome || l.nomeGoogle ? ' · <span class="font-sans font-semibold text-areia-600">' + escaparHtmlModal(a.nome || l.nomeGoogle) + '</span>' : ''}</p><p class="text-[11px] text-areia-400">${escaparHtmlModal(INV_DESC_CLASSE[a.classe] || a.classe)}</p></div>
+                    </div>
+                    <button type="button" onclick='abrirEditarAtivo(${t})' title="Editar" class="material-icons text-areia-300 hover:text-terracota-500 text-lg shrink-0">edit</button>
+                </div>
+                <p class="font-display text-lg font-bold text-areia-900">${fmtMoeda(l.valor)}</p>
+                ${linha('Quantidade', invFmtQtd(a.quantidade))}
+                ${linha('Preço médio', fmtMoeda(a.precoMedio))}
+                ${linha('Cotação atual', fmtMoeda(l.preco) + ' ' + fonte)}
+                ${linha('Valorização (desde a compra)', `<span class="${invCorSinal(l.resultado)} inline-flex items-center"><span class="material-icons text-sm">${invSeta(l.resultado)}</span>${invFmtPct(l.resultadoPct)} <span class="ml-1 font-normal">(${l.resultado < 0 ? '−' : '+'}${fmtMoeda(Math.abs(l.resultado))})</span></span>`)}
+                ${l.varDia !== null ? linha('Hoje', `<span class="${invCorSinal(l.varDia)}">${invFmtPct(l.varDia)}</span>`) : ''}
+                ${invBarra52(l)}
+            </div>`;
+        }
+
+        function invGraficoEvolucao(resumos) {
+            if (!resumos.length) return '';
+            const W = 640, H = 200, pl = 8, pr = 8, pt = 22, pb = 26;
+            const max = Math.max(...resumos.map(r => Math.max(r.total, r.investido)), 1);
+            const n = resumos.length, larg = (W - pl - pr) / n, bw = Math.min(46, larg * 0.6);
+            const y = v => pt + (H - pt - pb) * (1 - v / max);
+            let barras = '', pontos = [];
+            resumos.forEach((r, i) => {
+                const cx = pl + larg * i + larg / 2;
+                barras += `<rect x="${cx - bw / 2}" y="${y(r.total)}" width="${bw}" height="${Math.max(1, H - pb - y(r.total))}" rx="4" fill="${r.resultado >= 0 ? '#4A725B' : '#C2593F'}" opacity="0.85"></rect>`;
+                barras += `<text x="${cx}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#78716C">${provRotuloMes(r.mes)}</text>`;
+                if (!valoresOcultos) barras += `<text x="${cx}" y="${y(r.total) - 6}" text-anchor="middle" font-size="10" fill="#292524">${Math.round(r.total).toLocaleString('pt-BR')}</text>`;
+                pontos.push(`${cx},${y(r.investido)}`);
+            });
+            const linha = n > 1 ? `<polyline points="${pontos.join(' ')}" fill="none" stroke="#292524" stroke-width="1.5" stroke-dasharray="4 3"></polyline>` : '';
+            const bolas = pontos.map(p => { const [cx, cy] = p.split(','); return `<circle cx="${cx}" cy="${cy}" r="3" fill="#292524"></circle>`; }).join('');
+            return `<svg viewBox="0 0 ${W} ${H}" class="w-full max-w-2xl h-auto" role="img" aria-label="Evolução da carteira por mês"><line x1="${pl}" y1="${H - pb}" x2="${W - pr}" y2="${H - pb}" stroke="#E8E2D9"></line>${barras}${linha}${bolas}</svg>
+                <div class="flex flex-wrap gap-4 text-[10px] text-areia-500 pt-1"><span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-oliva-500"></span>Valor no fim do mês (verde: acima do investido)</span><span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-terracota-500"></span>abaixo do investido</span><span class="inline-flex items-center gap-1"><span class="w-4 border-t-2 border-dashed border-areia-800"></span>Quanto você tinha investido</span></div>`;
+        }
+
+        function renderTelaInvestimentos() {
+            const raiz = document.getElementById('invConteudo'); if (!raiz) return;
+            const ym = provYmSelecionado();
+            const fotoMes = invResumoFoto(ym);
+            const st = document.getElementById('invStatusMes');
+            if (st) { st.textContent = fotoMes ? `Foto de ${provRotuloMes(ym)} registrada em ${fotoMes.data}: ${fmtMoeda(fotoMes.total)}` : `Foto de ${provRotuloMes(ym)} ainda não registrada`; st.className = 'text-xs font-semibold ' + (fotoMes ? 'text-oliva-200' : 'text-ocre-200'); }
+
+            const linhas = invLinhas();
+            const arquivados = (invDados.ativos || []).filter(a => a.arquivado);
+            if (!linhas.length) {
+                raiz.innerHTML = `<div class="bg-white p-6 md:p-8 rounded-2xl border border-areia-200/80 text-center space-y-3">
+                    <span class="material-icons text-4xl text-terracota-500">show_chart</span>
+                    <h3 class="font-display text-lg font-bold text-areia-900">Cadastre seus ativos</h3>
+                    <p class="text-xs text-areia-500 max-w-md mx-auto">Para cada ativo, informe o código da bolsa (ex.: ITUB4, KNRI11), a quantidade e o preço médio que aparecem no app do banco. As cotações são buscadas sozinhas no Google Finanças.</p>
+                    <button type="button" onclick="abrirEditarAtivo('')" class="px-5 py-2.5 rounded-xl bg-terracota-500 hover:bg-terracota-600 text-white text-xs font-bold uppercase tracking-wider">+ Cadastrar ativo</button>
+                    ${arquivados.length ? `<p class="text-[11px] text-areia-400">${arquivados.length} ativo(s) arquivado(s).</p>` : ''}
+                </div>` + invHtmlEvolucao() + invHtmlGlossario();
+                return;
+            }
+
+            const tot = invTotais(linhas);
+            const semAuto = linhas.filter(l => l.fonte !== 'auto').length;
+            const resumo = `<div class="bg-areia-800 text-areia-50 p-5 md:p-6 rounded-2xl space-y-3">
+                <div><p class="text-[10px] font-bold uppercase tracking-wider text-areia-300">Total na carteira agora</p>
+                <p class="font-display text-3xl font-bold">${fmtMoeda(tot.total)}</p></div>
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-3 text-xs">
+                    <div><p class="text-areia-300">Investido (preço médio × quantidade)</p><p class="font-semibold">${fmtMoeda(tot.investido)}</p></div>
+                    <div><p class="text-areia-300">Resultado desde a compra</p><p class="font-semibold ${tot.resultado < 0 ? 'text-terracota-200' : 'text-oliva-200'}">${tot.resultado < 0 ? '−' : '+'}${fmtMoeda(Math.abs(tot.resultado))} (${invFmtPct(tot.resultadoPct)})</p></div>
+                    <div><p class="text-areia-300">Hoje</p><p class="font-semibold ${tot.ganhoDia === null ? '' : (tot.ganhoDia < 0 ? 'text-terracota-200' : 'text-oliva-200')}">${tot.ganhoDia === null ? '—' : (tot.ganhoDia < 0 ? '−' : '+') + fmtMoeda(Math.abs(tot.ganhoDia)) + ' (' + invFmtPct(tot.ganhoDiaPct) + ')'}</p></div>
+                </div>
+                <p class="text-[10px] text-areia-300">${invDados.atualizadoEm ? 'Cotações buscadas em ' + escaparHtmlModal(invDados.atualizadoEm) + ' · ' : ''}Google Finanças, com até ~20 min de atraso.${semAuto ? ' ' + semAuto + ' ativo(s) sem cotação automática.' : ''}</p>
+            </div>`;
+
+            // distribuição
+            let fatias;
+            if (invVisao === 'classe') {
+                const porClasse = {};
+                linhas.forEach(l => { porClasse[l.a.classe] = (porClasse[l.a.classe] || 0) + l.valor; });
+                fatias = INV_CLASSES.filter(c => porClasse[c] > 0).map(c => ({ nome: c, sub: INV_DESC_CLASSE[c], valor: porClasse[c], cor: INV_CORES_CLASSE[c] })).sort((x, y) => y.valor - x.valor);
+            } else {
+                fatias = linhas.filter(l => l.valor > 0).map((l, i) => ({ nome: l.a.ticker, sub: INV_DESC_CLASSE[l.a.classe] || l.a.classe, valor: l.valor, cor: INV_PALETA[i % INV_PALETA.length] }));
+            }
+            const legenda = fatias.map(f => `<div class="flex items-center justify-between gap-3 py-2 border-t border-areia-100 first:border-0">
+                <div class="flex items-center gap-2.5 min-w-0"><span class="w-3 h-3 rounded-full shrink-0" style="background:${f.cor}"></span><div class="min-w-0"><p class="text-xs font-semibold text-areia-900 truncate">${escaparHtmlModal(f.nome)}</p><p class="text-[10px] text-areia-400 truncate">${escaparHtmlModal(f.sub)}</p></div></div>
+                <div class="text-right shrink-0"><p class="text-xs font-semibold">${(tot.total > 0 ? f.valor / tot.total * 100 : 0).toFixed(1).replace('.', ',')}%</p><p class="text-[10px] text-areia-400">${fmtMoeda(f.valor)}</p></div></div>`).join('');
+            const btnVisao = (v, rot) => `<button type="button" onclick="invTrocarVisao('${v}')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wider ${invVisao === v ? 'bg-white text-areia-900 shadow-sm' : 'text-areia-500'}">${rot}</button>`;
+            const distrib = `<div class="bg-white p-5 md:p-6 rounded-2xl border border-areia-200/80 space-y-4">
+                <div class="flex items-center justify-between gap-2"><h3 class="font-display text-sm font-bold text-areia-900">Distribuição</h3><div class="flex bg-areia-100 rounded-xl p-1">${btnVisao('classe', 'Por classe')}${btnVisao('ativo', 'Por ativo')}</div></div>
+                <div class="flex flex-col sm:flex-row items-center gap-6">
+                    <div class="relative w-44 h-44 shrink-0">${invDonutSvg(fatias)}<div class="absolute inset-0 flex flex-col items-center justify-center"><span class="text-[10px] text-areia-400 uppercase tracking-wider">${fatias.length} ${invVisao === 'classe' ? (fatias.length === 1 ? 'classe' : 'classes') : (fatias.length === 1 ? 'ativo' : 'ativos')}</span><span class="font-display text-sm font-bold text-areia-900">${fmtMoeda(tot.total)}</span></div></div>
+                    <div class="w-full">${legenda}</div>
+                </div></div>`;
+
+            const cards = `<div><h3 class="font-display text-sm font-bold text-areia-900 mb-3">Meus ativos (${linhas.length})</h3><div class="grid grid-cols-1 md:grid-cols-2 gap-4">${linhas.map(invCardAtivo).join('')}</div>
+                ${arquivados.length ? `<p class="text-[11px] text-areia-400 mt-3">Arquivados: ${arquivados.map(a => `<button type="button" onclick='abrirEditarAtivo(${JSON.stringify(a.ticker)})' class="underline hover:text-terracota-500">${escaparHtmlModal(a.ticker)}</button>`).join(', ')}</p>` : ''}</div>`;
+
+            raiz.innerHTML = resumo + distrib + cards + invHtmlEvolucao() + invHtmlGlossario();
+        }
+
+        function invHtmlEvolucao() {
+            const meses = invMesesComFoto();
+            const ym = provYmSelecionado();
+            const resumos = meses.map(invResumoFoto).filter(Boolean);
+            const corpo = resumos.length ? (() => {
+                const ult12 = resumos.slice(-12);
+                const linhasTab = resumos.slice().reverse().map((r, i, arr) => {
+                    const ant = arr[i + 1];
+                    const delta = ant ? provArred(r.total - ant.total) : null;
+                    return `<tr class="border-t border-areia-100 ${r.mes === ym ? 'bg-areia-50' : ''}"><td class="py-2 px-2 text-xs font-semibold">${provRotuloMes(r.mes)}</td><td class="py-2 px-2 text-right text-xs">${fmtMoeda(r.total)}</td><td class="py-2 px-2 text-right text-xs">${fmtMoeda(r.investido)}</td><td class="py-2 px-2 text-right text-xs ${invCorSinal(r.resultado)}">${r.resultado < 0 ? '−' : '+'}${fmtMoeda(Math.abs(r.resultado))}</td><td class="py-2 px-2 text-right text-xs">${r.proventos ? fmtMoeda(r.proventos) : '–'}</td><td class="py-2 px-2 text-right text-xs ${delta === null ? '' : invCorSinal(delta)}">${delta === null ? '–' : (delta < 0 ? '−' : '+') + fmtMoeda(Math.abs(delta))}</td><td class="py-2 px-1 text-right whitespace-nowrap"><button type="button" onclick='abrirFotoMesInvestimentos(${JSON.stringify(r.mes)})' title="Ver / editar" class="material-icons text-areia-300 hover:text-terracota-500 text-base">edit</button></td></tr>`;
+                }).join('');
+                const anoSel = String(anoSelecionadoGlobal);
+                const provAno = resumos.filter(r => r.mes.slice(0, 4) === anoSel).reduce((s, r) => s + r.proventos, 0);
+                return `${invGraficoEvolucao(ult12)}
+                    <div class="overflow-x-auto pt-2"><table class="w-full min-w-[560px]"><thead><tr class="text-[10px] font-bold uppercase tracking-wider text-areia-400"><th class="py-1 px-2 text-left">Mês</th><th class="py-1 px-2 text-right">Valor</th><th class="py-1 px-2 text-right">Investido</th><th class="py-1 px-2 text-right">Resultado</th><th class="py-1 px-2 text-right">Proventos</th><th class="py-1 px-2 text-right">Δ mês anterior</th><th></th></tr></thead><tbody>${linhasTab}</tbody></table></div>
+                    <p class="text-[11px] text-areia-500">Proventos recebidos em ${anoSel}: <strong>${fmtMoeda(provAno)}</strong>. A diferença entre meses inclui o dinheiro novo que você aportou, não só a valorização.</p>`;
+            })() : '<p class="text-xs text-areia-400">Ainda não há fotos do mês. No fim de cada mês (ou no fechamento), toque em <strong>Foto do mês</strong> e confira os números com o app do banco. Com o tempo, este gráfico mostra a evolução da carteira.</p>';
+            return `<div class="bg-white p-5 md:p-6 rounded-2xl border border-areia-200/80 space-y-3"><div class="flex items-center justify-between gap-2"><h3 class="font-display text-sm font-bold text-areia-900">Evolução mês a mês</h3><button type="button" onclick="abrirFotoMesInvestimentos()" class="text-xs font-semibold text-terracota-500 hover:text-terracota-600">Foto de ${provRotuloMes(ym)} →</button></div>${corpo}</div>`;
+        }
+
+        function invHtmlGlossario() {
+            const item = (t, d) => `<div><p class="text-xs font-semibold text-areia-900">${t}</p><p class="text-[11px] text-areia-500">${d}</p></div>`;
+            return `<details class="bg-white p-5 md:p-6 rounded-2xl border border-areia-200/80"><summary class="font-display text-sm font-bold text-areia-900 cursor-pointer">Entendendo os números</summary><div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-4">
+                ${item('Preço médio', 'Quanto você pagou, em média, por cota ou ação, somando todas as compras. Vem do app do banco.')}
+                ${item('Cotação atual', 'O preço de mercado agora. Muda o tempo todo enquanto a bolsa está aberta (dias úteis, 10h às 17h).')}
+                ${item('Valorização', 'Quanto a cotação está acima ou abaixo do seu preço médio. Só vira ganho ou perda de verdade quando você vende.')}
+                ${item('Hoje', 'Quanto o preço mudou desde o fechamento do último pregão.')}
+                ${item('Faixa de 12 meses', 'O menor e o maior preço do último ano, para ver se o preço de hoje está alto ou baixo para o próprio ativo.')}
+                ${item('Proventos', 'Dinheiro que o ativo paga para quem tem cotas: dividendos e JCP (ações) e rendimentos mensais (FIIs). Caem no saldo da corretora.')}
+                ${item('Ação × FII × ETF', 'Ação é um pedaço de uma empresa. FII é um fundo que investe em imóveis e costuma pagar rendimento todo mês. ETF é um fundo que copia um índice (como o WRLD11, que segue ações do mundo todo).')}
+                ${item('Foto do mês', 'O registro do valor da carteira no fim de cada mês. É o que alimenta o histórico e o fechamento do mês.')}
+            </div></details>`;
+        }
+
+        // ----- cadastrar / editar ativo -----
+        function abrirEditarAtivo(ticker) {
+            const a = ticker ? (invDados.ativos || []).find(x => x.ticker === ticker) : null;
+            const corpo = `
+                <label class="${PROV_LABEL}">Código na bolsa<input id="iaTicker" value="${escaparHtmlModal(a ? a.ticker : '')}" placeholder="ex.: ITUB4, KNRI11, WRLD11" autocapitalize="characters" class="${PROV_INPUT} uppercase"></label>
+                <label class="${PROV_LABEL}">Nome (opcional)<input id="iaNome" value="${escaparHtmlModal(a ? a.nome : '')}" placeholder="ex.: Itaú Unibanco" class="${PROV_INPUT}"></label>
+                <label class="${PROV_LABEL}">Classe<select id="iaClasse" class="${PROV_INPUT}">${INV_CLASSES.map(c => `<option value="${c}" ${a && a.classe === c ? 'selected' : ''}>${c} — ${INV_DESC_CLASSE[c]}</option>`).join('')}</select></label>
+                <div class="grid grid-cols-2 gap-3">
+                    <label class="${PROV_LABEL}">Quantidade<input id="iaQtd" inputmode="decimal" value="${a ? invNumParaCampo(a.quantidade, 6) : ''}" class="${PROV_INPUT}"></label>
+                    <label class="${PROV_LABEL}">Preço médio (R$)<input id="iaPm" inputmode="decimal" value="${a ? invNumParaCampo(a.precoMedio, 4) : ''}" class="${PROV_INPUT}"></label>
+                </div>
+                <details class="text-xs text-areia-500"><summary class="cursor-pointer font-semibold">Avançado: código de cotação</summary>
+                    <label class="${PROV_LABEL} mt-2">Código no Google Finanças (deixe vazio para usar BVMF:código)<input id="iaCodigo" value="${escaparHtmlModal(a ? a.codigo || '' : '')}" placeholder="BVMF:WRLD11" class="${PROV_INPUT} uppercase"></label></details>
+                ${a ? `<button type="button" id="iaArq" class="text-xs font-semibold text-terracota-600">${a.arquivado ? 'Reativar este ativo' : 'Arquivar (vendi tudo)'}</button>` : ''}`;
+            const modal = provModal('modalAtivo', a ? 'Editar ' + escaparHtmlModal(a.ticker) : 'Novo ativo', corpo, (m, fechar) => {
+                const tk = m.querySelector('#iaTicker').value.trim().toUpperCase();
+                if (!/^[A-Z0-9.]{3,12}$/.test(tk)) { alert('Informe o código da bolsa (ex.: ITUB4).'); return; }
+                const qtd = invLerNum(m.querySelector('#iaQtd').value), pm = invLerNum(m.querySelector('#iaPm').value);
+                if (qtd === null || qtd < 0) { alert('Informe a quantidade.'); return; }
+                if (pm === null || pm < 0) { alert('Informe o preço médio.'); return; }
+                const params = { acao: 'salvarAtivo', ticker: tk, nome: m.querySelector('#iaNome').value.trim(), classe: m.querySelector('#iaClasse').value, quantidade: String(qtd), precoMedio: String(pm), codigo: m.querySelector('#iaCodigo').value.trim().toUpperCase() };
+                if (a) params.tickerAnterior = a.ticker;
+                const btn = m.querySelector('[data-salvar]'); btn.disabled = true; btn.textContent = 'Salvando…';
+                provEnviar(params, r => {
+                    if (r && r.result === 'success') { invAplicarPacote(r); fechar(); invRenderTudo(); }
+                    else { btn.disabled = false; btn.textContent = 'Salvar'; alert('Não gravou: ' + (r ? r.message : 'sem resposta')); }
+                });
+            });
+            const arq = modal.querySelector('#iaArq');
+            if (arq) arq.onclick = () => {
+                const arquivar = !a.arquivado;
+                if (arquivar && !confirm('Arquivar ' + a.ticker + '? Ele some da carteira, mas o histórico das fotos do mês continua.')) return;
+                provEnviar({ acao: 'arquivarAtivo', ticker: a.ticker, arquivar: arquivar ? 'SIM' : 'NAO' }, r => {
+                    if (r && r.result === 'success') { invAplicarPacote(r); modal.remove(); invRenderTudo(); }
+                    else alert('Não gravou: ' + (r ? r.message : 'sem resposta'));
+                });
+            };
+        }
+
+        // ----- foto do mês -----
+        function invContaDaCarteira() {
+            const nomes = (bancoContas || []).filter(c => !ehTipoCartao(c.tipo)).map(c => c.nome);
+            const cfg = String(configApp.CONTA_ACOES || '').trim();
+            if (cfg && nomes.includes(cfg)) return cfg;
+            return nomes.find(n => /a[cç][oõ]es/i.test(n)) || '';
+        }
+        function invDataAjuste(ym) {
+            const [a, m] = ym.split('-').map(Number);
+            const fim = new Date(a, m, 0), hoje = new Date();
+            const d = fim < hoje ? fim : hoje;
+            return d.getFullYear() + '-' + provPad(d.getMonth() + 1) + '-' + provPad(d.getDate());
+        }
+        function abrirFotoMesInvestimentos(ymParam) {
+            const ym = ymParam || provYmSelecionado();
+            const existente = invFotoDoMes(ym);
+            const porTicker = {}; existente.forEach(x => { porTicker[x.ticker] = x; });
+            const lista = [];
+            invAtivosAtivos().forEach(a => lista.push({ ticker: a.ticker, classe: a.classe, quantidade: a.quantidade, precoMedio: a.precoMedio, cotacao: invCotacao(a).preco, proventos: 0 }));
+            lista.forEach(l => { const f = porTicker[l.ticker]; if (f) Object.assign(l, { quantidade: f.quantidade, precoMedio: f.precoMedio, cotacao: f.cotacao, proventos: f.proventos }); delete porTicker[l.ticker]; });
+            Object.values(porTicker).forEach(f => lista.push({ ticker: f.ticker, classe: f.classe, quantidade: f.quantidade, precoMedio: f.precoMedio, cotacao: f.cotacao, proventos: f.proventos }));
+            if (!lista.length) { alert('Cadastre seus ativos primeiro.'); abrirEditarAtivo(''); return; }
+            const contaAtual = invContaDaCarteira();
+            const contas = (bancoContas || []).filter(c => !ehTipoCartao(c.tipo) && !ehTipoDivida(c.tipo));
+            const cel = 'mt-0.5 w-full p-2 border border-areia-200 rounded-lg text-sm text-right font-normal normal-case tracking-normal text-areia-900';
+            const rot = 'block text-[9px] font-bold uppercase tracking-wider text-areia-400';
+            const linhasHtml = lista.map((l, i) => `<div class="border border-areia-200 rounded-2xl p-3 space-y-2" data-i="${i}">
+                <div class="flex justify-between items-center"><span class="text-sm font-bold text-areia-900">${escaparHtmlModal(l.ticker)}</span><span class="text-xs font-semibold text-areia-600" data-valor></span></div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <label class="${rot}">Quantidade<input data-campo="quantidade" inputmode="decimal" value="${invNumParaCampo(l.quantidade, 6)}" class="${cel}"></label>
+                    <label class="${rot}">Preço médio<input data-campo="precoMedio" inputmode="decimal" value="${invNumParaCampo(l.precoMedio, 2)}" class="${cel}"></label>
+                    <label class="${rot}">Cotação<input data-campo="cotacao" inputmode="decimal" value="${invNumParaCampo(l.cotacao, 2)}" class="${cel}"></label>
+                    <label class="${rot}">Proventos no mês<input data-campo="proventos" inputmode="decimal" value="${l.proventos ? invNumParaCampo(l.proventos, 2) : ''}" placeholder="0" class="${cel}"></label>
+                </div></div>`).join('');
+            const corpo = `<p class="text-xs text-areia-500">Confira com o app do banco e corrija o que for preciso. A cotação já vem preenchida com a última busca; no fim do mês, use a que o banco mostrar. <strong>Proventos</strong> = dividendos/rendimentos que caíram no mês.</p>
+                <div class="space-y-2.5">${linhasHtml}</div>
+                <div class="flex justify-between items-center bg-areia-50 rounded-xl p-3"><span class="text-xs font-semibold text-areia-600">Total da carteira em ${provRotuloMes(ym)}</span><span id="ifTotal" class="font-display text-base font-bold text-areia-900"></span></div>
+                <label class="flex items-start gap-2 text-xs text-areia-600"><input id="ifAtualizarCad" type="checkbox" checked class="mt-0.5"> Atualizar a quantidade e o preço médio do cadastro com estes valores</label>
+                <label class="${PROV_LABEL}">Conta do app que guarda esta carteira<select id="ifConta" class="${PROV_INPUT}"><option value="">— não ajustar saldo —</option>${contas.map(c => `<option ${c.nome === contaAtual ? 'selected' : ''}>${escaparHtmlModal(c.nome)}</option>`).join('')}</select></label>
+                <p class="text-[11px] text-areia-400">Ao salvar, se o saldo dessa conta no app for diferente do total da carteira, o app oferece um lançamento de rendimento (positivo ou negativo) para igualar.</p>
+                ${existente.length ? '<button type="button" id="ifExcluir" class="text-xs font-semibold text-terracota-600">Apagar a foto deste mês</button>' : ''}`;
+            const modal = provModal('modalFotoInv', 'Foto da carteira · ' + provRotuloMes(ym), corpo, (m, fechar) => {
+                const itens = lerLinhas();
+                if (itens.some(x => x.erro)) { alert('Confira os números: quantidade, preço médio e cotação precisam estar preenchidos.'); return; }
+                const total = provArred(itens.reduce((s, x) => s + x.quantidade * x.cotacao, 0));
+                const conta = m.querySelector('#ifConta').value;
+                const btn = m.querySelector('[data-salvar]'); btn.disabled = true; btn.textContent = 'Salvando…';
+                if (conta !== String(configApp.CONTA_ACOES || '')) {
+                    configApp.CONTA_ACOES = conta;
+                    provEnviar({ acao: 'salvarConfig', config: JSON.stringify({ CONTA_ACOES: conta }) }, () => {});
+                }
+                provEnviar({ acao: 'salvarFotoAtivos', mes: ym, itens: JSON.stringify(itens.map(x => ({ ticker: x.ticker, classe: x.classe, quantidade: x.quantidade, precoMedio: x.precoMedio, cotacao: x.cotacao, proventos: x.proventos }))), atualizarCadastro: m.querySelector('#ifAtualizarCad').checked ? 'SIM' : 'NAO' }, r => {
+                    if (!(r && r.result === 'success')) { btn.disabled = false; btn.textContent = 'Salvar foto'; alert('Não gravou: ' + (r ? r.message : 'sem resposta')); return; }
+                    invAplicarPacote(r); fechar(); invRenderTudo();
+                    if (conta) invOferecerAjusteConta(conta, total, ym);
+                });
+            }, 'Salvar foto');
+            function lerLinhas() {
+                return lista.map((l, i) => {
+                    const tr = modal.querySelector(`div[data-i="${i}"]`);
+                    const v = c => invLerNum(tr.querySelector(`[data-campo="${c}"]`).value);
+                    const q = v('quantidade'), pm = v('precoMedio'), cot = v('cotacao'), pv = v('proventos');
+                    return { ticker: l.ticker, classe: l.classe, quantidade: q || 0, precoMedio: pm || 0, cotacao: cot || 0, proventos: pv || 0, erro: q === null || pm === null || cot === null || q < 0 || pm < 0 || cot < 0 };
+                });
+            }
+            function recalcular() {
+                const itens = lerLinhas(); let tot = 0;
+                itens.forEach((x, i) => { const val = x.quantidade * x.cotacao; tot += val; const el = modal.querySelector(`div[data-i="${i}"] [data-valor]`); if (el) el.textContent = fmtMoeda(val); });
+                modal.querySelector('#ifTotal').textContent = fmtMoeda(tot);
+            }
+            modal.querySelectorAll('input[data-campo]').forEach(inp => inp.addEventListener('input', recalcular));
+            recalcular();
+            const exc = modal.querySelector('#ifExcluir');
+            if (exc) exc.onclick = () => {
+                if (!confirm('Apagar a foto de ' + provRotuloMes(ym) + '? O cadastro dos ativos não muda.')) return;
+                provEnviar({ acao: 'excluirFotoAtivos', mes: ym }, r => {
+                    if (r && r.result === 'success') { invAplicarPacote(r); modal.remove(); invRenderTudo(); }
+                    else alert('Não apagou: ' + (r ? r.message : 'sem resposta'));
+                });
+            };
+        }
+        // Iguala o saldo da conta da corretora ao total da carteira com um lançamento de rendimento (mesma regra do Fechamento)
+        function invOferecerAjusteConta(conta, total, ym) {
+            const app = provArred(saldosVivosContas[conta] || 0);
+            const dif = provArred(total - app);
+            if (Math.abs(dif) < 0.01) return;
+            const texto = `A conta "${conta}" está com ${formatarBrl(app)} no app e a carteira vale ${formatarBrl(total)}.\n\nLançar um rendimento ${dif > 0 ? 'positivo' : 'negativo'} de ${formatarBrl(Math.abs(dif))} nessa conta para igualar?\n\n(Se a diferença for dinheiro novo que você ainda não lançou como transferência, toque em Cancelar e lance a transferência.)`;
+            if (!confirm(texto)) return;
+            const params = { descricao: 'Rendimento da carteira ' + provRotuloMes(ym), valor: Math.abs(dif).toFixed(2), macro: 'RENDIMENTO', micro: '', tipo: dif > 0 ? 'Ajuste +' : 'Ajuste -', contaOrigem: conta, contaDestino: '', dataGasto: invDataAjuste(ym), dataFatura: '', parcelado: 'NÃO', qtdParcelas: '1', recorrente: 'NÃO', status: 'Efetivado', idCliente: gerarIdCliente() };
+            const fila = obterFila(); fila.push(params); salvarFila(fila);
+            processarFilaOffline();
+            saldosVivosContas[conta] = total;
+        }
+
+        // ----- bloco no Fechamento do Mês -----
+        function invSecaoFechamento(caixa, n, ym) {
+            const temAtivos = invAtivosAtivos().length > 0;
+            const foto = invResumoFoto(ym);
+            let corpo;
+            if (!temAtivos && !foto) corpo = '<p class="text-xs text-areia-400">Nenhum ativo cadastrado.</p><button type="button" onclick="selecionarMenu(\'pagInvestimentos\', \'Investimentos\')" class="text-xs font-semibold text-terracota-500 hover:text-terracota-600">Abrir Investimentos →</button>';
+            else {
+                const conta = invContaDaCarteira();
+                const linhaConta = foto && conta ? (() => { const dif = provArred(foto.total - (saldosVivosContas[conta] || 0)); return `<div class="flex justify-between text-xs"><span class="text-areia-500">Conta "${escaparHtmlModal(conta)}" no app</span><span class="font-semibold ${Math.abs(dif) < 0.01 ? 'text-oliva-700' : 'text-ocre-600'}">${fmtMoeda(saldosVivosContas[conta] || 0)}${Math.abs(dif) < 0.01 ? ' ✓' : ''}</span></div>`; })() : '';
+                corpo = foto
+                    ? `<div class="space-y-1"><div class="flex justify-between text-xs"><span class="text-areia-500">Valor da carteira (foto de ${foto.data})</span><span class="font-semibold">${fmtMoeda(foto.total)}</span></div><div class="flex justify-between text-xs"><span class="text-areia-500">Resultado desde a compra</span><span class="font-semibold ${invCorSinal(foto.resultado)}">${foto.resultado < 0 ? '−' : '+'}${fmtMoeda(Math.abs(foto.resultado))}</span></div><div class="flex justify-between text-xs"><span class="text-areia-500">Proventos no mês</span><span class="font-semibold">${fmtMoeda(foto.proventos)}</span></div>${linhaConta}</div><p class="text-xs text-oliva-700 font-semibold">Foto registrada. ✓</p>`
+                    : '<p class="text-xs text-ocre-600 font-semibold">A foto da carteira deste mês ainda não foi registrada.</p>';
+                corpo += `<div class="flex flex-wrap gap-3"><button type="button" onclick='abrirFotoMesInvestimentos(${JSON.stringify(ym)})' class="text-xs font-semibold text-terracota-500 hover:text-terracota-600">${foto ? 'Ver / corrigir a foto' : 'Registrar a foto do mês'} →</button><button type="button" onclick="selecionarMenu('pagInvestimentos', 'Investimentos')" class="text-xs font-semibold text-areia-500 hover:text-areia-800">Abrir Investimentos</button></div>`;
+            }
+            return caixa(n, 'Investimentos', 'Registre quanto valia a carteira no fim do mês, para acompanhar a evolução.', corpo);
+        }
+
     </script>
 </body>
 </html>
