@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v12.10</title>
+    <title>Finanças Ianne v12.11</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -153,7 +153,7 @@
         </nav>
 
         <div class="p-3 border-t border-areia-100 text-center">
-            <span class="text-[9px] font-mono text-areia-400">v12.10</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
+            <span class="text-[9px] font-mono text-areia-400">v12.11</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
         </div>
     </aside>
 
@@ -1115,7 +1115,7 @@
             </button>
             </div>
             <div class="mt-5 pt-4 border-t border-areia-100 flex items-center justify-between text-[11px] text-areia-400">
-                <span class="font-mono">v12.10</span>
+                <span class="font-mono">v12.11</span>
                 <div class="flex items-center gap-4">
                     <button type="button" onclick="atualizarAppAgora()" class="font-semibold text-areia-500 hover:text-terracota-500 underline">Atualizar app</button>
                     <button type="button" onclick="fecharMenuMobile(); sairDesteAparelho()" class="font-semibold text-areia-500 hover:text-terracota-500 underline">Sair deste aparelho</button>
@@ -1218,9 +1218,9 @@
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciarSessao); else iniciarSessao();
 
         // ==========================================
-        // 📲 PWA: service worker + aviso de versão nova (v12.10)
+        // 📲 PWA: service worker + aviso de versão nova (v12.11)
         // ==========================================
-        const VERSAO_APP = '12.10';
+        const VERSAO_APP = '12.11';
         let ultimaChecagemVersao = Date.now();
         if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
             window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
@@ -1468,7 +1468,7 @@
         }
 
         // ==========================================
-        // 🔎 FILTROS COM VÁRIAS OPÇÕES (v12.10)
+        // 🔎 FILTROS COM VÁRIAS OPÇÕES (v12.11)
         // Vazio = tudo. Marcar mais de uma = "qualquer uma destas".
         // ==========================================
         const filtrosExtrato = { conta: new Set(), macro: new Set(), micro: new Set(), status: new Set() };
@@ -3577,7 +3577,7 @@
 
 
         // ==========================================
-        // 🔁 RECORRÊNCIAS (v12.10): lista dos gastos fixos mensais ainda por vir
+        // 🔁 RECORRÊNCIAS (v12.11): lista dos gastos fixos mensais ainda por vir
         // ==========================================
         function listarRecorrencias() {
             const series = {};
@@ -4256,7 +4256,7 @@
 
 
         // ==========================================
-        // 📱 MENU COMPLETO NO CELULAR (v12.10)
+        // 📱 MENU COMPLETO NO CELULAR (v12.11)
         // ==========================================
         function abrirMenuMobile() {
             const m = document.getElementById('menuMobile'); if (!m) return;
@@ -4769,7 +4769,7 @@
 
 
         // ==========================================
-        // 💳 VISÃO CONSOLIDADA DO CARTÃO + ✅ SELEÇÃO EM LOTE (v12.10)
+        // 💳 VISÃO CONSOLIDADA DO CARTÃO + ✅ SELEÇÃO EM LOTE (v12.11)
         // ==========================================
         function atualizarBotoesVisaoExtrato() {
             const on = 'px-3 py-1.5 rounded-full transition bg-terracota-500 text-white';
@@ -5747,13 +5747,27 @@
                 if (aoTerminar) aoTerminar(!!(r && r.result === 'success'));
             });
         }
-        // Lembrete: do dia 1 ao 10, se o mês anterior ainda não foi fechado, avisa uma vez por dia ao abrir o app
+        // Lembrete do fechamento: aparece nos 2 últimos dias do mês (para fechar o mês que está acabando)
+        // e do dia 1 ao 10 do mês seguinte (se ainda não foi fechado). Meses anteriores a FECH_PRIMEIRO_MES
+        // não contam: eles já foram conciliados à mão e os saldos viraram o saldo inicial.
+        const FECH_PRIMEIRO_MES = '2026-12';
+        function fechMesParaLembrete(hoje) {
+            const ymDe = d => d.getFullYear() + '-' + provPad(d.getMonth() + 1);
+            const pendente = d => ymDe(d) >= FECH_PRIMEIRO_MES && !fechStatusDoMes(ymDe(d));
+            if (hoje.getDate() <= 10) {
+                const ant = new Date(hoje.getFullYear(), hoje.getMonth() - 1, 1);
+                if (pendente(ant)) return ant;
+            }
+            const ultimoDia = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0).getDate();
+            if (hoje.getDate() >= ultimoDia - 1) {
+                const atual = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
+                if (pendente(atual)) return atual;
+            }
+            return null;
+        }
         function verificarLembreteFechamento() {
-            const hoje = new Date();
-            if (hoje.getDate() > 10) return;
-            const ant = new Date(hoje.getFullYear(), hoje.getMonth() - 1, 1);
-            const ym = ant.getFullYear() + '-' + provPad(ant.getMonth() + 1);
-            if (fechStatusDoMes(ym)) return;
+            const ant = fechMesParaLembrete(new Date());
+            if (!ant) return;
             const chave = obterDataHojeIsoLocal();
             try { if (localStorage.getItem('fech_lembrete_dia') === chave) return; localStorage.setItem('fech_lembrete_dia', chave); } catch (e) {}
             if (document.getElementById('modalLembreteFech')) return;
