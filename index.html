@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v13.5</title>
+    <title>Finanças Ianne v13.6</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -136,6 +136,10 @@
                 <span class="material-icons text-xl shrink-0">savings</span>
                 <span class="sidebar-label hidden text-xs font-semibold ml-3 truncate">Provisionado</span>
             </button>
+            <button type="button" onclick="selecionarMenu('pagMetas', 'Metas')" id="side_pagMetas" title="Metas" class="side-nav-btn w-full flex items-center justify-center px-3 py-3 rounded-xl text-areia-400 hover:text-areia-800 hover:bg-areia-50 transition">
+                <span class="material-icons text-xl shrink-0">flag</span>
+                <span class="sidebar-label hidden text-xs font-semibold ml-3 truncate">Metas</span>
+            </button>
             <button type="button" onclick="selecionarMenu('pagInvestimentos', 'Investimentos')" id="side_pagInvestimentos" title="Investimentos" class="side-nav-btn w-full flex items-center justify-center px-3 py-3 rounded-xl text-areia-400 hover:text-areia-800 hover:bg-areia-50 transition">
                 <span class="material-icons text-xl shrink-0">show_chart</span>
                 <span class="sidebar-label hidden text-xs font-semibold ml-3 truncate">Investimentos</span>
@@ -157,7 +161,7 @@
         </nav>
 
         <div class="p-3 border-t border-areia-100 text-center">
-            <span class="text-[9px] font-mono text-areia-400">v13.5</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
+            <span class="text-[9px] font-mono text-areia-400">v13.6</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
         </div>
     </aside>
 
@@ -1002,6 +1006,15 @@
             <!-- ========================================== -->
             <!-- PÁGINA INVESTIMENTOS (v13.1)               -->
             <!-- ========================================== -->
+            <!-- PÁGINA METAS (v13.6) -->
+            <section id="pagMetas" class="hidden space-y-5">
+                <div class="bg-areia-800 p-5 md:p-6 rounded-2xl text-areia-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div><p class="font-display text-base font-bold">Suas metas</p><p class="text-xs text-areia-300">Quanto falta, quanto guardar por mês e quando você chega no ritmo atual.</p></div>
+                    <button type="button" onclick="abrirEditarMetaLongo('')" class="px-4 py-2 rounded-xl bg-terracota-500 hover:bg-terracota-600 text-white text-[11px] font-bold uppercase tracking-wider self-start sm:self-auto">+ Nova meta</button>
+                </div>
+                <div id="metasConteudo"></div>
+            </section>
+
             <section id="pagInvestimentos" class="hidden space-y-5">
                 <div class="bg-areia-800 p-5 md:p-6 rounded-2xl text-areia-50 space-y-3">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1114,6 +1127,10 @@
                 <span class="material-icons text-2xl">savings</span>
                 <span class="text-[11px] font-semibold">Provisionado</span>
             </button>
+            <button type="button" id="mm_pagMetas" onclick="irPeloMenuMobile('pagMetas', 'Metas')" class="mm-tile flex flex-col items-center justify-center gap-1.5 py-3.5 rounded-2xl border border-areia-200 bg-areia-50 text-areia-500 transition active:scale-95">
+                <span class="material-icons text-2xl">flag</span>
+                <span class="text-[11px] font-semibold">Metas</span>
+            </button>
             <button type="button" id="mm_pagInvestimentos" onclick="irPeloMenuMobile('pagInvestimentos', 'Investimentos')" class="mm-tile flex flex-col items-center justify-center gap-1.5 py-3.5 rounded-2xl border border-areia-200 bg-areia-50 text-areia-500 transition active:scale-95">
                 <span class="material-icons text-2xl">show_chart</span>
                 <span class="text-[11px] font-semibold">Investimentos</span>
@@ -1132,7 +1149,7 @@
             </button>
             </div>
             <div class="mt-5 pt-4 border-t border-areia-100 flex items-center justify-between text-[11px] text-areia-400">
-                <span class="font-mono">v13.5</span>
+                <span class="font-mono">v13.6</span>
                 <div class="flex items-center gap-4">
                     <button type="button" onclick="atualizarAppAgora()" class="font-semibold text-areia-500 hover:text-terracota-500 underline">Atualizar app</button>
                     <button type="button" onclick="fecharMenuMobile(); sairDesteAparelho()" class="font-semibold text-areia-500 hover:text-terracota-500 underline">Sair deste aparelho</button>
@@ -1237,7 +1254,7 @@
         // ==========================================
         // 📲 PWA: service worker + aviso de versão nova (v13.1)
         // ==========================================
-        const VERSAO_APP = '13.5';
+        const VERSAO_APP = '13.6';
         let ultimaChecagemVersao = Date.now();
         if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
             window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
@@ -1281,6 +1298,7 @@
             pagProvisoes: 'Provisionado',
             pagFechamento: 'Fechamento do Mês',
             pagInvestimentos: 'Investimentos',
+            pagMetas: 'Metas',
             pagCategorias: 'Categorias',
             pagLancamento: 'Novo Lançamento'
         };
@@ -1358,6 +1376,7 @@
             if (typeof renderTelaProvisoes === 'function') renderTelaProvisoes();
             if (typeof renderTelaFechamento === 'function') renderTelaFechamento();
             if (typeof renderTelaInvestimentos === 'function') renderTelaInvestimentos();
+            if (typeof renderTelaMetas === 'function' && invPaginaVisivel('pagMetas')) renderTelaMetas();
             garantirMesesCarregados();
         }
 
@@ -1406,6 +1425,7 @@
             if (typeof renderTelaProvisoes === 'function') renderTelaProvisoes();
             if (typeof renderTelaFechamento === 'function') renderTelaFechamento();
             if (typeof renderTelaInvestimentos === 'function') renderTelaInvestimentos();
+            if (typeof renderTelaMetas === 'function' && invPaginaVisivel('pagMetas')) renderTelaMetas();
             garantirMesesCarregados();
         }
 
@@ -1428,6 +1448,7 @@
             if (typeof renderTelaProvisoes === 'function') renderTelaProvisoes();
             if (typeof renderTelaFechamento === 'function') renderTelaFechamento();
             if (typeof renderTelaInvestimentos === 'function') renderTelaInvestimentos();
+            if (typeof renderTelaMetas === 'function' && invPaginaVisivel('pagMetas')) renderTelaMetas();
             garantirMesesCarregados();
         }
 
@@ -1659,6 +1680,7 @@
             renderTelaOrcamentos();
             filtrarExtrato(ultimoFiltroFluxo);
             if (typeof renderTelaInvestimentos === 'function') renderTelaInvestimentos();
+            if (typeof renderTelaMetas === 'function' && invPaginaVisivel('pagMetas')) renderTelaMetas();
         }
 
         // ==========================================
@@ -1910,6 +1932,7 @@
                 
                 { const pf = document.getElementById('pagFechamento'); if (pf && !pf.classList.contains('hidden') && typeof renderTelaFechamento === 'function') setTimeout(renderTelaFechamento, 50); }
                 if (!provCarregadoSessao) { provCarregadoSessao = true; setTimeout(() => carregarProvisoes(), 400); setTimeout(() => carregarFechamentos(() => verificarLembreteFechamento()), 900); }
+                if (Array.isArray(r.metasLongo) && typeof metasAplicar === 'function') metasAplicar(r.metasLongo);
                 if (r.config && typeof r.config === 'object') {
                     configApp = Object.assign({}, CONFIG_PADRAO, r.config);
                     try { localStorage.setItem('cache_config_app', JSON.stringify(configApp)); } catch (e) {}
@@ -4734,6 +4757,7 @@
             if(id === 'pagProvisoes') abrirPaginaProvisoes();
             if(id === 'pagFechamento') abrirPaginaFechamento();
             if(id === 'pagInvestimentos') abrirPaginaInvestimentos();
+            if(id === 'pagMetas') abrirPaginaMetas();
             if(id === 'pagContas') renderTelaSaldos();
             if(id === 'pagCartoes') { entrarMesCartoes(); renderTelaCartoes(); puxarExtratoReal(true); }
             if(id === 'pagRelatorios') { renderTelaRelatorios(); puxarExtratoReal(true); }
@@ -7142,6 +7166,172 @@
                 corpo += `<div class="flex flex-wrap gap-3"><button type="button" onclick='abrirFotoMesInvestimentos(${JSON.stringify(ym)})' class="text-xs font-semibold text-terracota-500 hover:text-terracota-600">${foto ? 'Ver / corrigir a foto' : 'Registrar a foto do mês'} →</button><button type="button" onclick="selecionarMenu('pagInvestimentos', 'Investimentos')" class="text-xs font-semibold text-areia-500 hover:text-areia-800">Abrir Investimentos</button></div>`;
             }
             return caixa(n, 'Investimentos', 'Registre quanto valia a carteira no fim do mês, para acompanhar a evolução.', corpo);
+        }
+
+
+        // ==========================================
+        // 🎯 METAS DE LONGO PRAZO (v13.6)
+        // Cada meta é ligada a uma conta (Casa, Aposentadoria, Europa 2027...). A reserva de emergência entra sozinha.
+        // ==========================================
+        let metasLongo = (() => { try { return JSON.parse(localStorage.getItem('cache_metas_longo') || '[]') || []; } catch (e) { return []; } })();
+        function metasAplicar(lista) {
+            if (!Array.isArray(lista)) return;
+            metasLongo = lista;
+            try { localStorage.setItem('cache_metas_longo', JSON.stringify(metasLongo)); } catch (e) {}
+            if (invPaginaVisivel('pagMetas')) renderTelaMetas();
+        }
+        function metasYmAtual() { const h = new Date(); return h.getFullYear() * 12 + h.getMonth(); }
+        function metasYmDeTexto(ym) { const m = /^(\d{4})-(\d{2})$/.exec(String(ym || '')); return m ? parseInt(m[1], 10) * 12 + parseInt(m[2], 10) - 1 : null; }
+        function metasRotulo(ymNum) { const a = Math.floor(ymNum / 12), m = ymNum % 12; return NOMES_MESES_PT[m].slice(0, 3) + '/' + String(a).slice(2); }
+
+        // Quanto entrou (líquido) na conta por mês, só por transferências: média dos últimos 6 meses fechados
+        function metasRitmoConta(nomes, meses) {
+            const n = meses || 6, atual = metasYmAtual();
+            const conj = new Set(nomes);
+            let soma = 0, temDado = false, primeiro = atual;
+            const regs = obterTodosRegistrosUnificados();
+            regs.forEach(i => { const d = parseDataBr(i.dataGasto); if (d && i.status !== 'Pendente') primeiro = Math.min(primeiro, d.getFullYear() * 12 + d.getMonth()); });
+            const nEf = Math.max(1, Math.min(n, atual - primeiro)); // só os meses que existem no histórico
+            regs.forEach(i => {
+                if (i.tipo !== 'Transferência' || i.status === 'Pendente') return;
+                const d = parseDataBr(i.dataGasto); if (!d) return;
+                const ym = d.getFullYear() * 12 + d.getMonth();
+                if (ym >= atual || ym < atual - nEf) return;
+                const v = parseFloat(i.valor) || 0; if (!v) return;
+                const entra = conj.has(i.contaDestino), sai = conj.has(i.conta);
+                if (entra && !sai) { soma += v; temDado = true; } else if (sai && !entra) { soma -= v; temDado = true; }
+            });
+            return { media: provArred(soma / nEf), temDado, meses: nEf };
+        }
+        function metasTaxaMensal(taxaAno) { return taxaAno > 0 ? Math.pow(1 + taxaAno / 100, 1 / 12) - 1 : 0; }
+        // Aporte mensal para chegar em "alvo" em "n" meses, partindo de "pv"
+        function metasAporteNecessario(pv, alvo, n, r) {
+            if (n <= 0) return null;
+            if (r <= 0) return Math.max(0, (alvo - pv) / n);
+            const f = Math.pow(1 + r, n);
+            return Math.max(0, (alvo - pv * f) * r / (f - 1));
+        }
+        // Em quantos meses chega no ritmo atual (até 50 anos)
+        function metasMesesAteChegar(pv, alvo, aporte, r) {
+            if (pv >= alvo) return 0;
+            let v = pv;
+            for (let k = 1; k <= 600; k++) { v = v * (1 + r) + aporte; if (v >= alvo) return k; }
+            return null;
+        }
+        function metasCalcular(nomes, alvo, prazoYm, taxaAno) {
+            const saldo = provArred(nomes.reduce((s, n) => s + (saldosVivosContas[n] || 0), 0));
+            const r = metasTaxaMensal(taxaAno || 0);
+            const atual = metasYmAtual();
+            const mesesRest = prazoYm !== null ? prazoYm - atual + 1 : null; // conta o mês atual
+            const precisa = mesesRest !== null ? metasAporteNecessario(saldo, alvo, mesesRest, r) : null;
+            const ritmo = metasRitmoConta(nomes);
+            const chegaEm = metasMesesAteChegar(saldo, alvo, Math.max(0, ritmo.media), r);
+            const pct = alvo > 0 ? Math.min(100, saldo / alvo * 100) : 0;
+            let status = 'semprazo';
+            if (saldo >= alvo) status = 'atingida';
+            else if (mesesRest !== null && mesesRest <= 0) status = 'vencida';
+            else if (precisa !== null) status = ritmo.media >= precisa * 0.95 ? 'nocaminho' : (ritmo.media >= precisa * 0.6 ? 'atencao' : 'atrasada');
+            return { saldo, alvo, pct, mesesRest, precisa, ritmo, chegaEm, status, r };
+        }
+        const METAS_CHIP = {
+            atingida: ['Atingida 🎉', 'bg-oliva-100 text-oliva-700'], nocaminho: ['No caminho', 'bg-oliva-100 text-oliva-700'],
+            atencao: ['Atenção', 'bg-ocre-100 text-ocre-600'], atrasada: ['Abaixo do ritmo', 'bg-terracota-100 text-terracota-700'],
+            vencida: ['Prazo passou', 'bg-terracota-100 text-terracota-700'], semprazo: ['Sem prazo', 'bg-areia-100 text-areia-600']
+        };
+
+        function metasCard(titulo, sub, c, prazoYm, acao) {
+            const chip = METAS_CHIP[c.status];
+            const linha = (rot, val, cls) => `<div class="flex justify-between gap-3 text-xs"><span class="text-areia-500">${rot}</span><span class="font-semibold text-right ${cls || 'text-areia-800'}">${val}</span></div>`;
+            const chegada = c.chegaEm === null ? 'não chega no ritmo atual' : (c.chegaEm === 0 ? 'já chegou' : metasRotulo(metasYmAtual() + c.chegaEm - 1) + ` (${c.chegaEm} ${c.chegaEm === 1 ? 'mês' : 'meses'})`);
+            let linhas = linha('Guardado', fmtMoeda(c.saldo)) + linha('Meta', fmtMoeda(c.alvo)) + linha('Falta', fmtMoeda(Math.max(0, c.alvo - c.saldo)));
+            if (prazoYm !== null && c.status !== 'atingida') {
+                linhas += linha('Prazo', metasRotulo(prazoYm) + (c.mesesRest > 0 ? ` · ${c.mesesRest} ${c.mesesRest === 1 ? 'mês' : 'meses'}` : ''));
+                if (c.precisa !== null) linhas += linha('Precisa guardar por mês', fmtMoeda(c.precisa), 'text-areia-900');
+            }
+            if (c.status !== 'atingida') {
+                linhas += linha(`Seu ritmo (média ${c.ritmo.meses || 6} ${(c.ritmo.meses || 6) === 1 ? 'mês' : 'meses'})`, c.ritmo.temDado ? fmtMoeda(c.ritmo.media) + '/mês' : 'sem histórico ainda', c.ritmo.media < 0 ? 'text-terracota-600' : '');
+                if (c.ritmo.temDado) linhas += linha('Nesse ritmo, chega em', chegada);
+            }
+            return `<div class="bg-white p-5 rounded-2xl border border-areia-200/80 space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0"><p class="font-display text-sm font-bold text-areia-900 truncate">${escaparHtmlModal(titulo)}</p><p class="text-[11px] text-areia-400 truncate">${sub}</p></div>
+                    <div class="flex items-center gap-1 shrink-0"><span class="text-[9px] font-bold uppercase px-2 py-0.5 rounded-full ${chip[1]}">${chip[0]}</span>${acao || ''}</div>
+                </div>
+                <div><div class="flex justify-between text-[10px] text-areia-500 mb-1"><span>${c.pct.toFixed(0)}%</span><span>${fmtMoedaInt(c.alvo)}</span></div>
+                <div class="h-2 rounded-full bg-areia-100 overflow-hidden"><div class="h-2 rounded-full ${c.status === 'atrasada' || c.status === 'vencida' ? 'bg-terracota-500' : (c.status === 'atencao' ? 'bg-ocre-500' : 'bg-oliva-600')}" style="width:${c.pct.toFixed(1)}%"></div></div></div>
+                <div class="space-y-1.5">${linhas}</div>
+            </div>`;
+        }
+
+        function renderTelaMetas() {
+            const raiz = document.getElementById('metasConteudo'); if (!raiz) return;
+            let html = '';
+            // reserva de emergência (automática)
+            const res = calcularReservaEmergencia();
+            const mesesMeta = cfgNum('META_RESERVA_MESES');
+            if (res.custo && res.custo.media > 0 && res.contas.length) {
+                const alvoRes = provArred(res.custo.media * mesesMeta);
+                const c = metasCalcular(res.contas, alvoRes, null, 0);
+                html += metasCard('Reserva de emergência', `${mesesMeta} meses de custo de vida (${fmtMoedaInt(res.custo.media)}/mês) · ${res.contas.map(escaparHtmlModal).join(' + ')} · hoje cobre ${(res.meses || 0).toFixed(1).replace('.', ',')} meses`, c, null,
+                    `<button type="button" onclick="abrirConfigMetas()" title="Ajustar meses da reserva" class="material-icons text-areia-300 hover:text-terracota-500 text-lg">tune</button>`);
+            }
+            const contasValidas = new Set((bancoContas || []).map(c => c.nome));
+            metasLongo.filter(m => contasValidas.has(m.conta)).forEach(m => {
+                const prazoYm = metasYmDeTexto(m.prazo);
+                const c = metasCalcular([m.conta], m.alvo, prazoYm, m.taxa);
+                const sub = [m.obs ? escaparHtmlModal(m.obs) : '', m.taxa > 0 ? `rendendo ~${String(m.taxa).replace('.', ',')}% ao ano` : 'sem contar rendimento'].filter(Boolean).join(' · ');
+                html += metasCard(m.conta, sub, c, prazoYm, `<button type="button" onclick='abrirEditarMetaLongo(${JSON.stringify(m.conta)})' title="Editar" class="material-icons text-areia-300 hover:text-terracota-500 text-lg">edit</button>`);
+            });
+            const semMeta = metasContasDisponiveis().length;
+            html += `<button type="button" onclick="abrirEditarMetaLongo('')" class="w-full min-h-[120px] rounded-2xl border-2 border-dashed border-areia-200 hover:border-terracota-300 text-areia-400 hover:text-terracota-500 text-xs font-bold uppercase tracking-wider flex flex-col items-center justify-center gap-1 ${semMeta ? '' : 'hidden'}"><span class="material-icons">add</span>Nova meta</button>`;
+            raiz.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">${html}</div>
+                <p class="text-[11px] text-areia-400 mt-4">"Seu ritmo" é quanto entrou de fato na conta por transferências, em média, nos últimos 6 meses fechados (ou menos, se o histórico for mais curto) (rendimentos e ajustes não contam). "Precisa guardar" já considera o rendimento que você informar na meta.</p>`;
+        }
+        function abrirPaginaMetas() { renderTelaMetas(); }
+
+        function metasContasDisponiveis(incluir) {
+            const usadas = new Set(metasLongo.map(m => m.conta));
+            const reserva = new Set(cfgLista('CONTAS_RESERVA'));
+            return (bancoContas || []).filter(c => !c.arquivada && !ehTipoCartao(c.tipo) && !ehTipoDivida(c.tipo) && !reserva.has(c.nome) && (!usadas.has(c.nome) || c.nome === incluir)).map(c => c.nome);
+        }
+        function abrirEditarMetaLongo(conta) {
+            const m = conta ? metasLongo.find(x => x.conta === conta) : null;
+            const opcoes = metasContasDisponiveis(conta);
+            if (!opcoes.length) { alert('Todas as contas já têm meta.'); return; }
+            const prazoAtual = m && m.prazo ? m.prazo.split('-') : null;
+            const anoAtual = new Date().getFullYear();
+            const anos = []; for (let a = anoAtual; a <= anoAtual + 40; a++) anos.push(a);
+            const corpo = `
+                <label class="${PROV_LABEL}">Conta<select id="mlConta" class="${PROV_INPUT}" ${m ? 'disabled' : ''}>${opcoes.map(n => `<option ${n === conta ? 'selected' : ''}>${escaparHtmlModal(n)}</option>`).join('')}</select></label>
+                <label class="${PROV_LABEL}">Valor da meta (R$)<input id="mlAlvo" inputmode="decimal" value="${m ? invNumParaCampo(m.alvo, 2) : ''}" placeholder="ex.: 300000" class="${PROV_INPUT}"></label>
+                <div class="grid grid-cols-2 gap-3">
+                    <label class="${PROV_LABEL}">Prazo: mês<select id="mlMes" class="${PROV_INPUT}"><option value="">sem prazo</option>${NOMES_MESES_PT.map((n, i) => `<option value="${String(i + 1).padStart(2, '0')}" ${prazoAtual && parseInt(prazoAtual[1], 10) === i + 1 ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+                    <label class="${PROV_LABEL}">Ano<select id="mlAno" class="${PROV_INPUT}">${anos.map(a => `<option ${prazoAtual && parseInt(prazoAtual[0], 10) === a ? 'selected' : ''}>${a}</option>`).join('')}</select></label>
+                </div>
+                <label class="${PROV_LABEL}">Rendimento esperado ao ano (%, opcional)<input id="mlTaxa" inputmode="decimal" value="${m && m.taxa ? invNumParaCampo(m.taxa, 2) : ''}" placeholder="0 = não contar rendimento" class="${PROV_INPUT}"></label>
+                <p class="text-[11px] text-areia-400 -mt-1">Para algo próximo do CDI hoje, use um valor conservador, como 8 a 10. Deixe vazio para uma conta mais pé no chão.</p>
+                <label class="${PROV_LABEL}">Observação (opcional)<input id="mlObs" value="${escaparHtmlModal(m ? m.obs : '')}" placeholder="ex.: entrada do apartamento" class="${PROV_INPUT}"></label>
+                ${m ? '<button type="button" id="mlExcluir" class="text-xs font-semibold text-terracota-600">Excluir esta meta</button>' : ''}`;
+            const modal = provModal('modalMetaLongo', m ? 'Meta · ' + escaparHtmlModal(m.conta) : 'Nova meta', corpo, (md, fechar) => {
+                const alvo = invLerNum(md.querySelector('#mlAlvo').value);
+                if (!(alvo > 0)) { alert('Informe o valor da meta.'); return; }
+                const mes = md.querySelector('#mlMes').value;
+                const prazo = mes ? md.querySelector('#mlAno').value + '-' + mes : '';
+                const taxa = invLerNum(md.querySelector('#mlTaxa').value) || 0;
+                const btn = md.querySelector('[data-salvar]'); btn.disabled = true; btn.textContent = 'Salvando…';
+                provEnviar({ acao: 'salvarMetaLongo', conta: m ? m.conta : md.querySelector('#mlConta').value, alvo: String(alvo), prazo, taxa: String(taxa), obs: md.querySelector('#mlObs').value.trim() }, r => {
+                    if (r && r.result === 'success') { metasAplicar(r.metasLongo); fechar(); }
+                    else { btn.disabled = false; btn.textContent = 'Salvar'; alert('Não gravou: ' + (r ? r.message : 'sem resposta')); }
+                });
+            });
+            const exc = modal.querySelector('#mlExcluir');
+            if (exc) exc.onclick = () => {
+                if (!confirm('Excluir a meta de ' + m.conta + '? A conta e o saldo não mudam.')) return;
+                provEnviar({ acao: 'salvarMetaLongo', conta: m.conta, excluir: 'SIM' }, r => {
+                    if (r && r.result === 'success') { metasAplicar(r.metasLongo); modal.remove(); }
+                    else alert('Não apagou: ' + (r ? r.message : 'sem resposta'));
+                });
+            };
         }
 
     </script>
