@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v13.2</title>
+    <title>Finanças Ianne v13.3</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -157,7 +157,7 @@
         </nav>
 
         <div class="p-3 border-t border-areia-100 text-center">
-            <span class="text-[9px] font-mono text-areia-400">v13.2</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
+            <span class="text-[9px] font-mono text-areia-400">v13.3</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
         </div>
     </aside>
 
@@ -1125,7 +1125,7 @@
             </button>
             </div>
             <div class="mt-5 pt-4 border-t border-areia-100 flex items-center justify-between text-[11px] text-areia-400">
-                <span class="font-mono">v13.2</span>
+                <span class="font-mono">v13.3</span>
                 <div class="flex items-center gap-4">
                     <button type="button" onclick="atualizarAppAgora()" class="font-semibold text-areia-500 hover:text-terracota-500 underline">Atualizar app</button>
                     <button type="button" onclick="fecharMenuMobile(); sairDesteAparelho()" class="font-semibold text-areia-500 hover:text-terracota-500 underline">Sair deste aparelho</button>
@@ -1230,7 +1230,7 @@
         // ==========================================
         // 📲 PWA: service worker + aviso de versão nova (v13.1)
         // ==========================================
-        const VERSAO_APP = '13.2';
+        const VERSAO_APP = '13.3';
         let ultimaChecagemVersao = Date.now();
         if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
             window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
@@ -3996,7 +3996,7 @@
                 } else {
                     itensOrdenados.forEach(item => {
                         const dtCompra = formatarDataExibicao(item.dataGasto);
-                        const statusTag = item.status === 'Pendente' ? `<span class="bg-ocre-100 text-ocre-600 text-[9px] font-bold px-1.5 py-0.5 rounded ml-1.5">NÃO EFETUADO</span>` : '';
+                        const statusTag = item.status === 'Pendente' ? `<span class="bg-ocre-100 text-ocre-600 text-[9px] font-bold px-1.5 py-0.5 rounded ml-1.5">NÃO EFETUADO</span>` : (item.status === 'Histórico' ? `<span class="bg-areia-100 text-areia-500 text-[9px] font-bold px-1.5 py-0.5 rounded ml-1.5" title="Importado do Mobills: conta nos relatórios, não no saldo">HISTÓRICO</span>` : '');
                         listaMesEl.innerHTML += `
                             <div class="py-3 flex justify-between items-center first:pt-1 last:pb-1">
                                 <div>
@@ -5308,7 +5308,7 @@
             const optionsMicro = ['<option value="">Selecione a categoria</option>', ...microsDisponiveis.map(m => `<option value="${escaparHtmlModal(m)}" ${m === item.micro ? 'selected' : ''}>${escaparHtmlModal(m)}</option>`)].join('');
             const dicaTrocaCartao = (item.tipo === 'Cartão' && typeof ehLancamentoDeSerie === 'function' && ehLancamentoDeSerie(item.id)) ? '<p class="text-[11px] text-areia-500 mt-1">Se trocar o cartão, as parcelas seguintes também mudam.</p>' : '';
             const optionsConta = [...new Set([...(bancoContas || []).map(c => c.nome), item.conta].filter(Boolean))].map(c => `<option value="${escaparHtmlModal(c)}" ${c === item.conta ? 'selected' : ''}>${escaparHtmlModal(c)}</option>`).join('');
-            const statusAtualItem = item.status === 'Pendente' ? 'Pendente' : 'Efetivado';
+            const statusAtualItem = item.status === 'Pendente' ? 'Pendente' : (item.status === 'Histórico' ? 'Histórico' : 'Efetivado');
 
             const modal = document.createElement('div');
             modal.id = 'modalEditarTransacao';
@@ -5324,7 +5324,7 @@
                         <div><label class="block text-xs font-bold text-areia-400 uppercase mb-1">Situação</label>
                             <select id="editarStatus" class="w-full p-3 border border-areia-200 rounded-xl text-sm font-semibold">
                                 <option value="Efetivado" ${statusAtualItem === 'Efetivado' ? 'selected' : ''}>Efetuado / Pago</option>
-                                <option value="Pendente" ${statusAtualItem === 'Pendente' ? 'selected' : ''}>Não efetuado / Pendente</option>
+                                <option value="Pendente" ${statusAtualItem === 'Pendente' ? 'selected' : ''}>Não efetuado / Pendente</option>${statusAtualItem === 'Histórico' ? '<option value="Histórico" selected>Histórico (não mexe no saldo)</option>' : ''}
                             </select>
                         </div>
                     </div>
