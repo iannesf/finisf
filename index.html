@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v13.1</title>
+    <title>Finanças Ianne v13.2</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -157,7 +157,7 @@
         </nav>
 
         <div class="p-3 border-t border-areia-100 text-center">
-            <span class="text-[9px] font-mono text-areia-400">v13.1</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
+            <span class="text-[9px] font-mono text-areia-400">v13.2</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
         </div>
     </aside>
 
@@ -367,7 +367,11 @@
                             </div>
                             <div id="blocoProvisaoUso" class="hidden">
                                 <label id="labelProvisaoUso" class="block text-[11px] font-bold text-areia-400 uppercase tracking-wider mb-1">Pagar com a provisão</label>
-                                <select id="provisaoUso" class="w-full p-3 border border-areia-200 rounded-xl text-xs bg-areia-50 font-medium text-areia-800 outline-none"></select>
+                                <select id="provisaoUso" onchange="atualizarResgateProvisao()" class="w-full p-3 border border-areia-200 rounded-xl text-xs bg-areia-50 font-medium text-areia-800 outline-none"></select>
+                                <div id="blocoResgateProv" class="hidden mt-2 p-2.5 rounded-xl bg-areia-50 border border-areia-200 space-y-2">
+                                    <label class="flex items-start gap-2 text-[11px] text-areia-700"><input type="checkbox" id="provResgatar" checked class="mt-0.5"><span id="txtResgateProv">Resgatei da caixinha</span></label>
+                                    <select id="provResgateDestino" class="hidden w-full p-2 border border-areia-200 rounded-lg text-[11px] bg-white text-areia-800 outline-none"></select>
+                                </div>
                             </div>
                             <div id="blocoContaDestino" class="hidden">
                                 <label class="block text-[11px] font-bold text-areia-400 uppercase tracking-wider mb-1">Para onde vai o dinheiro?</label>
@@ -1121,7 +1125,7 @@
             </button>
             </div>
             <div class="mt-5 pt-4 border-t border-areia-100 flex items-center justify-between text-[11px] text-areia-400">
-                <span class="font-mono">v13.1</span>
+                <span class="font-mono">v13.2</span>
                 <div class="flex items-center gap-4">
                     <button type="button" onclick="atualizarAppAgora()" class="font-semibold text-areia-500 hover:text-terracota-500 underline">Atualizar app</button>
                     <button type="button" onclick="fecharMenuMobile(); sairDesteAparelho()" class="font-semibold text-areia-500 hover:text-terracota-500 underline">Sair deste aparelho</button>
@@ -1226,7 +1230,7 @@
         // ==========================================
         // 📲 PWA: service worker + aviso de versão nova (v13.1)
         // ==========================================
-        const VERSAO_APP = '13.1';
+        const VERSAO_APP = '13.2';
         let ultimaChecagemVersao = Date.now();
         if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
             window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
@@ -1719,6 +1723,7 @@
         let orcamentosExtra = JSON.parse(localStorage.getItem('orc_extra_ianne') || '{}') || {};
         let orcamentosDest = JSON.parse(localStorage.getItem('orc_dest_ianne') || '{}') || {};
         let gastosAgrupadosMesMicro = {};
+        let gastosProvMesMacro = {}; // despesas pagas com provisão (TAG PROV|...): fora do orçamento, só informativo
         const orcExpandidos = new Set();
         let historicoPatrimonioNuvem = {}; 
         let pendentesGlobais = JSON.parse(localStorage.getItem('cache_pendentes')) || [];
@@ -2403,6 +2408,7 @@
         function recalcularGastosAgrupadosOrcamento() {
             const localGastos = {};
             const localMicro = {};
+            const localProv = {};
             obterTodosRegistrosUnificados().forEach(item => {
                 const sinalReemb = ehReembolso(item) ? -1 : 1;
                 if ((item.tipo !== 'Receita' || sinalReemb < 0) && (!item.tipo || !item.tipo.startsWith('Ajuste')) && item.macro !== 'TRANSFERÊNCIA') {
@@ -2410,6 +2416,11 @@
                     const partes = dataLimpa.split('/');
                     if (partes.length === 3) {
                         const txtM = `${NOMES_MESES_LOWER[parseInt(partes[1], 10) - 1]}/${partes[2]}`.replace(/\s+/g, '').toLowerCase();
+                        if (String(item.tag || '').indexOf('PROV|') === 0 && (item.tipo === 'Despesa' || item.tipo === 'Cartão')) {
+                            if (!localProv[txtM]) localProv[txtM] = {};
+                            localProv[txtM][item.macro] = (localProv[txtM][item.macro] || 0) + (parseFloat(item.valor) || 0);
+                            return;
+                        }
                         if (!localGastos[txtM]) localGastos[txtM] = {};
                         if (!localGastos[txtM][item.macro]) localGastos[txtM][item.macro] = 0;
                         localGastos[txtM][item.macro] += sinalReemb * (parseFloat(item.valor) || 0);
@@ -2423,6 +2434,7 @@
             });
             gastosAgrupadosMesMacro = localGastos;
             gastosAgrupadosMesMicro = localMicro;
+            gastosProvMesMacro = localProv;
         }
 
         function ehContaDePatrimonioOuInvestimento(nomeConta) {
@@ -5653,6 +5665,8 @@
                 tag: ehReembolsoForm ? 'REEMB' : (modoEstorno ? '' : tagProvisaoDoFormulario()),
                 idCliente: gerarIdCliente()
             };
+            const resgateProv = paramsResgateProvisao(params);
+            if (resgateProv) { const filaR = obterFila(); filaR.push(resgateProv); salvarFila(filaR); if (navigator.onLine) setTimeout(processarFilaOffline, 1500); }
 
             if(!navigator.onLine) {
                 let fila = obterFila(); fila.push(params); salvarFila(fila);
@@ -6096,24 +6110,76 @@
             provEnviar({ acao: 'registrarMovProvisao', lote: gerarIdCliente(), movs: JSON.stringify([mov]) }, r => provAposGravar(r));
         }
 
-        // ----- formulário de lançamento: "Pagar com a provisão" -----
+        // ----- formulário de lançamento: "Pagar com a provisão" (v13.2: em qualquer despesa e no cartão) -----
         function atualizarBlocoProvisao() {
             const bloco = document.getElementById('blocoProvisaoUso'); if (!bloco) return;
             const cx = contaCaixinha();
             const conta = (document.getElementById('contaOrigem') || {}).value;
             const noCartao = (fluxoAtual === 'Cartão' && !modoEstorno);
-            const mostrar = ((fluxoAtual === 'Despesa' && cx && conta === cx) || noCartao) && provAtivas().length > 0;
+            const daCaixinha = fluxoAtual === 'Despesa' && cx && conta === cx;
+            const mostrar = (fluxoAtual === 'Despesa' || noCartao) && provAtivas().length > 0;
             bloco.classList.toggle('hidden', !mostrar);
             const rotulo = document.getElementById('labelProvisaoUso');
-            if (rotulo) rotulo.textContent = noCartao ? 'Vai pagar a fatura com qual provisão?' : 'Pagar com a provisão';
+            if (rotulo) rotulo.textContent = noCartao ? 'Pagar com a provisão (opcional)' : (daCaixinha ? 'Pagar com a provisão' : 'Pagar com a provisão (opcional)');
             const sel = document.getElementById('provisaoUso');
             if (sel) {
                 const atual = sel.value;
-                sel.required = !!mostrar && !noCartao;
-                sel.innerHTML = (noCartao ? '' : '<option value="">Escolha a provisão…</option>') + provAtivas().map(p => `<option value="${escaparHtmlModal(p.nome)}">${escaparHtmlModal(p.nome)}</option>`).join('') + '<option value="__nenhuma__">Nenhuma (não abater de provisão)</option>';
-                if (noCartao && !atual) sel.value = '__nenhuma__';
+                sel.required = !!mostrar && !!daCaixinha;
+                const nenhuma = '<option value="__nenhuma__">Nenhuma (gasto do orçamento do mês)</option>';
+                const opcoes = provAtivas().map(p => `<option value="${escaparHtmlModal(p.nome)}">${escaparHtmlModal(p.nome)}</option>`).join('');
+                sel.innerHTML = daCaixinha ? '<option value="">Escolha a provisão…</option>' + opcoes + nenhuma : nenhuma + opcoes;
                 if (atual && [...sel.options].some(o => o.value === atual)) sel.value = atual;
             }
+            atualizarResgateProvisao();
+        }
+        function contasComprometidoResgate() { return (bancoContas || []).filter(c => ehTipoComprometido(c.tipo)).map(c => c.nome); }
+        // Mostra "Resgatei da caixinha" (despesa fora da caixinha) ou "Transferir da caixinha para o CC comprometido" (cartão)
+        function atualizarResgateProvisao() {
+            const box = document.getElementById('blocoResgateProv'); if (!box) return;
+            const bloco = document.getElementById('blocoProvisaoUso');
+            const v = (document.getElementById('provisaoUso') || {}).value;
+            const cx = contaCaixinha();
+            const conta = (document.getElementById('contaOrigem') || {}).value;
+            const noCartao = (fluxoAtual === 'Cartão' && !modoEstorno);
+            const temProv = v && v !== '__nenhuma__';
+            const destSel = document.getElementById('provResgateDestino');
+            const txt = document.getElementById('txtResgateProv');
+            let mostrar = false;
+            if (bloco && !bloco.classList.contains('hidden') && temProv && cx) {
+                if (noCartao) {
+                    const comp = contasComprometidoResgate();
+                    if (comp.length) {
+                        mostrar = true;
+                        txt.textContent = `Transferir agora o valor de "${cx}" para a conta abaixo (para pagar a fatura)`;
+                        const atual = destSel.value;
+                        destSel.innerHTML = comp.map(n => `<option value="${escaparHtmlModal(n)}">${escaparHtmlModal(n)}</option>`).join('');
+                        const padrao = comp.find(n => /cc|cart/i.test(n)) || comp[0];
+                        destSel.value = comp.includes(atual) ? atual : padrao;
+                        destSel.classList.remove('hidden');
+                    }
+                } else if (fluxoAtual === 'Despesa' && conta && conta !== cx) {
+                    mostrar = true;
+                    txt.textContent = `Resgatei esse valor de "${cx}" para "${conta}" (o app lança a transferência junto)`;
+                    destSel.classList.add('hidden');
+                }
+            }
+            box.classList.toggle('hidden', !mostrar);
+        }
+        // Transferência caixinha → conta, lançada junto com a despesa paga com provisão
+        function paramsResgateProvisao(paramsDespesa) {
+            const box = document.getElementById('blocoResgateProv');
+            if (!box || box.classList.contains('hidden') || !document.getElementById('provResgatar').checked) return null;
+            const tag = String(paramsDespesa.tag || ''); if (tag.indexOf('PROV|') !== 0) return null;
+            const cx = contaCaixinha();
+            const destino = paramsDespesa.tipo === 'Cartão' ? document.getElementById('provResgateDestino').value : paramsDespesa.contaOrigem;
+            if (!cx || !destino || destino === cx) return null;
+            return {
+                descricao: 'Resgate da provisão ' + tag.slice(5) + ' (' + paramsDespesa.descricao + ')', valor: paramsDespesa.valor,
+                macro: 'TRANSFERÊNCIA', micro: '', tipo: 'Transferência', contaOrigem: cx, contaDestino: destino,
+                dataGasto: paramsDespesa.dataGasto, dataFatura: '', parcelado: 'NÃO', qtdParcelas: '1', recorrente: 'NÃO',
+                estorno: 'NÃO', qtdRepeticoes: '1', periodoRepeticao: 'MES',
+                status: paramsDespesa.tipo === 'Cartão' ? 'Efetivado' : paramsDespesa.status, tag: '', idCliente: gerarIdCliente()
+            };
         }
         function tagProvisaoDoFormulario() {
             const bloco = document.getElementById('blocoProvisaoUso');
@@ -6289,14 +6355,15 @@
             const gastosMes = gastosAgrupadosMesMacro[obterChaveMesOrcamento(mesIdx, ano)] || {};
             Object.keys(gastosMes).forEach(m => { totGasto += gastosMes[m]; });
             const alertas = resumoAlertasOrcamento(mesIdx, ano).filter(a => a.st === 'estourou');
-            const sec4 = caixa(4, 'Orçamento do mês', '', `<div class="space-y-1">${lin('Orçado', totPlan)}${lin('Gasto', totGasto, totPlan > 0 && totGasto > totPlan ? 'text-terracota-600' : '')}</div>${alertas.length ? `<p class="text-xs text-terracota-600">Estouraram: ${escaparHtmlModal(textoAlertasOrcamento(alertas))}</p>` : '<p class="text-xs text-oliva-700 font-semibold">Nenhuma categoria estourou. ✓</p>'}<button type="button" onclick="selecionarMenu('pagOrcamento', 'Orçamento Mensal')" class="text-xs font-semibold text-terracota-500 hover:text-terracota-600">Abrir Orçamento Mensal →</button>`);
+            let totProvPago = 0; const gpMes = gastosProvMesMacro[obterChaveMesOrcamento(mesIdx, ano)] || {}; Object.keys(gpMes).forEach(m => { totProvPago += gpMes[m]; });
+            const sec4 = caixa(4, 'Orçamento do mês', '', `<div class="space-y-1">${lin('Orçado', totPlan)}${lin('Gasto', totGasto, totPlan > 0 && totGasto > totPlan ? 'text-terracota-600' : '')}${totProvPago > 0 ? lin('Pago com provisões (fora do orçamento)', totProvPago) : ''}</div>${alertas.length ? `<p class="text-xs text-terracota-600">Estouraram: ${escaparHtmlModal(textoAlertasOrcamento(alertas))}</p>` : '<p class="text-xs text-oliva-700 font-semibold">Nenhuma categoria estourou. ✓</p>'}<button type="button" onclick="selecionarMenu('pagOrcamento', 'Orçamento Mensal')" class="text-xs font-semibold text-terracota-500 hover:text-terracota-600">Abrir Orçamento Mensal →</button>`);
 
             // ----- 5. resumo + fechar -----
             const tx = calcularTaxaPatrimonioMes(mesIdx, ano);
             const res = calcularReservaEmergencia();
             const hist = (fechDados.fechamentos || []).slice().sort((a, b) => b.mes.localeCompare(a.mes)).slice(0, 12).map(f => `<tr class="border-t border-areia-100"><td class="py-2 px-2 text-xs font-semibold">${provRotuloMes(f.mes)}</td><td class="py-2 px-2 text-right text-xs">${fmtMoeda(f.receitas)}</td><td class="py-2 px-2 text-right text-xs">${fmtMoeda(f.despesas)}</td><td class="py-2 px-2 text-right text-xs">${f.taxa.toFixed(1).replace('.', ',')}%</td><td class="py-2 px-2 text-right text-xs">${f.reserva ? f.reserva.toFixed(1).replace('.', ',') : '–'}</td></tr>`).join('');
             const secInv = invSecaoFechamento(caixa, 5, ym);
-            const sec5 = caixa(6, 'Resumo e fechamento', '', `<div class="space-y-1">${lin('Receitas (base)', tx.receitasMes)}${lin('Despesas do mês', totGasto)}${lin('Foi para patrimônio', tx.aportesPatrimonio)}${lin('Taxa de poupança', 0).replace(fmtMoeda(0), tx.taxaPct.toFixed(1).replace('.', ',') + '%')}${lin('Reserva de emergência', 0).replace(fmtMoeda(0), res.meses === null ? '–' : res.meses.toFixed(1).replace('.', ',') + ' meses')}</div>
+            const sec5 = caixa(6, 'Resumo e fechamento', '', `<div class="space-y-1">${lin('Receitas (base)', tx.receitasMes)}${lin('Despesas do mês', totGasto + totProvPago)}${lin('Foi para patrimônio', tx.aportesPatrimonio)}${lin('Taxa de poupança', 0).replace(fmtMoeda(0), tx.taxaPct.toFixed(1).replace('.', ',') + '%')}${lin('Reserva de emergência', 0).replace(fmtMoeda(0), res.meses === null ? '–' : res.meses.toFixed(1).replace('.', ',') + ' meses')}</div>
                 <div class="flex flex-wrap gap-2 pt-1"><button type="button" onclick="fecharMesAtual()" class="px-5 py-2.5 rounded-xl bg-terracota-500 hover:bg-terracota-600 text-white text-xs font-bold uppercase tracking-wider">${fechado ? 'Fechar de novo (atualizar)' : 'Fechar mês'}</button>${fechado ? '<button type="button" onclick="reabrirMesAtual()" class="px-5 py-2.5 rounded-xl border border-areia-200 text-xs font-bold uppercase tracking-wider text-areia-600">Reabrir</button>' : ''}</div>
                 ${hist ? `<div class="overflow-x-auto pt-2"><p class="text-[10px] font-bold uppercase tracking-wider text-areia-400 mb-1">Meses fechados</p><table class="w-full min-w-[420px]"><thead><tr class="text-[10px] font-bold uppercase tracking-wider text-areia-400"><th class="py-1 px-2 text-left">Mês</th><th class="py-1 px-2 text-right">Receitas</th><th class="py-1 px-2 text-right">Despesas</th><th class="py-1 px-2 text-right">Poupança</th><th class="py-1 px-2 text-right">Reserva</th></tr></thead><tbody>${hist}</tbody></table></div>` : ''}`);
 
@@ -6351,7 +6418,7 @@
             if (invAtivosAtivos().length && !invFotoDoMes(ym).length) msg += 'A foto dos investimentos não foi registrada. ';
             if (msg && !confirm(msg + 'Fechar o mês mesmo assim?')) return;
             const tx = calcularTaxaPatrimonioMes(mesIdx, ano), res = calcularReservaEmergencia();
-            let despesas = 0; const gm = gastosAgrupadosMesMacro[obterChaveMesOrcamento(mesIdx, ano)] || {}; Object.keys(gm).forEach(k => despesas += gm[k]);
+            let despesas = 0; const gm = gastosAgrupadosMesMacro[obterChaveMesOrcamento(mesIdx, ano)] || {}; Object.keys(gm).forEach(k => despesas += gm[k]); const gpm = gastosProvMesMacro[obterChaveMesOrcamento(mesIdx, ano)] || {}; Object.keys(gpm).forEach(k => despesas += gpm[k]);
             const gravarFechamento = () => provEnviar({ acao: 'fecharMes', mes: ym, receitas: provArred(tx.receitasMes), despesas: provArred(despesas), taxa: provArred(tx.taxaPct), reserva: res.meses === null ? 0 : provArred(res.meses) }, r => {
                 if (r && r.result === 'success') { carregarFechamentos(); sincronizarConfiguracoesPlanilha(); } else alert('Não consegui fechar o mês: ' + (r ? r.message : 'sem resposta'));
             });
@@ -6516,7 +6583,7 @@
                             </div>
                         </details>` : '';
 
-                    listaContainer.innerHTML += `<div class="p-3 bg-areia-50/70 rounded-xl border border-areia-200/60 space-y-2"><div class="flex justify-between items-center gap-2"><div class="flex items-center space-x-2 min-w-0"><span class="font-semibold text-xs text-areia-800 truncate">${escaparHtmlModal(cat)}</span>${chip}</div><div class="flex items-center space-x-1 bg-white px-2.5 py-1 rounded-lg border border-areia-200"><span class="text-[10px] font-semibold text-areia-400">R$</span><input type="text" inputmode="numeric" value="${valInputExibir}" placeholder="0" class="w-16 text-right font-display font-bold text-xs text-areia-900 outline-none bg-transparent" onchange="atualizarMetaEEnviarSheets(${argJs(cat)}, this.value)"></div></div>${linhaSobra}<div class="space-y-1"><div class="flex justify-between text-[10px] font-medium"><span class="text-areia-400">Realizado: <strong class="${st === 'estourou' ? 'text-terracota-600' : 'text-areia-800'}">${fmtMoedaInt(gVal)}</strong></span><span class="${st === 'estourou' ? 'text-terracota-600 font-bold' : 'text-areia-400'}">${ef.total > 0 ? pctReal.toFixed(0) + '%' : ''}</span></div><div class="w-full bg-areia-200/70 rounded-full h-1.5 overflow-hidden"><div class="h-1.5 rounded-full transition-all duration-300 ${corBarra}" style="width: ${Math.min(100, pctReal)}%"></div></div><p class="text-[10px] text-areia-400">${linhaRestante}</p></div><div class="flex justify-end items-center flex-wrap gap-1">${btnMedia}</div>${subsHtml}</div>`;
+                    listaContainer.innerHTML += `<div class="p-3 bg-areia-50/70 rounded-xl border border-areia-200/60 space-y-2"><div class="flex justify-between items-center gap-2"><div class="flex items-center space-x-2 min-w-0"><span class="font-semibold text-xs text-areia-800 truncate">${escaparHtmlModal(cat)}</span>${chip}</div><div class="flex items-center space-x-1 bg-white px-2.5 py-1 rounded-lg border border-areia-200"><span class="text-[10px] font-semibold text-areia-400">R$</span><input type="text" inputmode="numeric" value="${valInputExibir}" placeholder="0" class="w-16 text-right font-display font-bold text-xs text-areia-900 outline-none bg-transparent" onchange="atualizarMetaEEnviarSheets(${argJs(cat)}, this.value)"></div></div>${linhaSobra}${(() => { const gp = (gastosProvMesMacro[mesKey] || {})[cat] || 0; return gp > 0 ? `<p class="text-[10px] text-areia-400">+ ${fmtMoedaInt(gp)} pagos com provisões (fora deste orçamento)</p>` : ''; })()}<div class="space-y-1"><div class="flex justify-between text-[10px] font-medium"><span class="text-areia-400">Realizado: <strong class="${st === 'estourou' ? 'text-terracota-600' : 'text-areia-800'}">${fmtMoedaInt(gVal)}</strong></span><span class="${st === 'estourou' ? 'text-terracota-600 font-bold' : 'text-areia-400'}">${ef.total > 0 ? pctReal.toFixed(0) + '%' : ''}</span></div><div class="w-full bg-areia-200/70 rounded-full h-1.5 overflow-hidden"><div class="h-1.5 rounded-full transition-all duration-300 ${corBarra}" style="width: ${Math.min(100, pctReal)}%"></div></div><p class="text-[10px] text-areia-400">${linhaRestante}</p></div><div class="flex justify-end items-center flex-wrap gap-1">${btnMedia}</div>${subsHtml}</div>`;
                 });
             });
         }
