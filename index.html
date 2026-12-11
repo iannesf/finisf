@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v13.8</title>
+    <title>Finanças Ianne v13.10</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -161,7 +161,7 @@
         </nav>
 
         <div class="p-3 border-t border-areia-100 text-center">
-            <span class="text-[9px] font-mono text-areia-400">v13.8</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
+            <span class="text-[9px] font-mono text-areia-400">v13.10</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
         </div>
     </aside>
 
@@ -827,8 +827,8 @@
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2 self-start md:self-auto">
-                        <button type="button" onclick="baixarRelatorioCsv()" class="whitespace-nowrap px-3.5 py-2 rounded-full bg-white border border-areia-200 text-xs font-semibold text-areia-700 hover:bg-areia-100 transition flex items-center space-x-1"><span class="material-icons text-sm">download</span><span>CSV do mês</span></button>
-                        <button type="button" onclick="abrirRelatorioImpressao()" class="whitespace-nowrap px-3.5 py-2 rounded-full bg-terracota-500 text-white text-xs font-semibold hover:bg-terracota-600 transition flex items-center space-x-1"><span class="material-icons text-sm">picture_as_pdf</span><span>PDF do mês</span></button>
+                        <button type="button" onclick="baixarRelatorioCsv()" class="whitespace-nowrap px-3.5 py-2 rounded-full bg-white border border-areia-200 text-xs font-semibold text-areia-700 hover:bg-areia-100 transition flex items-center space-x-1"><span class="material-icons text-sm">download</span><span id="txtBtnCsvRel">CSV do mês</span></button>
+                        <button type="button" onclick="abrirRelatorioImpressao()" class="whitespace-nowrap px-3.5 py-2 rounded-full bg-terracota-500 text-white text-xs font-semibold hover:bg-terracota-600 transition flex items-center space-x-1"><span class="material-icons text-sm">picture_as_pdf</span><span id="txtBtnPdfRel">PDF do mês</span></button>
                         <select id="filtroStatusRelatorio" onchange="renderTelaRelatorios()" class="px-3.5 py-2 rounded-full bg-white border border-areia-200 text-xs font-semibold text-areia-700 outline-none">
                             <option value="TODOS">Efetuados + Pendentes</option>
                             <option value="Efetivado">Somente Efetuados</option>
@@ -1155,7 +1155,7 @@
             </button>
             </div>
             <div class="mt-5 pt-4 border-t border-areia-100 flex items-center justify-between text-[11px] text-areia-400">
-                <span class="font-mono">v13.8</span>
+                <span class="font-mono">v13.10</span>
                 <div class="flex items-center gap-4">
                     <button type="button" onclick="atualizarAppAgora()" class="font-semibold text-areia-500 hover:text-terracota-500 underline">Atualizar app</button>
                     <button type="button" onclick="fecharMenuMobile(); sairDesteAparelho()" class="font-semibold text-areia-500 hover:text-terracota-500 underline">Sair deste aparelho</button>
@@ -1260,7 +1260,7 @@
         // ==========================================
         // 📲 PWA: service worker + aviso de versão nova (v13.1)
         // ==========================================
-        const VERSAO_APP = '13.8';
+        const VERSAO_APP = '13.10';
         let ultimaChecagemVersao = Date.now();
         if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
             window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
@@ -2845,6 +2845,7 @@
         }
 
         function baixarRelatorioCsv() {
+            if (modoRelatorioAtual === 'ano') return baixarCsvAno();
             const lista = registrosDoMesRelatorio();
             if (lista.length === 0) { alert('Não há lançamentos neste mês para baixar.'); return; }
             const esc = v => { const s = String(v === null || v === undefined ? '' : v); return /[;"\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
@@ -2887,6 +2888,7 @@
         }
 
         function abrirRelatorioImpressao() {
+            if (modoRelatorioAtual === 'ano') return imprimirRelatorioAno();
             if (registrosDoMesRelatorio().length === 0) { alert('Não há lançamentos neste mês para o relatório.'); return; }
             const win = window.open('', '_blank');
             if (!win) { alert('O navegador bloqueou a janela. Libere pop-ups para este site e tente de novo.'); return; }
@@ -2905,6 +2907,8 @@
             if (viewPat) viewPat.classList.toggle('hidden', modoRelatorioAtual !== 'patrimonio');
             const viewAno = document.getElementById('viewAnoRel');
             if (viewAno) viewAno.classList.toggle('hidden', modoRelatorioAtual !== 'ano');
+            { const c = document.getElementById('txtBtnCsvRel'), pdf = document.getElementById('txtBtnPdfRel'); const ano = modoRelatorioAtual === 'ano';
+              if (c) c.textContent = ano ? 'CSV do ano' : 'CSV do mês'; if (pdf) pdf.textContent = ano ? 'PDF do ano' : 'PDF do mês'; }
             if (modoRelatorioAtual === 'ano') {
                 viewDonut.classList.add('hidden');
                 viewBarras.classList.add('hidden');
@@ -6845,7 +6849,7 @@
         }
 
         function invAplicarPacote(r) {
-            invDados = { ativos: r.ativos || [], cotacoes: r.cotacoes || {}, atualizadoEm: r.atualizadoEm || '', historico: r.historico || [] };
+            invDados = { ativos: r.ativos || [], cotacoes: r.cotacoes || {}, atualizadoEm: r.atualizadoEm || '', historico: r.historico || [], indices: r.indices || (invDados && invDados.indices) || { cdi: {}, ipca: {} } };
             try { localStorage.setItem('cache_investimentos', JSON.stringify(invDados)); } catch (e) {}
             if (r.config && typeof r.config === 'object') configApp = Object.assign({}, configApp, r.config);
         }
@@ -6996,7 +7000,7 @@
             const cards = `<div><h3 class="font-display text-sm font-bold text-areia-900 mb-3">Meus ativos (${linhas.length})</h3><div class="grid grid-cols-1 md:grid-cols-2 gap-4">${linhas.map(invCardAtivo).join('')}</div>
                 ${arquivados.length ? `<p class="text-[11px] text-areia-400 mt-3">Arquivados: ${arquivados.map(a => `<button type="button" onclick='abrirEditarAtivo(${JSON.stringify(a.ticker)})' class="underline hover:text-terracota-500">${escaparHtmlModal(a.ticker)}</button>`).join(', ')}</p>` : ''}</div>`;
 
-            raiz.innerHTML = resumo + distrib + cards + invHtmlEvolucao() + invHtmlGlossario();
+            raiz.innerHTML = resumo + distrib + cards + invHtmlComparativo() + invHtmlEvolucao() + invHtmlGlossario();
         }
 
         function invHtmlEvolucao() {
@@ -7030,6 +7034,8 @@
                 ${item('Proventos', 'Dinheiro que o ativo paga para quem tem cotas: dividendos e JCP (ações) e rendimentos mensais (FIIs). Caem no saldo da corretora.')}
                 ${item('Ação × FII × ETF', 'Ação é um pedaço de uma empresa. FII é um fundo que investe em imóveis e costuma pagar rendimento todo mês. ETF é um fundo que copia um índice (como o WRLD11, que segue ações do mundo todo).')}
                 ${item('Foto do mês', 'O registro do valor da carteira no fim de cada mês. É o que alimenta o histórico e o fechamento do mês.')}
+                ${item('CDI', 'A taxa que os bancos usam entre si, quase igual à Selic. É a régua da renda fixa: um CDB "100% do CDI" rende exatamente ela. Ganhar do CDI = suas ações renderam mais do que a renda fixa.')}
+                ${item('Inflação (IPCA)', 'Quanto os preços subiram. Se a carteira rende menos que a inflação, o dinheiro compra menos coisas do que antes, mesmo que o número tenha crescido.')}
             </div></details>`;
         }
 
@@ -7549,6 +7555,7 @@
             const grafico = `<svg viewBox="0 0 ${W} ${H}" class="w-full max-w-3xl h-auto" role="img" aria-label="Taxa de poupança por mês"><line x1="0" y1="${H - pb}" x2="${W}" y2="${H - pb}" stroke="#E8E2D9"></line><line x1="0" y1="${yMeta}" x2="${W}" y2="${yMeta}" stroke="#292524" stroke-dasharray="4 3"></line><text x="2" y="${yMeta - 4}" text-anchor="start" font-size="10" fill="#292524">meta ${String(meta).replace('.', ',')}%</text>${barras}</svg>`;
 
             const totRec = soma(recBase.slice(0, ultimoMes + 1)), totAp = soma(aportes.slice(0, ultimoMes + 1)), totDesp = soma(despMes);
+            relAnoUltimo = { ano, macros, ordem, recBase, aportes, despMes, taxas, meta, primeiroMes, ultimoMes, nMesesMedia, totRec, totAp, totDesp, taxaAno: totRec > 0 ? totAp / totRec * 100 : null, filtro: statusFiltro };
             const taxaAno = totRec > 0 ? totAp / totRec * 100 : null;
             const mesesBateu = taxas.filter(t => t !== null && t >= meta).length, mesesComDado = taxas.filter(t => t !== null).length;
             const card = (rot, val, sub, cor) => `<div class="bg-areia-50 rounded-xl p-3"><p class="text-[10px] font-bold uppercase tracking-wider text-areia-400">${rot}</p><p class="font-display text-base font-bold ${cor || 'text-areia-900'}">${val}</p>${sub ? `<p class="text-[10px] text-areia-500">${sub}</p>` : ''}</div>`;
@@ -7573,6 +7580,145 @@
             // no celular, a tabela já abre mostrando os meses mais recentes
             const sc = document.getElementById('relAnoTabelaScroll');
             if (sc && sc.scrollWidth > sc.clientWidth) sc.scrollLeft = sc.scrollWidth * Math.max(0, ultimoMes - 2) / 14;
+        }
+
+
+        let relAnoUltimo = null;
+        function relAnoPronto() {
+            if (!relAnoUltimo || relAnoUltimo.ano !== anoSelecionadoGlobal) renderRelatorioAno();
+            if (!relAnoUltimo || (!relAnoUltimo.totDesp && !relAnoUltimo.totRec)) { alert('Ainda não há lançamentos neste ano (ou os meses ainda estão carregando).'); return null; }
+            return relAnoUltimo;
+        }
+        function relAnoMedia(r, arr) { return arr.slice(r.primeiroMes, r.ultimoMes + 1).reduce((s, x) => s + x, 0) / r.nMesesMedia; }
+        function baixarCsvAno() {
+            const r = relAnoPronto(); if (!r) return;
+            const esc = v => { const s = String(v === null || v === undefined ? '' : v); return /[;"\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+            const num = v => (Number(v) || 0).toFixed(2).replace('.', ',');
+            const meses = NOMES_MESES_PT.map(n => n.slice(0, 3));
+            const soma = a => a.reduce((s, x) => s + x, 0);
+            const linhas = [['Categoria', 'Subcategoria', ...meses, 'Total', 'Média']];
+            r.ordem.forEach(M => {
+                linhas.push([M, '', ...r.macros[M].meses.map(num), num(soma(r.macros[M].meses)), num(relAnoMedia(r, r.macros[M].meses))]);
+                Object.keys(r.macros[M].micros).forEach(mi => { const a = r.macros[M].micros[mi]; linhas.push([M, mi, ...a.map(num), num(soma(a)), num(relAnoMedia(r, a))]); });
+            });
+            linhas.push(['TOTAL DE DESPESAS', '', ...r.despMes.map(num), num(r.totDesp), num(relAnoMedia(r, r.despMes))]);
+            linhas.push([]);
+            linhas.push(['Receita-base', '', ...r.recBase.map(num), num(r.totRec), '']);
+            linhas.push(['Guardado (patrimônio)', '', ...r.aportes.map(num), num(r.totAp), '']);
+            linhas.push(['Taxa de poupança %', '', ...r.taxas.map(t => t === null ? '' : num(t)), r.taxaAno === null ? '' : num(r.taxaAno), '']);
+            const csv = '﻿' + linhas.map(l => l.map(esc).join(';')).join('\r\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob); a.download = `relatorio-ano-${r.ano}.csv`;
+            document.body.appendChild(a); a.click();
+            setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+        }
+        function imprimirRelatorioAno() {
+            const r = relAnoPronto(); if (!r) return;
+            const f = v => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+            const n = v => Math.abs(v) < 0.5 ? '–' : Math.round(v).toLocaleString('pt-BR');
+            const meses = NOMES_MESES_PT.map(x => x.slice(0, 3));
+            const soma = a => a.reduce((s, x) => s + x, 0);
+            const e = escaparHtmlModal;
+            let linhas = '';
+            r.ordem.forEach(M => {
+                linhas += `<tr class="macro"><td>${e(M)}</td>${r.macros[M].meses.map(v => `<td>${n(v)}</td>`).join('')}<td class="t">${n(soma(r.macros[M].meses))}</td><td>${n(relAnoMedia(r, r.macros[M].meses))}</td></tr>`;
+                Object.keys(r.macros[M].micros).sort((a, b) => soma(r.macros[M].micros[b]) - soma(r.macros[M].micros[a])).forEach(mi => {
+                    const a = r.macros[M].micros[mi];
+                    linhas += `<tr class="micro"><td>${e(mi)}</td>${a.map(v => `<td>${n(v)}</td>`).join('')}<td class="t">${n(soma(a))}</td><td>${n(relAnoMedia(r, a))}</td></tr>`;
+                });
+            });
+            linhas += `<tr class="tot"><td>Total de despesas</td>${r.despMes.map(v => `<td>${n(v)}</td>`).join('')}<td class="t">${n(r.totDesp)}</td><td>${n(relAnoMedia(r, r.despMes))}</td></tr>`;
+            const linhaTaxa = `<tr><td>Receita-base</td>${r.recBase.map(v => `<td>${n(v)}</td>`).join('')}<td class="t">${n(r.totRec)}</td></tr>
+                <tr><td>Guardado</td>${r.aportes.map(v => `<td>${n(v)}</td>`).join('')}<td class="t">${n(r.totAp)}</td></tr>
+                <tr class="tot"><td>Taxa de poupança</td>${r.taxas.map(t => `<td>${t === null ? '–' : Math.round(t) + '%'}</td>`).join('')}<td class="t">${r.taxaAno === null ? '–' : Math.round(r.taxaAno) + '%'}</td></tr>`;
+            const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Relatório ${r.ano}</title><style>
+                @page { size: A4 landscape; margin: 12mm; } body { font-family: Arial, sans-serif; color: #292524; font-size: 10px; }
+                h1 { font-size: 18px; margin: 0 0 4px; } h2 { font-size: 12px; margin: 18px 0 6px; } p.sub { color: #78716C; margin: 0 0 12px; }
+                .cards { display: flex; gap: 10px; } .card { flex: 1; border: 1px solid #E8E2D9; border-radius: 8px; padding: 8px; } .card b { display: block; font-size: 14px; } .card span { color: #78716C; font-size: 9px; text-transform: uppercase; }
+                table { width: 100%; border-collapse: collapse; } th, td { padding: 3px 4px; text-align: right; border-bottom: 1px solid #F0ECE6; } th:first-child, td:first-child { text-align: left; }
+                th { font-size: 8px; text-transform: uppercase; color: #78716C; } tr.macro td { font-weight: bold; } tr.micro td:first-child { padding-left: 14px; color: #57534E; }
+                tr.tot td { font-weight: bold; background: #F7F4EF; } td.t { font-weight: bold; border-left: 1px solid #E8E2D9; }
+            </style></head><body>
+                <h1>Relatório do ano ${r.ano}</h1><p class="sub">${r.filtro === 'Efetivado' ? 'Somente lançamentos efetuados' : 'Efetuados + pendentes'} · média de ${r.nMesesMedia} ${r.nMesesMedia === 1 ? 'mês' : 'meses'} · gerado em ${new Date().toLocaleDateString('pt-BR')}</p>
+                <div class="cards"><div class="card"><span>Receita-base</span><b>${f(r.totRec)}</b></div><div class="card"><span>Despesas</span><b>${f(r.totDesp)}</b></div><div class="card"><span>Guardado</span><b>${f(r.totAp)}</b></div><div class="card"><span>Taxa de poupança (meta ${String(r.meta).replace('.', ',')}%)</span><b>${r.taxaAno === null ? '–' : Math.round(r.taxaAno) + '%'}</b></div></div>
+                <h2>Taxa de poupança mês a mês</h2><table><thead><tr><th></th>${meses.map(m => `<th>${m}</th>`).join('')}<th>Ano</th></tr></thead><tbody>${linhaTaxa}</tbody></table>
+                <h2>Despesas por categoria</h2><table><thead><tr><th>Categoria</th>${meses.map(m => `<th>${m}</th>`).join('')}<th>Total</th><th>Média</th></tr></thead><tbody>${linhas}</tbody></table>
+            </body></html>`;
+            const win = window.open('', '_blank');
+            if (!win) { alert('O navegador bloqueou a janela. Libere pop-ups para este site e tente de novo.'); return; }
+            win.document.open(); win.document.write(html); win.document.close(); win.focus();
+            setTimeout(() => { try { win.print(); } catch (e) {} }, 400);
+        }
+
+
+        // ==========================================
+        // 📊 CARTEIRA × CDI × INFLAÇÃO (v13.10)
+        // Rendimento de cada mês pelas fotos do mês, descontando o dinheiro novo (método de Dietz):
+        //   r = (valor final + proventos − valor inicial − aporte) ÷ (valor inicial + aporte/2)
+        // aporte do mês = variação do custo (quantidade × preço médio). "Se fosse CDI": mesmo dinheiro, nas mesmas datas, rendendo 100% do CDI.
+        // ==========================================
+        function invComparativo() {
+            const ind = invDados.indices || { cdi: {}, ipca: {} };
+            const meses = invMesesComFoto();
+            if (meses.length < 2) return { pronto: false, meses };
+            const res = meses.map(invResumoFoto);
+            const pontos = [{ mes: res[0].mes, carteira: res[0].total, cdi: res[0].total, ipca: res[0].total }];
+            let fCart = 1, fCdi = 1, fIpca = 1, provAcum = 0, faltando = [];
+            let sCdi = res[0].total, sIpca = res[0].total;
+            for (let k = 1; k < res.length; k++) {
+                const a = res[k - 1], b = res[k];
+                const aporte = b.investido - a.investido;
+                const base = a.total + aporte / 2;
+                const r = base > 0 ? (b.total + b.proventos - a.total - aporte) / base : 0;
+                const cdi = ind.cdi ? ind.cdi[b.mes] : undefined, ipca = ind.ipca ? ind.ipca[b.mes] : undefined;
+                if (cdi === undefined) faltando.push(b.mes);
+                fCart *= 1 + r;
+                fCdi *= 1 + (cdi || 0) / 100;
+                fIpca *= 1 + (ipca || 0) / 100;
+                sCdi = sCdi * (1 + (cdi || 0) / 100) + aporte;
+                sIpca = sIpca * (1 + (ipca || 0) / 100) + aporte;
+                provAcum += b.proventos;
+                pontos.push({ mes: b.mes, carteira: provArred(b.total + provAcum), cdi: provArred(sCdi), ipca: provArred(sIpca) });
+            }
+            return { pronto: true, meses, pontos, retCart: (fCart - 1) * 100, retCdi: (fCdi - 1) * 100, retIpca: (fIpca - 1) * 100, faltando, desde: res[0].mes, ate: res[res.length - 1].mes };
+        }
+        function invGraficoComparativo(pts) {
+            const W = 640, H = 200, pl = 28, pr = 28, pt = 16, pb = 26;
+            const vals = pts.flatMap(p => [p.carteira, p.cdi, p.ipca]);
+            let min = Math.min(...vals), max = Math.max(...vals); const folga = (max - min) * 0.1 || max * 0.05 || 1; min -= folga; max += folga;
+            const x = i => pts.length === 1 ? W / 2 : pl + (W - pl - pr) * i / (pts.length - 1);
+            const y = v => pt + (H - pt - pb) * (1 - (v - min) / (max - min));
+            const linha = (campo, cor, tracejado, largura) => `<polyline points="${pts.map((p, i) => x(i) + ',' + y(p[campo])).join(' ')}" fill="none" stroke="${cor}" stroke-width="${largura}" ${tracejado ? 'stroke-dasharray="5 4"' : ''} stroke-linejoin="round"></polyline>`;
+            const passo = Math.max(1, Math.ceil(pts.length / 8));
+            const rotulos = pts.map((p, i) => (i % passo === 0 || i === pts.length - 1) ? `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#78716C">${provRotuloMes(p.mes)}</text>` : '').join('');
+            const ult = pts[pts.length - 1];
+            const bolas = [['carteira', '#C2593F'], ['cdi', '#4A725B'], ['ipca', '#A89F91']].map(([c, cor]) => `<circle cx="${x(pts.length - 1)}" cy="${y(ult[c])}" r="3.5" fill="${cor}"></circle>`).join('');
+            return `<svg viewBox="0 0 ${W} ${H}" class="w-full max-w-3xl h-auto" role="img" aria-label="Carteira comparada com CDI e inflação"><line x1="${pl}" y1="${H - pb}" x2="${W - pr}" y2="${H - pb}" stroke="#E8E2D9"></line>${linha('ipca', '#A89F91', true, 1.5)}${linha('cdi', '#4A725B', true, 2)}${linha('carteira', '#C2593F', false, 2.5)}${bolas}${rotulos}</svg>`;
+        }
+        function invHtmlComparativo() {
+            const c = invComparativo();
+            const titulo = '<h3 class="font-display text-sm font-bold text-areia-900">Comparado com o CDI e a inflação</h3>';
+            if (!c.pronto) {
+                return `<div class="bg-white p-5 md:p-6 rounded-2xl border border-areia-200/80 space-y-2">${titulo}
+                    <p class="text-xs text-areia-500">O comparativo começa quando houver <strong>duas fotos do mês</strong> (por exemplo, dezembro e janeiro). ${c.meses.length === 1 ? 'Você já tem a primeira: ' + provRotuloMes(c.meses[0]) + '.' : 'Registre a primeira no fim deste mês.'}</p>
+                    <p class="text-[11px] text-areia-400">Ele vai mostrar se a carteira rendeu mais que um CDB a 100% do CDI e se cresceu acima da inflação, já descontando o dinheiro novo que você colocou.</p></div>`;
+            }
+            const frase = (ret, ref, nome) => {
+                const d = ret - ref;
+                return `<span class="${d >= 0 ? 'text-oliva-700' : 'text-terracota-600'} font-semibold">${d >= 0 ? 'acima' : 'abaixo'} ${nome === 'CDI' ? 'do CDI' : 'da inflação'}</span> (${invFmtPct(d)} de diferença)`;
+            };
+            const ult = c.pontos[c.pontos.length - 1];
+            const mini = (rot, ret, cor, valor) => `<div class="rounded-xl p-3 bg-areia-50"><p class="text-[10px] font-bold uppercase tracking-wider" style="color:${cor}">${rot}</p><p class="font-display text-lg font-bold text-areia-900">${invFmtPct(ret)}</p><p class="text-[10px] text-areia-500">${fmtMoeda(valor)} hoje</p></div>`;
+            return `<div class="bg-white p-5 md:p-6 rounded-2xl border border-areia-200/80 space-y-4">
+                <div>${titulo}<p class="text-[11px] text-areia-400">De ${provRotuloMes(c.desde)} a ${provRotuloMes(c.ate)}, pelas fotos do mês</p></div>
+                <div class="grid grid-cols-3 gap-2">${mini('Sua carteira', c.retCart, '#C2593F', ult.carteira)}${mini('Se fosse CDI', c.retCdi, '#4A725B', ult.cdi)}${mini('Inflação', c.retIpca, '#78716C', ult.ipca)}</div>
+                <p class="text-xs text-areia-700">Sua carteira está ${frase(c.retCart, c.retCdi, 'CDI')} e ${frase(c.retCart, c.retIpca, 'IPCA')}.</p>
+                ${invGraficoComparativo(c.pontos)}
+                <div class="flex flex-wrap gap-4 text-[10px] text-areia-500"><span class="inline-flex items-center gap-1"><span class="w-4 border-t-2 border-terracota-500"></span>Sua carteira (com proventos)</span><span class="inline-flex items-center gap-1"><span class="w-4 border-t-2 border-dashed border-oliva-600"></span>O mesmo dinheiro a 100% do CDI</span><span class="inline-flex items-center gap-1"><span class="w-4 border-t-2 border-dashed border-areia-400"></span>Corrigido só pela inflação</span></div>
+                ${c.faltando.length ? `<p class="text-[10px] text-ocre-600">O Banco Central ainda não publicou o CDI de ${c.faltando.map(provRotuloMes).join(', ')}; esse mês ficou com 0% por enquanto.</p>` : ''}
+                <p class="text-[10px] text-areia-400">Ações sobem e descem bastante no curto prazo: o que importa é a tendência ao longo de vários meses. CDI e IPCA vêm do Banco Central${(invDados.indices && invDados.indices.atualizadoEm) ? ' (consultados em ' + escaparHtmlModal(invDados.indices.atualizadoEm) + ')' : ''}.</p>
+            </div>`;
         }
 
     </script>
