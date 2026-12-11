@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v13.6</title>
+    <title>Finanças Ianne v13.7</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -161,7 +161,7 @@
         </nav>
 
         <div class="p-3 border-t border-areia-100 text-center">
-            <span class="text-[9px] font-mono text-areia-400">v13.6</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
+            <span class="text-[9px] font-mono text-areia-400">v13.7</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
         </div>
     </aside>
 
@@ -1006,10 +1006,10 @@
             <!-- ========================================== -->
             <!-- PÁGINA INVESTIMENTOS (v13.1)               -->
             <!-- ========================================== -->
-            <!-- PÁGINA METAS (v13.6) -->
+            <!-- PÁGINA METAS (v13.7) -->
             <section id="pagMetas" class="hidden space-y-5">
                 <div class="bg-areia-800 p-5 md:p-6 rounded-2xl text-areia-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div><p class="font-display text-base font-bold">Suas metas</p><p class="text-xs text-areia-300">Quanto falta, quanto guardar por mês e quando você chega no ritmo atual.</p></div>
+                    <div><p class="font-display text-base font-bold">Suas metas</p><p class="text-xs text-areia-300">Seu plano de aportes mês a mês, quanto você guardou de verdade e onde vai chegar.</p></div>
                     <button type="button" onclick="abrirEditarMetaLongo('')" class="px-4 py-2 rounded-xl bg-terracota-500 hover:bg-terracota-600 text-white text-[11px] font-bold uppercase tracking-wider self-start sm:self-auto">+ Nova meta</button>
                 </div>
                 <div id="metasConteudo"></div>
@@ -1149,7 +1149,7 @@
             </button>
             </div>
             <div class="mt-5 pt-4 border-t border-areia-100 flex items-center justify-between text-[11px] text-areia-400">
-                <span class="font-mono">v13.6</span>
+                <span class="font-mono">v13.7</span>
                 <div class="flex items-center gap-4">
                     <button type="button" onclick="atualizarAppAgora()" class="font-semibold text-areia-500 hover:text-terracota-500 underline">Atualizar app</button>
                     <button type="button" onclick="fecharMenuMobile(); sairDesteAparelho()" class="font-semibold text-areia-500 hover:text-terracota-500 underline">Sair deste aparelho</button>
@@ -1254,7 +1254,7 @@
         // ==========================================
         // 📲 PWA: service worker + aviso de versão nova (v13.1)
         // ==========================================
-        const VERSAO_APP = '13.6';
+        const VERSAO_APP = '13.7';
         let ultimaChecagemVersao = Date.now();
         if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
             window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
@@ -7170,164 +7170,249 @@
 
 
         // ==========================================
-        // 🎯 METAS DE LONGO PRAZO (v13.6)
-        // Cada meta é ligada a uma conta (Casa, Aposentadoria, Europa 2027...). A reserva de emergência entra sozinha.
+        // 🎯 METAS (v13.7): várias contas por meta, plano de aportes mês a mês, planejado × realizado
         // ==========================================
-        let metasLongo = (() => { try { return JSON.parse(localStorage.getItem('cache_metas_longo') || '[]') || []; } catch (e) { return []; } })();
+        let metasLongo = (() => { try { const l = JSON.parse(localStorage.getItem('cache_metas_longo') || '[]'); return Array.isArray(l) ? l.filter(m => m && m.id) : []; } catch (e) { return []; } })();
         function metasAplicar(lista) {
             if (!Array.isArray(lista)) return;
             metasLongo = lista;
             try { localStorage.setItem('cache_metas_longo', JSON.stringify(metasLongo)); } catch (e) {}
             if (invPaginaVisivel('pagMetas')) renderTelaMetas();
         }
+        const metasAbertas = new Set();
         function metasYmAtual() { const h = new Date(); return h.getFullYear() * 12 + h.getMonth(); }
-        function metasYmDeTexto(ym) { const m = /^(\d{4})-(\d{2})$/.exec(String(ym || '')); return m ? parseInt(m[1], 10) * 12 + parseInt(m[2], 10) - 1 : null; }
-        function metasRotulo(ymNum) { const a = Math.floor(ymNum / 12), m = ymNum % 12; return NOMES_MESES_PT[m].slice(0, 3) + '/' + String(a).slice(2); }
+        function metasYmNum(txt) { const m = /^(\d{4})-(\d{2})$/.exec(String(txt || '')); return m ? parseInt(m[1], 10) * 12 + parseInt(m[2], 10) - 1 : null; }
+        function metasYmTxt(n) { return Math.floor(n / 12) + '-' + String(n % 12 + 1).padStart(2, '0'); }
+        function metasRotulo(n) { return NOMES_MESES_PT[n % 12].slice(0, 3) + '/' + String(Math.floor(n / 12)).slice(2); }
 
-        // Quanto entrou (líquido) na conta por mês, só por transferências: média dos últimos 6 meses fechados
-        function metasRitmoConta(nomes, meses) {
-            const n = meses || 6, atual = metasYmAtual();
-            const conj = new Set(nomes);
-            let soma = 0, temDado = false, primeiro = atual;
-            const regs = obterTodosRegistrosUnificados();
-            regs.forEach(i => { const d = parseDataBr(i.dataGasto); if (d && i.status !== 'Pendente') primeiro = Math.min(primeiro, d.getFullYear() * 12 + d.getMonth()); });
-            const nEf = Math.max(1, Math.min(n, atual - primeiro)); // só os meses que existem no histórico
-            regs.forEach(i => {
+        function metaInicio(m) { const i = metasYmNum(m.inicio); return i !== null ? i : metasYmAtual(); }
+        function metaPrazo(m) { return metasYmNum(m.prazo); }
+        function metaPlanoMes(m, n) { const v = (m.planos || {})[metasYmTxt(n)]; return v !== undefined && v !== null && v !== '' ? (parseFloat(v) || 0) : (parseFloat(m.aportePadrao) || 0); }
+        function metaSaldoAtual(m) { return provArred((m.contas || []).reduce((s, c) => s + (saldosVivosContas[c] || 0), 0)); }
+
+        // Guardado no mês = transferências que ENTRARAM nas contas da meta vindas de fora dela, menos as que saíram
+        function metaGuardadoPorMes(m) {
+            const conj = new Set(m.contas || []), mapa = {};
+            if (!conj.size) return mapa;
+            obterTodosRegistrosUnificados().forEach(i => {
                 if (i.tipo !== 'Transferência' || i.status === 'Pendente') return;
-                const d = parseDataBr(i.dataGasto); if (!d) return;
-                const ym = d.getFullYear() * 12 + d.getMonth();
-                if (ym >= atual || ym < atual - nEf) return;
-                const v = parseFloat(i.valor) || 0; if (!v) return;
                 const entra = conj.has(i.contaDestino), sai = conj.has(i.conta);
-                if (entra && !sai) { soma += v; temDado = true; } else if (sai && !entra) { soma -= v; temDado = true; }
+                if (entra === sai) return;
+                const d = parseDataBr(i.dataGasto); if (!d) return;
+                const n = d.getFullYear() * 12 + d.getMonth();
+                mapa[n] = (mapa[n] || 0) + (entra ? 1 : -1) * (parseFloat(i.valor) || 0);
             });
-            return { media: provArred(soma / nEf), temDado, meses: nEf };
+            return mapa;
         }
-        function metasTaxaMensal(taxaAno) { return taxaAno > 0 ? Math.pow(1 + taxaAno / 100, 1 / 12) - 1 : 0; }
-        // Aporte mensal para chegar em "alvo" em "n" meses, partindo de "pv"
-        function metasAporteNecessario(pv, alvo, n, r) {
-            if (n <= 0) return null;
-            if (r <= 0) return Math.max(0, (alvo - pv) / n);
-            const f = Math.pow(1 + r, n);
-            return Math.max(0, (alvo - pv * f) * r / (f - 1));
+        // Saldo real no fim de um mês fechado: soma da conferência do Fechamento (quando todas as contas foram conferidas)
+        function metaSaldoRealFimMes(m, n) {
+            if (n === metasYmAtual()) return metaSaldoAtual(m);
+            const ym = metasYmTxt(n), conc = (typeof fechDados !== 'undefined' && fechDados.conciliacoes) || [];
+            let soma = 0;
+            for (const c of (m.contas || [])) { const x = conc.find(k => k.mes === ym && k.conta === c); if (!x) return null; soma += x.saldoBanco; }
+            return (m.contas || []).length ? provArred(soma) : null;
         }
-        // Em quantos meses chega no ritmo atual (até 50 anos)
-        function metasMesesAteChegar(pv, alvo, aporte, r) {
-            if (pv >= alvo) return 0;
-            let v = pv;
-            for (let k = 1; k <= 600; k++) { v = v * (1 + r) + aporte; if (v >= alvo) return k; }
-            return null;
-        }
-        function metasCalcular(nomes, alvo, prazoYm, taxaAno) {
-            const saldo = provArred(nomes.reduce((s, n) => s + (saldosVivosContas[n] || 0), 0));
-            const r = metasTaxaMensal(taxaAno || 0);
-            const atual = metasYmAtual();
-            const mesesRest = prazoYm !== null ? prazoYm - atual + 1 : null; // conta o mês atual
-            const precisa = mesesRest !== null ? metasAporteNecessario(saldo, alvo, mesesRest, r) : null;
-            const ritmo = metasRitmoConta(nomes);
-            const chegaEm = metasMesesAteChegar(saldo, alvo, Math.max(0, ritmo.media), r);
-            const pct = alvo > 0 ? Math.min(100, saldo / alvo * 100) : 0;
-            let status = 'semprazo';
-            if (saldo >= alvo) status = 'atingida';
-            else if (mesesRest !== null && mesesRest <= 0) status = 'vencida';
-            else if (precisa !== null) status = ritmo.media >= precisa * 0.95 ? 'nocaminho' : (ritmo.media >= precisa * 0.6 ? 'atencao' : 'atrasada');
-            return { saldo, alvo, pct, mesesRest, precisa, ritmo, chegaEm, status, r };
+        function metaCalcular(m) {
+            const atual = metasYmAtual(), ini = metaInicio(m), fim = metaPrazo(m);
+            const r = (parseFloat(m.taxa) || 0) / 100;
+            const guardados = metaGuardadoPorMes(m);
+            const saldo = metaSaldoAtual(m);
+            const meses = [];
+            let prev = parseFloat(m.saldoInicial) || 0;
+            if (fim !== null) for (let n = ini; n <= fim && meses.length < 240; n++) {
+                const plano = metaPlanoMes(m, n);
+                prev = prev * (1 + r) + plano;
+                meses.push({ n, plano, previsto: provArred(prev), guardado: n <= atual ? provArred(guardados[n] || 0) : null, real: n <= atual ? metaSaldoRealFimMes(m, n) : null });
+            }
+            const previstoFinal = meses.length ? meses[meses.length - 1].previsto : null;
+            // projeção a partir do saldo de hoje + o que falta guardar no plano
+            let proj = null;
+            if (fim !== null) {
+                if (ini > atual) proj = previstoFinal;
+                else if (fim >= atual) {
+                    proj = saldo + Math.max(0, metaPlanoMes(m, atual) - (guardados[atual] || 0));
+                    for (let n = atual + 1; n <= fim; n++) proj = proj * (1 + r) + metaPlanoMes(m, n);
+                    proj = provArred(proj);
+                } else proj = saldo;
+            }
+            const mesAtual = meses.find(x => x.n === atual) || null;
+            const restantes = fim !== null ? fim - atual + 1 : null;
+            let precisa = null;
+            if (restantes !== null && restantes > 0 && ini <= atual) {
+                const falta = m.alvo - saldo;
+                if (falta > 0) { if (r > 0) { const f = Math.pow(1 + r, restantes); precisa = Math.max(0, (m.alvo - saldo * f) * r / (f - 1)); } else precisa = falta / restantes; }
+            }
+            let status;
+            if (saldo >= m.alvo) status = 'atingida';
+            else if (ini > atual) status = 'futura';
+            else if (fim !== null && fim < atual) status = 'vencida';
+            else if (proj === null) status = 'semprazo';
+            else status = proj >= m.alvo ? 'nocaminho' : (proj >= m.alvo * 0.9 ? 'atencao' : 'atrasada');
+            return { saldo, meses, previstoFinal, proj, mesAtual, precisa, status, pct: m.alvo > 0 ? Math.min(100, saldo / m.alvo * 100) : 0 };
         }
         const METAS_CHIP = {
             atingida: ['Atingida 🎉', 'bg-oliva-100 text-oliva-700'], nocaminho: ['No caminho', 'bg-oliva-100 text-oliva-700'],
-            atencao: ['Atenção', 'bg-ocre-100 text-ocre-600'], atrasada: ['Abaixo do ritmo', 'bg-terracota-100 text-terracota-700'],
-            vencida: ['Prazo passou', 'bg-terracota-100 text-terracota-700'], semprazo: ['Sem prazo', 'bg-areia-100 text-areia-600']
+            atencao: ['Quase lá', 'bg-ocre-100 text-ocre-600'], atrasada: ['Abaixo da meta', 'bg-terracota-100 text-terracota-700'],
+            vencida: ['Prazo passou', 'bg-terracota-100 text-terracota-700'], futura: ['Ainda não começou', 'bg-areia-100 text-areia-600'], semprazo: ['Sem prazo', 'bg-areia-100 text-areia-600']
         };
+        const metasSinal = v => (v < 0 ? '−' : '+') + fmtMoeda(Math.abs(v));
 
-        function metasCard(titulo, sub, c, prazoYm, acao) {
-            const chip = METAS_CHIP[c.status];
-            const linha = (rot, val, cls) => `<div class="flex justify-between gap-3 text-xs"><span class="text-areia-500">${rot}</span><span class="font-semibold text-right ${cls || 'text-areia-800'}">${val}</span></div>`;
-            const chegada = c.chegaEm === null ? 'não chega no ritmo atual' : (c.chegaEm === 0 ? 'já chegou' : metasRotulo(metasYmAtual() + c.chegaEm - 1) + ` (${c.chegaEm} ${c.chegaEm === 1 ? 'mês' : 'meses'})`);
-            let linhas = linha('Guardado', fmtMoeda(c.saldo)) + linha('Meta', fmtMoeda(c.alvo)) + linha('Falta', fmtMoeda(Math.max(0, c.alvo - c.saldo)));
-            if (prazoYm !== null && c.status !== 'atingida') {
-                linhas += linha('Prazo', metasRotulo(prazoYm) + (c.mesesRest > 0 ? ` · ${c.mesesRest} ${c.mesesRest === 1 ? 'mês' : 'meses'}` : ''));
-                if (c.precisa !== null) linhas += linha('Precisa guardar por mês', fmtMoeda(c.precisa), 'text-areia-900');
+        function metaCardHtml(m) {
+            const c = metaCalcular(m), chip = METAS_CHIP[c.status], idJs = JSON.stringify(m.id);
+            const atual = metasYmAtual(), fim = metaPrazo(m);
+            const marcador = c.mesAtual && m.alvo > 0 ? Math.min(100, c.mesAtual.previsto / m.alvo * 100) : null;
+            const corBarra = c.status === 'atrasada' || c.status === 'vencida' ? 'bg-terracota-500' : (c.status === 'atencao' ? 'bg-ocre-500' : 'bg-oliva-600');
+            let blocos = '';
+            if (c.mesAtual) {
+                const g = c.mesAtual.guardado || 0, p = c.mesAtual.plano, pctM = p > 0 ? Math.min(100, Math.max(0, g / p * 100)) : (g > 0 ? 100 : 0);
+                blocos += `<div class="bg-areia-50 rounded-xl p-3 space-y-1.5"><div class="flex justify-between text-xs"><span class="font-semibold text-areia-700">Este mês (${metasRotulo(atual)})</span><span class="text-areia-600">guardou <strong class="text-areia-900">${fmtMoeda(g)}</strong> de ${fmtMoeda(p)}</span></div>
+                    <div class="h-1.5 rounded-full bg-areia-200 overflow-hidden"><div class="h-1.5 rounded-full ${pctM >= 100 ? 'bg-oliva-600' : 'bg-ocre-500'}" style="width:${pctM.toFixed(1)}%"></div></div>
+                    <p class="text-[10px] text-areia-500">Pelo plano, no fim do mês: ${fmtMoeda(c.mesAtual.previsto)}</p></div>`;
             }
-            if (c.status !== 'atingida') {
-                linhas += linha(`Seu ritmo (média ${c.ritmo.meses || 6} ${(c.ritmo.meses || 6) === 1 ? 'mês' : 'meses'})`, c.ritmo.temDado ? fmtMoeda(c.ritmo.media) + '/mês' : 'sem histórico ainda', c.ritmo.media < 0 ? 'text-terracota-600' : '');
-                if (c.ritmo.temDado) linhas += linha('Nesse ritmo, chega em', chegada);
+            if (c.status === 'futura') blocos += `<p class="text-xs text-areia-600">Começa em <strong>${metasRotulo(metaInicio(m))}</strong>. Pelo plano, chega em <strong>${fmtMoeda(c.previstoFinal || 0)}</strong> em ${fim !== null ? metasRotulo(fim) : '—'}.</p>`;
+            else if (c.proj !== null && c.status !== 'atingida') {
+                const dif = provArred(c.proj - m.alvo);
+                blocos += `<div class="flex justify-between gap-3 text-xs"><span class="text-areia-500">Seguindo o plano, em ${metasRotulo(fim)} você terá</span><span class="font-semibold text-right">${fmtMoeda(c.proj)} <span class="${dif >= 0 ? 'text-oliva-700' : 'text-terracota-600'}">(${dif >= 0 ? 'sobra ' : 'falta '}${fmtMoeda(Math.abs(dif))})</span></span></div>`;
             }
+            if (c.precisa !== null && c.status !== 'nocaminho' && c.status !== 'atingida') blocos += `<div class="flex items-center justify-between gap-2 text-xs"><span class="text-areia-500">Para bater a meta, guarde por mês</span><button type="button" onclick='metaUsarAporte(${idJs}, ${Math.ceil(c.precisa)})' class="font-semibold text-terracota-600 hover:text-terracota-500 underline" title="Usar este valor no plano dos próximos meses">${fmtMoeda(Math.ceil(c.precisa))}</button></div>`;
+
+            // mês a mês
+            let detalhe = '';
+            if (c.meses.length) {
+                const linhas = c.meses.map(x => {
+                    const passado = x.n < atual, atualM = x.n === atual;
+                    const g = x.guardado, cls = g === null ? '' : (g >= x.plano - 0.5 ? 'text-oliva-700' : 'text-terracota-600');
+                    return `<tr class="border-t border-areia-100 ${atualM ? 'bg-areia-50' : ''}"><td class="py-1.5 pr-2 text-[11px] font-semibold whitespace-nowrap">${metasRotulo(x.n)}</td>
+                        <td class="py-1.5 px-1"><input inputmode="decimal" value="${valoresOcultos ? '•••' : Math.round(x.plano)}" ${valoresOcultos ? 'disabled' : ''} onchange='metaMudarPlano(${idJs}, "${metasYmTxt(x.n)}", this.value)' class="w-20 p-1 border border-areia-200 rounded-md text-[11px] text-right"></td>
+                        <td class="py-1.5 px-1 text-right text-[11px] ${cls}">${g === null ? '' : fmtMoeda(g)}</td>
+                        <td class="py-1.5 px-1 text-right text-[11px] text-areia-600">${fmtMoeda(x.previsto)}</td>
+                        <td class="py-1.5 pl-1 text-right text-[11px] font-semibold">${x.real === null ? (passado ? '<span class="text-areia-300" title="Sem conferência no Fechamento desse mês">—</span>' : '') : fmtMoeda(x.real)}</td></tr>`;
+                }).join('');
+                detalhe = `<details ${metasAbertas.has(m.id) ? 'open' : ''} ontoggle='metaToggle(${idJs}, this.open)'><summary class="text-xs font-semibold text-terracota-500 cursor-pointer">Ver mês a mês</summary>
+                    <div class="overflow-x-auto mt-2"><table class="w-full min-w-[380px]"><thead><tr class="text-[9px] font-bold uppercase tracking-wider text-areia-400"><th class="text-left py-1">Mês</th><th class="text-left px-1">Aporte planejado</th><th class="text-right px-1">Guardou</th><th class="text-right px-1">Previsto</th><th class="text-right">Saldo real</th></tr></thead><tbody>${linhas}</tbody></table></div>
+                    <p class="text-[10px] text-areia-400 mt-1">Mude o aporte de qualquer mês direto na tabela. "Previsto" é a simulação com ${String(m.taxa || 0).replace('.', ',')}% ao mês. "Saldo real" vem da conferência do Fechamento do Mês.</p></details>`;
+            }
+            const contasTxt = (m.contas || []).length ? m.contas.map(escaparHtmlModal).join(' + ') : 'sem conta ainda';
             return `<div class="bg-white p-5 rounded-2xl border border-areia-200/80 space-y-3">
                 <div class="flex items-start justify-between gap-2">
-                    <div class="min-w-0"><p class="font-display text-sm font-bold text-areia-900 truncate">${escaparHtmlModal(titulo)}</p><p class="text-[11px] text-areia-400 truncate">${sub}</p></div>
-                    <div class="flex items-center gap-1 shrink-0"><span class="text-[9px] font-bold uppercase px-2 py-0.5 rounded-full ${chip[1]}">${chip[0]}</span>${acao || ''}</div>
+                    <div class="min-w-0"><p class="font-display text-sm font-bold text-areia-900">${escaparHtmlModal(m.nome)}</p><p class="text-[11px] text-areia-400">${contasTxt}${fim !== null ? ' · até ' + metasRotulo(fim) : ''}${m.obs ? ' · ' + escaparHtmlModal(m.obs) : ''}</p></div>
+                    <div class="flex items-center gap-1 shrink-0"><span class="text-[9px] font-bold uppercase px-2 py-0.5 rounded-full ${chip[1]}">${chip[0]}</span><button type="button" onclick='abrirEditarMetaLongo(${idJs})' title="Editar" class="material-icons text-areia-300 hover:text-terracota-500 text-lg">edit</button></div>
                 </div>
-                <div><div class="flex justify-between text-[10px] text-areia-500 mb-1"><span>${c.pct.toFixed(0)}%</span><span>${fmtMoedaInt(c.alvo)}</span></div>
-                <div class="h-2 rounded-full bg-areia-100 overflow-hidden"><div class="h-2 rounded-full ${c.status === 'atrasada' || c.status === 'vencida' ? 'bg-terracota-500' : (c.status === 'atencao' ? 'bg-ocre-500' : 'bg-oliva-600')}" style="width:${c.pct.toFixed(1)}%"></div></div></div>
-                <div class="space-y-1.5">${linhas}</div>
+                <div><div class="flex justify-between items-end text-xs mb-1"><span><strong class="font-display text-base text-areia-900">${fmtMoeda(c.saldo)}</strong> <span class="text-areia-400">de ${fmtMoeda(m.alvo)}</span></span><span class="text-areia-500 font-semibold">${c.pct.toFixed(0)}%</span></div>
+                <div class="relative h-2.5 rounded-full bg-areia-100"><div class="h-2.5 rounded-full ${corBarra}" style="width:${c.pct.toFixed(1)}%"></div>${marcador !== null ? `<div class="absolute -top-1 w-0.5 h-[18px] bg-areia-800" style="left:${marcador.toFixed(1)}%" title="Onde o plano diz que você estará no fim deste mês"></div>` : ''}</div>
+</div>
+                ${blocos}${detalhe}
             </div>`;
         }
-
+        function metaReservaHtml() {
+            const res = calcularReservaEmergencia();
+            if (!(res.custo && res.custo.media > 0 && res.contas.length)) return '';
+            const mesesMeta = cfgNum('META_RESERVA_MESES'), alvo = provArred(res.custo.media * mesesMeta);
+            const pct = alvo > 0 ? Math.min(100, res.saldo / alvo * 100) : 0;
+            const ok = res.saldo >= alvo;
+            return `<div class="bg-white p-5 rounded-2xl border border-areia-200/80 space-y-3">
+                <div class="flex items-start justify-between gap-2"><div class="min-w-0"><p class="font-display text-sm font-bold text-areia-900">Reserva de emergência</p><p class="text-[11px] text-areia-400">${res.contas.map(escaparHtmlModal).join(' + ')} · ${mesesMeta} meses de custo de vida (${fmtMoedaInt(res.custo.media)}/mês)</p></div>
+                <div class="flex items-center gap-1 shrink-0"><span class="text-[9px] font-bold uppercase px-2 py-0.5 rounded-full ${ok ? 'bg-oliva-100 text-oliva-700' : 'bg-ocre-100 text-ocre-600'}">${(res.meses || 0).toFixed(1).replace('.', ',')} meses</span><button type="button" onclick="abrirConfigMetas()" title="Ajustar" class="material-icons text-areia-300 hover:text-terracota-500 text-lg">tune</button></div></div>
+                <div><div class="flex justify-between items-end text-xs mb-1"><span><strong class="font-display text-base text-areia-900">${fmtMoeda(res.saldo)}</strong> <span class="text-areia-400">de ${fmtMoeda(alvo)}</span></span><span class="text-areia-500 font-semibold">${pct.toFixed(0)}%</span></div>
+                <div class="h-2.5 rounded-full bg-areia-100"><div class="h-2.5 rounded-full ${ok ? 'bg-oliva-600' : 'bg-ocre-500'}" style="width:${pct.toFixed(1)}%"></div></div></div>
+                <p class="text-[11px] text-areia-500">${ok ? 'Reserva completa.' : 'Faltam ' + fmtMoeda(alvo - res.saldo) + '.'} O alvo acompanha o seu custo de vida (média dos últimos meses).</p></div>`;
+        }
         function renderTelaMetas() {
             const raiz = document.getElementById('metasConteudo'); if (!raiz) return;
-            let html = '';
-            // reserva de emergência (automática)
-            const res = calcularReservaEmergencia();
-            const mesesMeta = cfgNum('META_RESERVA_MESES');
-            if (res.custo && res.custo.media > 0 && res.contas.length) {
-                const alvoRes = provArred(res.custo.media * mesesMeta);
-                const c = metasCalcular(res.contas, alvoRes, null, 0);
-                html += metasCard('Reserva de emergência', `${mesesMeta} meses de custo de vida (${fmtMoedaInt(res.custo.media)}/mês) · ${res.contas.map(escaparHtmlModal).join(' + ')} · hoje cobre ${(res.meses || 0).toFixed(1).replace('.', ',')} meses`, c, null,
-                    `<button type="button" onclick="abrirConfigMetas()" title="Ajustar meses da reserva" class="material-icons text-areia-300 hover:text-terracota-500 text-lg">tune</button>`);
-            }
-            const contasValidas = new Set((bancoContas || []).map(c => c.nome));
-            metasLongo.filter(m => contasValidas.has(m.conta)).forEach(m => {
-                const prazoYm = metasYmDeTexto(m.prazo);
-                const c = metasCalcular([m.conta], m.alvo, prazoYm, m.taxa);
-                const sub = [m.obs ? escaparHtmlModal(m.obs) : '', m.taxa > 0 ? `rendendo ~${String(m.taxa).replace('.', ',')}% ao ano` : 'sem contar rendimento'].filter(Boolean).join(' · ');
-                html += metasCard(m.conta, sub, c, prazoYm, `<button type="button" onclick='abrirEditarMetaLongo(${JSON.stringify(m.conta)})' title="Editar" class="material-icons text-areia-300 hover:text-terracota-500 text-lg">edit</button>`);
-            });
-            const semMeta = metasContasDisponiveis().length;
-            html += `<button type="button" onclick="abrirEditarMetaLongo('')" class="w-full min-h-[120px] rounded-2xl border-2 border-dashed border-areia-200 hover:border-terracota-300 text-areia-400 hover:text-terracota-500 text-xs font-bold uppercase tracking-wider flex flex-col items-center justify-center gap-1 ${semMeta ? '' : 'hidden'}"><span class="material-icons">add</span>Nova meta</button>`;
-            raiz.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">${html}</div>
-                <p class="text-[11px] text-areia-400 mt-4">"Seu ritmo" é quanto entrou de fato na conta por transferências, em média, nos últimos 6 meses fechados (ou menos, se o histórico for mais curto) (rendimentos e ajustes não contam). "Precisa guardar" já considera o rendimento que você informar na meta.</p>`;
+            const ordem = { atrasada: 0, atencao: 1, vencida: 2, nocaminho: 3, semprazo: 4, futura: 5, atingida: 6 };
+            const cards = metasLongo.map(m => ({ m, st: metaCalcular(m).status })).sort((a, b) => ordem[a.st] - ordem[b.st]).map(x => metaCardHtml(x.m)).join('');
+            raiz.innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">${metaReservaHtml()}${cards}
+                <button type="button" onclick="abrirEditarMetaLongo('')" class="w-full min-h-[120px] rounded-2xl border-2 border-dashed border-areia-200 hover:border-terracota-300 text-areia-400 hover:text-terracota-500 text-xs font-bold uppercase tracking-wider flex flex-col items-center justify-center gap-1"><span class="material-icons">add</span>Nova meta</button></div>
+                <p class="text-[11px] text-areia-400 mt-4">A marca preta na barra mostra onde o plano diz que você estará no fim deste mês. "Guardou" é o que entrou nas contas da meta por transferências vindas de fora dela (mover dinheiro entre contas da mesma meta não conta). Uma conta pode estar em mais de uma meta, por exemplo: Casa dentro de "Patrimônio" e também numa meta só dela.</p>`;
         }
-        function abrirPaginaMetas() { renderTelaMetas(); }
+        function abrirPaginaMetas() { renderTelaMetas(); if (typeof carregarFechamentos === 'function') carregarFechamentos(() => { if (invPaginaVisivel('pagMetas')) renderTelaMetas(); }); }
+        function metaToggle(id, aberto) { if (aberto) metasAbertas.add(id); else metasAbertas.delete(id); }
 
-        function metasContasDisponiveis(incluir) {
-            const usadas = new Set(metasLongo.map(m => m.conta));
-            const reserva = new Set(cfgLista('CONTAS_RESERVA'));
-            return (bancoContas || []).filter(c => !c.arquivada && !ehTipoCartao(c.tipo) && !ehTipoDivida(c.tipo) && !reserva.has(c.nome) && (!usadas.has(c.nome) || c.nome === incluir)).map(c => c.nome);
+        function metaEnviar(m, aoTerminar) {
+            provEnviar({ acao: 'salvarMetaLongo', id: m.id || '', nome: m.nome, contas: (m.contas || []).join('|'), alvo: String(m.alvo), inicio: m.inicio || '', prazo: m.prazo || '', saldoInicial: String(m.saldoInicial || 0), taxa: String(m.taxa || 0), aportePadrao: String(m.aportePadrao || 0), planos: JSON.stringify(m.planos || {}), obs: m.obs || '' }, r => {
+                if (r && r.result === 'success') metasAplicar(r.metasLongo);
+                else alert('Não gravou: ' + (r ? r.message : 'sem resposta'));
+                if (aoTerminar) aoTerminar(!!(r && r.result === 'success'));
+            });
         }
-        function abrirEditarMetaLongo(conta) {
-            const m = conta ? metasLongo.find(x => x.conta === conta) : null;
-            const opcoes = metasContasDisponiveis(conta);
-            if (!opcoes.length) { alert('Todas as contas já têm meta.'); return; }
-            const prazoAtual = m && m.prazo ? m.prazo.split('-') : null;
-            const anoAtual = new Date().getFullYear();
-            const anos = []; for (let a = anoAtual; a <= anoAtual + 40; a++) anos.push(a);
+        function metaMudarPlano(id, ym, valorTxt) {
+            const m = metasLongo.find(x => x.id === id); if (!m) return;
+            const v = invLerNum(valorTxt);
+            const planos = Object.assign({}, m.planos || {});
+            if (v === null || v === (parseFloat(m.aportePadrao) || 0)) delete planos[ym]; else planos[ym] = Math.max(0, v);
+            metaEnviar(Object.assign({}, m, { planos }));
+        }
+        // Botão "para bater a meta": vira o aporte padrão daqui em diante (meses passados ficam como estão)
+        function metaUsarAporte(id, valor) {
+            const m = metasLongo.find(x => x.id === id); if (!m) return;
+            if (!confirm(`Usar ${formatarBrl(valor)} por mês no plano de "${m.nome}" a partir deste mês? Os meses que você já tinha mudado à mão, daqui para frente, também passam a esse valor.`)) return;
+            const atual = metasYmAtual(), planos = {};
+            Object.keys(m.planos || {}).forEach(k => { const n = metasYmNum(k); if (n !== null && n < atual) planos[k] = m.planos[k]; });
+            // meses anteriores sem valor próprio mantêm o padrão antigo
+            for (let n = metaInicio(m); n < atual; n++) { const k = metasYmTxt(n); if (planos[k] === undefined) planos[k] = parseFloat(m.aportePadrao) || 0; }
+            metaEnviar(Object.assign({}, m, { aportePadrao: valor, planos }));
+        }
+
+        function abrirEditarMetaLongo(id) {
+            const m = id ? metasLongo.find(x => x.id === id) : null;
+            const contasOp = (bancoContas || []).filter(c => !c.arquivada && !ehTipoCartao(c.tipo) && !ehTipoDivida(c.tipo)).map(c => c.nome);
+            const marcadas = new Set(m ? m.contas : []);
+            const anoAt = new Date().getFullYear();
+            const anos = []; for (let a = anoAt - 1; a <= anoAt + 40; a++) anos.push(a);
+            const selMesAno = (pref, ymTxt, vazio) => {
+                const p = ymTxt ? ymTxt.split('-') : null;
+                return `<div class="grid grid-cols-2 gap-2"><select id="${pref}Mes" class="${PROV_INPUT}">${vazio ? '<option value="">—</option>' : ''}${NOMES_MESES_PT.map((n, i) => `<option value="${String(i + 1).padStart(2, '0')}" ${p && parseInt(p[1], 10) === i + 1 ? 'selected' : ''}>${n}</option>`).join('')}</select>
+                    <select id="${pref}Ano" class="${PROV_INPUT}">${anos.map(a => `<option ${(p ? parseInt(p[0], 10) : anoAt) === a ? 'selected' : ''}>${a}</option>`).join('')}</select></div>`;
+            };
+            const hojeTxt = metasYmTxt(metasYmAtual());
             const corpo = `
-                <label class="${PROV_LABEL}">Conta<select id="mlConta" class="${PROV_INPUT}" ${m ? 'disabled' : ''}>${opcoes.map(n => `<option ${n === conta ? 'selected' : ''}>${escaparHtmlModal(n)}</option>`).join('')}</select></label>
-                <label class="${PROV_LABEL}">Valor da meta (R$)<input id="mlAlvo" inputmode="decimal" value="${m ? invNumParaCampo(m.alvo, 2) : ''}" placeholder="ex.: 300000" class="${PROV_INPUT}"></label>
+                <label class="${PROV_LABEL}">Nome da meta<input id="mlNome" value="${escaparHtmlModal(m ? m.nome : '')}" placeholder="ex.: Patrimônio 100k, Viagem Ásia 2028" class="${PROV_INPUT}"></label>
+                <div><p class="${PROV_LABEL}">Contas que contam para esta meta</p><div class="max-h-36 overflow-y-auto border border-areia-200 rounded-xl p-2 grid grid-cols-1 sm:grid-cols-2 gap-1">${contasOp.map(n => `<label class="flex items-center gap-2 text-xs text-areia-700"><input type="checkbox" class="ml-conta" value="${escaparHtmlModal(n)}" ${marcadas.has(n) ? 'checked' : ''}> ${escaparHtmlModal(n)}</label>`).join('')}</div><p class="text-[10px] text-areia-400 mt-1">Pode deixar sem conta se a meta ainda não começou.</p></div>
+                <label class="${PROV_LABEL}">Valor da meta (R$)<input id="mlAlvo" inputmode="decimal" value="${m ? invNumParaCampo(m.alvo, 2) : ''}" placeholder="ex.: 100000" class="${PROV_INPUT}"></label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div><p class="${PROV_LABEL}">Começa em</p>${selMesAno('mlIni', m ? (m.inicio || hojeTxt) : hojeTxt, false)}</div><div><p class="${PROV_LABEL}">Termina em (prazo)</p>${selMesAno('mlFim', m ? m.prazo : '', false)}</div></div>
                 <div class="grid grid-cols-2 gap-3">
-                    <label class="${PROV_LABEL}">Prazo: mês<select id="mlMes" class="${PROV_INPUT}"><option value="">sem prazo</option>${NOMES_MESES_PT.map((n, i) => `<option value="${String(i + 1).padStart(2, '0')}" ${prazoAtual && parseInt(prazoAtual[1], 10) === i + 1 ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-                    <label class="${PROV_LABEL}">Ano<select id="mlAno" class="${PROV_INPUT}">${anos.map(a => `<option ${prazoAtual && parseInt(prazoAtual[0], 10) === a ? 'selected' : ''}>${a}</option>`).join('')}</select></label>
+                    <label class="${PROV_LABEL}">Saldo no início (R$)<input id="mlIniSaldo" inputmode="decimal" value="${m ? invNumParaCampo(m.saldoInicial, 2) : ''}" placeholder="vazio = saldo de hoje" class="${PROV_INPUT}"></label>
+                    <label class="${PROV_LABEL}">Rendimento simulado (% ao mês)<input id="mlTaxa" inputmode="decimal" value="${m && m.taxa ? invNumParaCampo(m.taxa, 2) : ''}" placeholder="ex.: 1" class="${PROV_INPUT}"></label>
                 </div>
-                <label class="${PROV_LABEL}">Rendimento esperado ao ano (%, opcional)<input id="mlTaxa" inputmode="decimal" value="${m && m.taxa ? invNumParaCampo(m.taxa, 2) : ''}" placeholder="0 = não contar rendimento" class="${PROV_INPUT}"></label>
-                <p class="text-[11px] text-areia-400 -mt-1">Para algo próximo do CDI hoje, use um valor conservador, como 8 a 10. Deixe vazio para uma conta mais pé no chão.</p>
-                <label class="${PROV_LABEL}">Observação (opcional)<input id="mlObs" value="${escaparHtmlModal(m ? m.obs : '')}" placeholder="ex.: entrada do apartamento" class="${PROV_INPUT}"></label>
+                <div><label class="${PROV_LABEL}">Aporte padrão por mês (R$)<input id="mlAporte" inputmode="decimal" value="${m ? invNumParaCampo(m.aportePadrao, 2) : ''}" placeholder="ex.: 1930" class="${PROV_INPUT}"></label>
+                    <button type="button" id="mlCalcular" class="text-[11px] font-semibold text-terracota-600 mt-1">Calcular quanto preciso por mês</button>
+                    <p class="text-[10px] text-areia-400 mt-1">Depois de salvar, dá para mudar o valor de meses específicos em "Ver mês a mês".</p></div>
+                <label class="${PROV_LABEL}">Observação (opcional)<input id="mlObs" value="${escaparHtmlModal(m ? m.obs : '')}" placeholder="ex.: provável de acontecer" class="${PROV_INPUT}"></label>
                 ${m ? '<button type="button" id="mlExcluir" class="text-xs font-semibold text-terracota-600">Excluir esta meta</button>' : ''}`;
-            const modal = provModal('modalMetaLongo', m ? 'Meta · ' + escaparHtmlModal(m.conta) : 'Nova meta', corpo, (md, fechar) => {
-                const alvo = invLerNum(md.querySelector('#mlAlvo').value);
-                if (!(alvo > 0)) { alert('Informe o valor da meta.'); return; }
-                const mes = md.querySelector('#mlMes').value;
-                const prazo = mes ? md.querySelector('#mlAno').value + '-' + mes : '';
-                const taxa = invLerNum(md.querySelector('#mlTaxa').value) || 0;
+            const lerForm = md => {
+                const contas = [...md.querySelectorAll('.ml-conta:checked')].map(x => x.value);
+                const ini = md.querySelector('#mlIniAno').value + '-' + md.querySelector('#mlIniMes').value;
+                const fim = md.querySelector('#mlFimAno').value + '-' + md.querySelector('#mlFimMes').value;
+                const sTxt = md.querySelector('#mlIniSaldo').value.trim();
+                const saldoHoje = provArred(contas.reduce((s, c) => s + (saldosVivosContas[c] || 0), 0));
+                return { contas, inicio: ini, prazo: fim, alvo: invLerNum(md.querySelector('#mlAlvo').value), taxa: invLerNum(md.querySelector('#mlTaxa').value) || 0, aportePadrao: invLerNum(md.querySelector('#mlAporte').value) || 0, saldoInicial: sTxt ? (invLerNum(sTxt) || 0) : saldoHoje };
+            };
+            const modal = provModal('modalMetaLongo', m ? 'Editar meta' : 'Nova meta', corpo, (md, fechar) => {
+                const f = lerForm(md);
+                const nome = md.querySelector('#mlNome').value.trim();
+                if (!nome) { alert('Dê um nome para a meta.'); return; }
+                if (!(f.alvo > 0)) { alert('Informe o valor da meta.'); return; }
+                if (metasYmNum(f.prazo) < metasYmNum(f.inicio)) { alert('O prazo precisa ser depois do início.'); return; }
                 const btn = md.querySelector('[data-salvar]'); btn.disabled = true; btn.textContent = 'Salvando…';
-                provEnviar({ acao: 'salvarMetaLongo', conta: m ? m.conta : md.querySelector('#mlConta').value, alvo: String(alvo), prazo, taxa: String(taxa), obs: md.querySelector('#mlObs').value.trim() }, r => {
-                    if (r && r.result === 'success') { metasAplicar(r.metasLongo); fechar(); }
-                    else { btn.disabled = false; btn.textContent = 'Salvar'; alert('Não gravou: ' + (r ? r.message : 'sem resposta')); }
+                metaEnviar({ id: m ? m.id : '', nome, contas: f.contas, alvo: f.alvo, inicio: f.inicio, prazo: f.prazo, saldoInicial: f.saldoInicial, taxa: f.taxa, aportePadrao: f.aportePadrao, planos: m ? m.planos : {}, obs: md.querySelector('#mlObs').value.trim() }, ok => {
+                    if (ok) fechar(); else { btn.disabled = false; btn.textContent = 'Salvar'; }
                 });
             });
+            modal.querySelector('#mlCalcular').onclick = () => {
+                const f = lerForm(modal);
+                if (!(f.alvo > 0)) { alert('Informe primeiro o valor da meta.'); return; }
+                const n = metasYmNum(f.prazo) - metasYmNum(f.inicio) + 1;
+                if (!(n > 0)) { alert('Confira o início e o prazo.'); return; }
+                const r = f.taxa / 100;
+                let pmt;
+                if (r > 0) { const fa = Math.pow(1 + r, n); pmt = (f.alvo - f.saldoInicial * fa) * r / (fa - 1); } else pmt = (f.alvo - f.saldoInicial) / n;
+                pmt = Math.max(0, Math.ceil(pmt));
+                modal.querySelector('#mlAporte').value = invNumParaCampo(pmt, 2);
+            };
             const exc = modal.querySelector('#mlExcluir');
             if (exc) exc.onclick = () => {
-                if (!confirm('Excluir a meta de ' + m.conta + '? A conta e o saldo não mudam.')) return;
-                provEnviar({ acao: 'salvarMetaLongo', conta: m.conta, excluir: 'SIM' }, r => {
+                if (!confirm('Excluir a meta "' + m.nome + '"? As contas e os saldos não mudam.')) return;
+                provEnviar({ acao: 'salvarMetaLongo', id: m.id, excluir: 'SIM' }, r => {
                     if (r && r.result === 'success') { metasAplicar(r.metasLongo); modal.remove(); }
                     else alert('Não apagou: ' + (r ? r.message : 'sem resposta'));
                 });
