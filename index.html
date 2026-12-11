@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v13.3</title>
+    <title>Finanças Ianne v13.5</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -157,7 +157,7 @@
         </nav>
 
         <div class="p-3 border-t border-areia-100 text-center">
-            <span class="text-[9px] font-mono text-areia-400">v13.3</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
+            <span class="text-[9px] font-mono text-areia-400">v13.5</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
         </div>
     </aside>
 
@@ -921,24 +921,31 @@
                         </button>
                     </div>
                     <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
-                        <div class="bg-areia-900/60 p-3 rounded-xl border border-areia-500/20">
+                        <div class="bg-areia-900/60 p-3 rounded-xl border border-areia-500/20" title="Previsto: salário + aluguel + empréstimos lançados no mês (ou o do mês anterior). Digite para usar outro valor; apague para voltar ao automático.">
                             <p class="text-[9px] font-medium tracking-wider text-areia-300 uppercase">Receita total</p>
                             <div class="font-display flex items-center justify-center text-sm md:text-base font-bold text-oliva-200 mt-1">
                                 <span class="mr-0.5">R$</span>
-                                <input type="text" id="inputReceitaManual" inputmode="numeric" pattern="[0-9]*" placeholder="0" class="w-16 md:w-24 bg-transparent text-left outline-none font-bold text-oliva-200 placeholder-areia-500" onchange="atualizarMetaEEnviarSheets('RECEITA_MESTRE', this.value)">
+                                <input type="text" id="inputReceitaManual" inputmode="numeric" placeholder="0" class="w-20 md:w-24 bg-transparent text-left outline-none font-bold text-oliva-200 placeholder-oliva-200/60" onchange="atualizarMetaEEnviarSheets('RECEITA_MESTRE', this.value)">
                             </div>
+                            <p id="subOrcReceita" class="text-[9px] text-areia-400 mt-1 leading-tight"></p>
                         </div>
-                        <div class="bg-areia-900/60 p-3 rounded-xl border border-areia-500/20 flex flex-col justify-center" title="Transferências do mês para a caixinha de provisões">
+                        <div class="bg-areia-900/60 p-3 rounded-xl border border-areia-500/20 flex flex-col justify-center" title="Previsto: soma do plano de aportes das provisões neste mês. Realizado: o que já foi transferido para a caixinha.">
                             <p class="text-[9px] font-medium tracking-wider text-areia-300 uppercase">Objetivos</p>
                             <p id="txtOrcObjetivos" class="font-display font-bold text-sm md:text-base text-ocre-200 mt-1">R$ 0,00</p>
+                            <p id="subOrcObjetivos" class="text-[9px] text-areia-400 mt-1 leading-tight"></p>
                         </div>
-                        <div class="bg-areia-900/60 p-3 rounded-xl border border-areia-500/20 flex flex-col justify-center" title="Transferências do mês para reservas, investimentos, patrimônio e caixinhas de viagem">
+                        <div class="bg-areia-900/60 p-3 rounded-xl border border-areia-500/20" title="Previsto: sua meta de taxa de poupança sobre a receita. Digite para usar outro valor; apague para voltar ao automático.">
                             <p class="text-[9px] font-medium tracking-wider text-areia-300 uppercase">Guardar</p>
-                            <p id="txtOrcGuardar" class="font-display font-bold text-sm md:text-base text-oliva-200 mt-1">R$ 0,00</p>
+                            <div class="font-display flex items-center justify-center text-sm md:text-base font-bold text-oliva-200 mt-1">
+                                <span class="mr-0.5">R$</span>
+                                <input type="text" id="inputGuardarManual" inputmode="numeric" placeholder="0" class="w-20 md:w-24 bg-transparent text-left outline-none font-bold text-oliva-200 placeholder-oliva-200/60" onchange="atualizarGuardarMestre(this.value)">
+                            </div>
+                            <p id="subOrcGuardar" class="text-[9px] text-areia-400 mt-1 leading-tight"></p>
                         </div>
                         <div class="bg-areia-900/60 p-3 rounded-xl border border-areia-500/20 flex flex-col justify-center">
                             <p class="text-[9px] font-medium tracking-wider text-areia-300 uppercase">Receita livre</p>
                             <p id="txtSaldoLivreOBZ" class="font-display font-bold text-sm md:text-base mt-1 text-white">R$ 0,00</p>
+                            <p class="text-[9px] text-areia-400 mt-1 leading-tight">receita − objetivos − guardar</p>
                         </div>
                     </div>
                     <p class="text-[11px] text-areia-300 text-center">Planejado nas categorias <b id="txtTotalPlanejado" class="text-areia-50">R$ 0,00</b> · sobra depois de planejar <b id="txtSobraPlanejado" class="text-areia-50">R$ 0,00</b></p>
@@ -1125,7 +1132,7 @@
             </button>
             </div>
             <div class="mt-5 pt-4 border-t border-areia-100 flex items-center justify-between text-[11px] text-areia-400">
-                <span class="font-mono">v13.3</span>
+                <span class="font-mono">v13.5</span>
                 <div class="flex items-center gap-4">
                     <button type="button" onclick="atualizarAppAgora()" class="font-semibold text-areia-500 hover:text-terracota-500 underline">Atualizar app</button>
                     <button type="button" onclick="fecharMenuMobile(); sairDesteAparelho()" class="font-semibold text-areia-500 hover:text-terracota-500 underline">Sair deste aparelho</button>
@@ -1230,7 +1237,7 @@
         // ==========================================
         // 📲 PWA: service worker + aviso de versão nova (v13.1)
         // ==========================================
-        const VERSAO_APP = '13.3';
+        const VERSAO_APP = '13.5';
         let ultimaChecagemVersao = Date.now();
         if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
             window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
@@ -1717,6 +1724,7 @@
         let memoria = JSON.parse(localStorage.getItem('mem_ianne')) || [];
         let orcamentos = JSON.parse(localStorage.getItem('orc_ianne_v2')) || {};
         let receitasMensaisMestres = JSON.parse(localStorage.getItem('rec_mensais_ianne')) || {};
+        let guardarMensaisMestres = (() => { try { return JSON.parse(localStorage.getItem('guardar_mensais_ianne') || '{}') || {}; } catch (e) { return {}; } })();
         // Orçamento por subcategoria ("mês/ano-MACRO>MICRO") e sobra que passa para o mês seguinte ("ROLL|MACRO")
         let orcamentosSub = JSON.parse(localStorage.getItem('orc_sub_ianne') || '{}') || {};
         // Sobra: "EXTRA|MACRO" = valor somado ao orçamento do mês; "DEST|MACRO" = quanto da sobra do mês anterior já foi destinado
@@ -1920,6 +1928,7 @@
                     let novoSub = {};
                     let novoExtra = {};
                     let novoDest = {};
+                    let novoGuardarMestres = {};
                     Object.keys(r.metasSheets).forEach(chaveComposta => {
                         if (chaveComposta.indexOf('ROLL|') === 0) return; // versão antiga (sobra automática): ignorada
                         const posHifen = chaveComposta.indexOf('-'); // o mês nunca tem hífen; o que vem depois é a categoria inteira
@@ -1930,6 +1939,8 @@
                             
                             if(categoriaAlvo === 'RECEITA_MESTRE') {
                                 novoReceitasMestres[mesAlvo] = valAlvo;
+                            } else if (categoriaAlvo === 'GUARDAR_MESTRE') {
+                                novoGuardarMestres[mesAlvo] = valAlvo;
                             } else if (categoriaAlvo.indexOf('EXTRA|') === 0) {
                                 if(!novoExtra[mesAlvo]) novoExtra[mesAlvo] = {};
                                 novoExtra[mesAlvo][categoriaAlvo.slice(6)] = valAlvo;
@@ -1950,6 +1961,8 @@
                     orcamentosExtra = novoExtra;
                     orcamentosDest = novoDest;
                     receitasMensaisMestres = novoReceitasMestres;
+                    guardarMensaisMestres = novoGuardarMestres;
+                    try { localStorage.setItem('guardar_mensais_ianne', JSON.stringify(guardarMensaisMestres)); } catch (e) {}
                     localStorage.setItem('orc_ianne_v2', JSON.stringify(orcamentos));
                     localStorage.setItem('orc_sub_ianne', JSON.stringify(orcamentosSub));
                     localStorage.setItem('orc_extra_ianne', JSON.stringify(orcamentosExtra));
@@ -2005,7 +2018,7 @@
         function atualizarMetaEEnviarSheets(catOuMestre, valorStr) {
             const mesNomeChave = obterChaveMesOrcamento(mesSelecionadoGlobal, anoSelecionadoGlobal);
             const mesKey = mesNomeChave.replace(/\s+/g, '').toLowerCase();
-            const valNum = parseFloat(String(valorStr).replace(',', '.')) || 0;
+            const valNum = parseFloat(catOuMestre === 'RECEITA_MESTRE' ? String(valorStr).replace(/\./g, '').replace(',', '.') : String(valorStr).replace(',', '.')) || 0;
             const chaveComposta = `${mesNomeChave}-${catOuMestre}`;
 
             if(catOuMestre === 'RECEITA_MESTRE') {
@@ -2021,6 +2034,49 @@
             const paramsMeta = { acao: "salvarMeta", chave: chaveComposta, valor: valNum };
             if(!navigator.onLine) { let fila = obterFila(); fila.push(paramsMeta); salvarFila(fila); } 
             else { scriptRequest(paramsMeta); }
+        }
+
+        function atualizarGuardarMestre(valorStr) {
+            const mesNomeChave = obterChaveMesOrcamento(mesSelecionadoGlobal, anoSelecionadoGlobal);
+            const mesKey = mesNomeChave.replace(/\s+/g, '').toLowerCase();
+            const valNum = parseFloat(String(valorStr).replace(/\./g, '').replace(',', '.')) || 0;
+            guardarMensaisMestres[mesKey] = valNum;
+            try { localStorage.setItem('guardar_mensais_ianne', JSON.stringify(guardarMensaisMestres)); } catch (e) {}
+            renderTelaOrcamentos();
+            enviarMeta(`${mesNomeChave}-GUARDAR_MESTRE`, valNum);
+        }
+
+        // Receita-base (salário, aluguel, empréstimos) do mês. comPendentes: inclui o que ainda vai cair
+        function receitaBaseDoMes(mesIdx, anoNum, comPendentes) {
+            const catsReceita = cfgLista('CATS_RECEITA_BASE');
+            let total = 0;
+            obterTodosRegistrosUnificados().forEach(item => {
+                if (item.tipo !== 'Receita' || ehReembolso(item)) return;
+                if (!comPendentes && item.status === 'Pendente') return;
+                const d = parseDataBr(item.dataGasto); if (!d || d.getMonth() !== mesIdx || d.getFullYear() !== anoNum) return;
+                if (itemCasaCategoria(item, catsReceita, PALAVRAS_RECEITA_BASE)) total += parseFloat(item.valor) || 0;
+            });
+            return total;
+        }
+        // Previsto do orçamento: valor digitado > lançado no mês > mês anterior (até 3 meses para trás)
+        function previstoOrcamentoMes(mesIdx, anoNum) {
+            const mesKey = obterChaveMesOrcamento(mesIdx, anoNum).replace(/\s+/g, '').toLowerCase();
+            const ym = anoNum + '-' + String(mesIdx + 1).padStart(2, '0');
+            const recDig = parseFloat(receitasMensaisMestres[mesKey]) || 0;
+            let receita = recDig, fonteRec = 'digitada';
+            if (!(recDig > 0)) {
+                receita = receitaBaseDoMes(mesIdx, anoNum, true); fonteRec = 'lancada';
+                if (!(receita > 0)) {
+                    for (let k = 1; k <= 3 && !(receita > 0); k++) { const d = new Date(anoNum, mesIdx - k, 1); receita = receitaBaseDoMes(d.getMonth(), d.getFullYear(), false); }
+                    fonteRec = receita > 0 ? 'estimada' : 'vazia';
+                }
+            }
+            let objetivos = 0;
+            try { (provDados && provDados.plano || []).forEach(x => { if (x.mes === ym) objetivos += parseFloat(x.valor) || 0; }); } catch (e) {}
+            const guaDig = parseFloat(guardarMensaisMestres[mesKey]) || 0;
+            const metaPct = cfgNum('META_TAXA_POUPANCA');
+            const guardar = guaDig > 0 ? guaDig : Math.round(receita * metaPct / 100);
+            return { receita, fonteRec, recDig, objetivos, guardar, guaDig, metaPct };
         }
 
         function enviarMeta(chave, valor) {
@@ -3171,6 +3227,48 @@
             const ultimo = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0).getDate();
             return ultimo - hoje.getDate() + 1; // inclui hoje
         }
+        // ==========================================
+        // 💰 PODE GASTAR (v13.5)
+        // ==========================================
+        // Contas "Comprometido" que guardam o dinheiro do cartão (ex.: CC comprometido). P/ psicólogo fica de fora.
+        function contasComprometidoCartao() {
+            const comp = (bancoContas || []).filter(c => ehTipoComprometido(c.tipo) && !c.arquivada);
+            const doCartao = comp.filter(c => /(^|[^a-z])cc([^a-z]|$)|cart|fatura/i.test(c.nome));
+            return (doCartao.length ? doCartao : comp.filter(c => !/psic/i.test(c.nome))).map(c => c.nome);
+        }
+        // id base de um lançamento (sem _P2, _R3 etc.)
+        function idBaseLanc(id) { return String(id || '').replace(/_(P|R)\d+$/, ''); }
+        function calcularPodeGastar(hoje) {
+            const fim = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0, 23, 59, 59);
+            const corrente = provArred(saldoRealConsolidadoGlobal || 0);
+            const ccComp = provArred(contasComprometidoCartao().reduce((s, n) => s + (saldosVivosContas[n] || 0), 0));
+            const regs = obterTodosRegistrosUnificados();
+            const comResgate = new Set();
+            regs.forEach(i => { const id = String(i.id || ''); if (/RESG$/.test(id)) comResgate.add(id.slice(0, -4)); });
+            let faturas = 0, pendentes = 0, pagoProvisao = 0;
+            regs.forEach(i => {
+                if (i.status !== 'Pendente') return;
+                const v = parseFloat(i.valor) || 0; if (!v) return;
+                const prov = String(i.tag || '').indexOf('PROV|') === 0;
+                const d = parseDataBr(i.dataGasto);
+                if (i.tipo === 'Cartão') {
+                    if (prov) {
+                        // com resgate: o dinheiro já foi da caixinha para o CC comprometido, então a parcela fica na conta (se anula)
+                        if (comResgate.has(idBaseLanc(i.id))) { faturas += v; return; }
+                        if (d && d <= fim) pagoProvisao += v;
+                        return;
+                    }
+                    if (d && d <= fim) faturas += v;
+                } else if (i.tipo === 'Despesa' && i.macro !== 'TRANSFERÊNCIA') {
+                    if (!d || d > fim) return;
+                    if (prov) { pagoProvisao += v; return; }
+                    pendentes += v;
+                }
+            });
+            faturas = provArred(faturas); pendentes = provArred(pendentes);
+            return { corrente, ccComp, faturas, pendentes, pagoProvisao: provArred(pagoProvisao), pode: provArred(corrente + ccComp - faturas - pendentes) };
+        }
+
         function dashCartoesDoMes(metricas, ehMesAtual) {
             const ym = anoSelecionadoGlobal + '-' + provPad(mesSelecionadoGlobal + 1);
             const regs = obterTodosRegistrosUnificados();
@@ -3313,18 +3411,19 @@
                 return `<div class="flex justify-between gap-3"><span class="truncate ${atras ? 'text-terracota-600' : 'text-areia-800'}"><span class="material-icons text-sm align-middle mr-1.5 text-areia-400">${v.fatura ? 'credit_card' : 'receipt_long'}</span>${escaparHtmlModal(v.desc)} · ${dd}</span><span class="shrink-0 font-semibold ${atras ? 'text-terracota-600' : 'text-areia-800'}">${fmtMoeda(v.valor)}</span></div>`;
             }).join('') + (venc.length > 6 ? `<p class="text-[11px] text-areia-400">e mais ${venc.length - 6} no mês</p>` : '') : '<p class="text-xs text-areia-400 italic">Nada pendente neste mês.</p>');
 
-            // ---- pode gastar até o fim do mês
+            // ---- pode gastar até o fim do mês (v13.5)
+            // = Conta Corrente + CC comprometido − faturas em aberto (compras até o fim do mês) − despesas pendentes até o fim do mês
+            // Gastos pagos com provisão não saem do disponível: a provisão já separou esse dinheiro.
             const nomeCx = (typeof contaCaixinha === 'function') ? contaCaixinha() : '';
             const reservado = (nomeCx && nomesContasDisponiveis.has(nomeCx)) ? Math.max(0, saldosVivosContas[nomeCx] || 0) : 0;
             if (ehMesAtual) {
-                const obrigacoes = somaFaturasAbertas + somaPend;
-                const cobertura = Math.min(obrigacoes, Math.max(0, saldoComprometidoGlobal)); // já separado em "Comprometido"
-                const pode = saldoRealConsolidadoGlobal - reservado - obrigacoes + cobertura;
+                const pg = calcularPodeGastar(hoje);
+                const pode = pg.pode - reservado;
                 const elPode = document.getElementById('dashPodeGastar');
                 if (elPode) { elPode.textContent = fmtMoeda(pode); elPode.className = 'font-display text-4xl md:text-5xl font-bold mt-2 ' + (pode < 0 ? 'text-terracota-200' : 'text-white'); }
                 const dias = dashDiasParaFimDoMes(hoje);
-                setT('dashPodeGastarDetalhe', pode > 0 ? `cerca de ${fmtMoeda(pode / dias)} por dia · ${dias === 1 ? 'último dia do mês' : 'faltam ' + dias + ' dias'}` : (pode < 0 ? 'Os compromissos do mês passam do que você tem disponível.' : 'Tudo o que está disponível já está comprometido.'));
-                setT('dashPodeGastarConta', `Conta: disponível ${fmtMoeda(saldoRealConsolidadoGlobal)}` + (reservado > 0 ? ` − provisionado ${fmtMoeda(reservado)}` : '') + ` − faturas em aberto ${fmtMoeda(somaFaturasAbertas)} − contas pendentes ${fmtMoeda(somaPend)}` + (cobertura > 0 ? ` + já separado em Comprometido ${fmtMoeda(cobertura)}` : '') + (saldoBeneficioGlobal > 0 ? `. À parte (só restaurantes e mercados): ${fmtMoeda(saldoBeneficioGlobal)}` : ''));
+                setT('dashPodeGastarDetalhe', pode > 0 ? `cerca de ${fmtMoeda(pode / dias)} por dia · ${dias === 1 ? 'último dia do mês' : 'faltam ' + dias + ' dias'}` : (pode < 0 ? 'Os compromissos do mês passam do que você tem disponível.' : 'Tudo o que você tem já está comprometido.'));
+                setT('dashPodeGastarConta', `Conta corrente ${fmtMoeda(pg.corrente)}` + (pg.ccComp ? ` + CC comprometido ${fmtMoeda(pg.ccComp)}` : '') + (reservado > 0 ? ` − provisionado ${fmtMoeda(reservado)}` : '') + ` − faturas em aberto ${fmtMoeda(pg.faturas)} − contas pendentes ${fmtMoeda(pg.pendentes)}` + (pg.pagoProvisao > 0 ? ` · pago por provisões (fora da conta): ${fmtMoeda(pg.pagoProvisao)}` : ''));
             } else {
                 const elPode = document.getElementById('dashPodeGastar'); if (elPode) { elPode.textContent = '—'; elPode.className = 'font-display text-4xl md:text-5xl font-bold mt-2 text-areia-400'; }
                 setT('dashPodeGastarDetalhe', 'Esse cálculo vale só para o mês atual.');
@@ -6176,9 +6275,13 @@
             return {
                 descricao: 'Resgate da provisão ' + tag.slice(5) + ' (' + paramsDespesa.descricao + ')', valor: paramsDespesa.valor,
                 macro: 'TRANSFERÊNCIA', micro: '', tipo: 'Transferência', contaOrigem: cx, contaDestino: destino,
-                dataGasto: paramsDespesa.dataGasto, dataFatura: '', parcelado: 'NÃO', qtdParcelas: '1', recorrente: 'NÃO',
-                estorno: 'NÃO', qtdRepeticoes: '1', periodoRepeticao: 'MES',
-                status: paramsDespesa.tipo === 'Cartão' ? 'Efetivado' : paramsDespesa.status, tag: '', idCliente: gerarIdCliente()
+                dataGasto: paramsDespesa.dataGasto, dataFatura: '',
+                parcelado: paramsDespesa.parcelado || 'NÃO', qtdParcelas: paramsDespesa.qtdParcelas || '1',
+                recorrente: paramsDespesa.recorrente || 'NÃO', qtdRepeticoes: paramsDespesa.qtdRepeticoes || '1', periodoRepeticao: paramsDespesa.periodoRepeticao || 'MES',
+                estorno: 'NÃO',
+                status: paramsDespesa.tipo === 'Cartão' ? 'Efetivado' : paramsDespesa.status, tag: '',
+                // mesmo id da despesa + RESG: efetivar ou excluir a despesa leva o resgate junto
+                idCliente: /^[A-Za-z0-9]{8,58}$/.test(String(paramsDespesa.idCliente || '')) ? paramsDespesa.idCliente + 'RESG' : gerarIdCliente()
             };
         }
         function tagProvisaoDoFormulario() {
@@ -6505,17 +6608,24 @@
             const subsAtuais = orcamentosSub[mesKey] || {};
             const gastosMicro = gastosAgrupadosMesMicro[mesKey] || {};
 
-            const rMestre = receitasMensaisMestres[mesKey] || 0;
+            const prev = previstoOrcamentoMes(mesSelecionadoGlobal, anoSelecionadoGlobal);
             const inputRec = document.getElementById('inputReceitaManual');
-            if (inputRec) inputRec.value = valoresOcultos ? "•••" : (rMestre > 0 ? rMestre : "");
+            if (inputRec && document.activeElement !== inputRec) { inputRec.value = valoresOcultos ? "•••" : (prev.recDig > 0 ? prev.recDig : ""); inputRec.placeholder = valoresOcultos ? '•••' : String(Math.round(prev.receita)); }
+            const inputGua = document.getElementById('inputGuardarManual');
+            if (inputGua && document.activeElement !== inputGua) { inputGua.value = valoresOcultos ? "•••" : (prev.guaDig > 0 ? prev.guaDig : ""); inputGua.placeholder = valoresOcultos ? '•••' : String(prev.guardar); }
 
             let totalP = 0; Object.values(metasAtuais).forEach(v => { totalP += (parseFloat(v) || 0); });
             document.getElementById('txtTotalPlanejado').textContent = fmtMoedaInt(totalP);
 
             const dest = destinosDoMes(mesSelecionadoGlobal, anoSelecionadoGlobal);
+            const recReal = receitaBaseDoMes(mesSelecionadoGlobal, anoSelecionadoGlobal, false);
             const setTx = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-            setTx('txtOrcObjetivos', fmtMoedaInt(dest.objetivos)); setTx('txtOrcGuardar', fmtMoedaInt(dest.guardar));
-            const saldoLivre = rMestre - dest.objetivos - dest.guardar; const txtSaldo = document.getElementById('txtSaldoLivreOBZ');
+            setTx('txtOrcObjetivos', fmtMoedaInt(prev.objetivos)); setTx('txtOrcGuardar', fmtMoedaInt(prev.guardar));
+            const origemRec = { digitada: 'digitada', lancada: 'automática (lançada no mês)', estimada: 'estimada pelo mês anterior', vazia: 'sem receita lançada' }[prev.fonteRec];
+            setTx('subOrcReceita', `${origemRec} · entrou ${fmtMoedaInt(recReal)}`);
+            setTx('subOrcObjetivos', `plano das provisões · transferido ${fmtMoedaInt(dest.objetivos)}`);
+            setTx('subOrcGuardar', `${prev.guaDig > 0 ? 'digitado' : 'meta de ' + String(prev.metaPct).replace('.', ',') + '%'} · guardado ${fmtMoedaInt(dest.guardar)}`);
+            const saldoLivre = prev.receita - prev.objetivos - prev.guardar; const txtSaldo = document.getElementById('txtSaldoLivreOBZ');
             setTx('txtSobraPlanejado', fmtMoedaInt(saldoLivre - totalP));
             txtSaldo.textContent = fmtMoedaInt(saldoLivre);
             txtSaldo.className = saldoLivre >= 0 ? "font-display font-bold text-sm md:text-base mt-1 text-oliva-200" : "font-display font-bold text-sm md:text-base mt-1 text-terracota-200 animate-pulse";
