@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v13.7</title>
+    <title>Finanças Ianne v13.8</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -128,7 +128,7 @@
 
 
             <button type="button" onclick="selecionarMenu('pagOrcamento', 'Orçamento Mensal')" id="side_pagOrcamento" title="Orçamento Mensal" class="side-nav-btn w-full flex items-center justify-center px-3 py-3 rounded-xl text-areia-400 hover:text-areia-800 hover:bg-areia-50 transition">
-                <span class="material-icons text-xl shrink-0">flag</span>
+                <span class="material-icons text-xl shrink-0">calendar_month</span>
                 <span class="sidebar-label hidden text-xs font-semibold ml-3 truncate">Orçamento Mensal</span>
             </button>
 
@@ -161,7 +161,7 @@
         </nav>
 
         <div class="p-3 border-t border-areia-100 text-center">
-            <span class="text-[9px] font-mono text-areia-400">v13.7</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
+            <span class="text-[9px] font-mono text-areia-400">v13.8</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
         </div>
     </aside>
 
@@ -820,6 +820,10 @@
                             <span class="material-icons text-sm max-sm:!hidden">show_chart</span>
                             <span>Patrimônio</span>
                         </button>
+                        <button type="button" onclick="mudarModoRelatorio('ano')" id="rel_tab_ano" class="px-2.5 sm:px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap text-areia-500 hover:text-areia-800 transition flex items-center space-x-1.5">
+                            <span class="material-icons text-sm max-sm:!hidden">calendar_view_month</span>
+                            <span>Ano</span>
+                        </button>
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2 self-start md:self-auto">
@@ -868,6 +872,8 @@
                             </div>
                         </div>
                     </div>
+
+                    <div id="viewAnoRel" class="hidden space-y-6 pt-2"></div>
 
                     <div id="viewPatrimonioRel" class="hidden space-y-6 pt-2">
                         <div class="border-b border-areia-100 pb-3">
@@ -1120,7 +1126,7 @@
                 <span class="text-[11px] font-semibold">Cartões</span>
             </button>
             <button type="button" id="mm_pagOrcamento" onclick="irPeloMenuMobile('pagOrcamento', 'Orçamento')" class="mm-tile flex flex-col items-center justify-center gap-1.5 py-3.5 rounded-2xl border border-areia-200 bg-areia-50 text-areia-500 transition active:scale-95">
-                <span class="material-icons text-2xl">flag</span>
+                <span class="material-icons text-2xl">calendar_month</span>
                 <span class="text-[11px] font-semibold">Orçamento</span>
             </button>
             <button type="button" id="mm_pagProvisoes" onclick="irPeloMenuMobile('pagProvisoes', 'Provisionado')" class="mm-tile flex flex-col items-center justify-center gap-1.5 py-3.5 rounded-2xl border border-areia-200 bg-areia-50 text-areia-500 transition active:scale-95">
@@ -1149,7 +1155,7 @@
             </button>
             </div>
             <div class="mt-5 pt-4 border-t border-areia-100 flex items-center justify-between text-[11px] text-areia-400">
-                <span class="font-mono">v13.7</span>
+                <span class="font-mono">v13.8</span>
                 <div class="flex items-center gap-4">
                     <button type="button" onclick="atualizarAppAgora()" class="font-semibold text-areia-500 hover:text-terracota-500 underline">Atualizar app</button>
                     <button type="button" onclick="fecharMenuMobile(); sairDesteAparelho()" class="font-semibold text-areia-500 hover:text-terracota-500 underline">Sair deste aparelho</button>
@@ -1254,7 +1260,7 @@
         // ==========================================
         // 📲 PWA: service worker + aviso de versão nova (v13.1)
         // ==========================================
-        const VERSAO_APP = '13.7';
+        const VERSAO_APP = '13.8';
         let ultimaChecagemVersao = Date.now();
         if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
             window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
@@ -2795,7 +2801,7 @@
         function mudarModoRelatorio(modo) {
             modoRelatorioAtual = modo;
             const verde = (modo === 'receitas_cat' || modo === 'patrimonio');
-            ['despesas_cat', 'receitas_cat', 'evolucao_6m', 'patrimonio'].forEach(m => {
+            ['despesas_cat', 'receitas_cat', 'evolucao_6m', 'patrimonio', 'ano'].forEach(m => {
                 const btn = document.getElementById('rel_tab_' + m);
                 if (!btn) return;
                 if (m === modo) {
@@ -2897,6 +2903,15 @@
             if (!viewDonut || !viewBarras) return;
 
             if (viewPat) viewPat.classList.toggle('hidden', modoRelatorioAtual !== 'patrimonio');
+            const viewAno = document.getElementById('viewAnoRel');
+            if (viewAno) viewAno.classList.toggle('hidden', modoRelatorioAtual !== 'ano');
+            if (modoRelatorioAtual === 'ano') {
+                viewDonut.classList.add('hidden');
+                viewBarras.classList.add('hidden');
+                if (wrapMes) wrapMes.classList.add('hidden');
+                renderRelatorioAno();
+                return;
+            }
             if (modoRelatorioAtual === 'patrimonio') {
                 viewDonut.classList.add('hidden');
                 viewBarras.classList.add('hidden');
@@ -7417,6 +7432,147 @@
                     else alert('Não apagou: ' + (r ? r.message : 'sem resposta'));
                 });
             };
+        }
+
+
+        // ==========================================
+        // 📅 RELATÓRIO DO ANO (v13.8): categoria × mês, total, média e taxa de poupança mês a mês
+        // ==========================================
+        const relAnoCache = {};       // ano -> lançamentos do ano inteiro (busca própria, não mexe nas outras telas)
+        const relAnoAbertas = new Set();
+        let relAnoCarregando = null;
+        function relMudarAno(d) { anoSelecionadoGlobal += d; mudarMesGlobal(0); }
+        function relAnoBuscar(ano, forcar) {
+            if (!navigator.onLine || relAnoCarregando === ano) return;
+            if (relAnoCache[ano] && !forcar) return;
+            relAnoCarregando = ano;
+            const meses = []; for (let m = 1; m <= 12; m++) meses.push(ano + '-' + String(m).padStart(2, '0'));
+            provEnviar({ acao: 'puxarPeriodo', meses: meses.join(',') }, r => {
+                relAnoCarregando = null;
+                if (r && r.result === 'success' && Array.isArray(r.dados)) {
+                    relAnoCache[ano] = r.dados;
+                    if (modoRelatorioAtual === 'ano' && anoSelecionadoGlobal === ano) renderRelatorioAno();
+                }
+            });
+        }
+        function relAnoDados(ano) {
+            // junta a busca do ano com o que já está na memória (lançamentos novos aparecem na hora)
+            const vistos = new Set(), out = [];
+            [...(relAnoCache[ano] || []), ...obterTodosRegistrosUnificados()].forEach(i => {
+                const k = String(i.id); if (vistos.has(k)) return; vistos.add(k);
+                const d = parseDataBr(i.dataGasto); if (d && d.getFullYear() === ano) out.push(i);
+            });
+            return out;
+        }
+        function relAnoToggle(macro) { if (relAnoAbertas.has(macro)) relAnoAbertas.delete(macro); else relAnoAbertas.add(macro); renderRelatorioAno(); }
+
+        function renderRelatorioAno() {
+            const box = document.getElementById('viewAnoRel'); if (!box) return;
+            const ano = anoSelecionadoGlobal;
+            relAnoBuscar(ano);
+            const statusFiltro = document.getElementById('filtroStatusRelatorio') ? document.getElementById('filtroStatusRelatorio').value : 'TODOS';
+            const hoje = new Date();
+            const ultimoMes = ano < hoje.getFullYear() ? 11 : (ano > hoje.getFullYear() ? -1 : hoje.getMonth());
+            const catsReceita = cfgLista('CATS_RECEITA_BASE');
+            const macros = {};
+            const recBase = Array(12).fill(0), aportes = Array(12).fill(0), despMes = Array(12).fill(0);
+            relAnoDados(ano).forEach(i => {
+                const d = parseDataBr(i.dataGasto); if (!d) return;
+                const m = d.getMonth(), v = parseFloat(i.valor) || 0; if (!v) return;
+                const pend = i.status === 'Pendente';
+                if (i.tipo === 'Transferência') {
+                    if (pend) return;
+                    const o = ehContaDePatrimonioOuInvestimento(i.conta), t = ehContaDePatrimonioOuInvestimento(i.contaDestino);
+                    if (!o && t) aportes[m] += v; else if (o && !t) aportes[m] -= v;
+                    return;
+                }
+                if (i.macro === 'TRANSFERÊNCIA' || (i.tipo && i.tipo.startsWith('Ajuste'))) return;
+                if (i.tipo === 'Receita' && !ehReembolso(i)) {
+                    if (!pend && itemCasaCategoria(i, catsReceita, PALAVRAS_RECEITA_BASE)) recBase[m] += v;
+                    return;
+                }
+                if (i.tipo !== 'Despesa' && i.tipo !== 'Cartão' && !ehReembolso(i)) return;
+                if (statusFiltro === 'Efetivado' && pend) return;
+                const val = v * (ehReembolso(i) ? -1 : 1);
+                const M = (i.macro || 'OUTROS').trim(), mi = (i.micro || 'Geral').trim();
+                if (!macros[M]) macros[M] = { meses: Array(12).fill(0), micros: {} };
+                macros[M].meses[m] += val;
+                if (!macros[M].micros[mi]) macros[M].micros[mi] = Array(12).fill(0);
+                macros[M].micros[mi][m] += val;
+                despMes[m] += val;
+            });
+
+            // média só dos meses que têm lançamento (do primeiro mês com dados até o mês atual)
+            let primeiroMes = 0;
+            while (primeiroMes < ultimoMes && !recBase[primeiroMes] && !despMes[primeiroMes] && !aportes[primeiroMes]) primeiroMes++;
+            const nMesesMedia = Math.max(1, ultimoMes - primeiroMes + 1);
+            const soma = arr => arr.reduce((s, x) => s + x, 0);
+            const media = arr => soma(arr.slice(primeiroMes, ultimoMes + 1)) / nMesesMedia;
+            const nomesMes = NOMES_MESES_PT.map(n => n.slice(0, 3));
+            const cel = (v, med, forte) => {
+                if (Math.abs(v) < 0.5) return `<td class="py-1.5 px-1.5 text-right text-[11px] text-areia-300">–</td>`;
+                const alto = med > 0 && v > med * 1.3 && !forte;
+                return `<td class="py-1.5 px-1.5 text-right text-[11px] whitespace-nowrap ${alto ? 'bg-terracota-50 text-terracota-700 font-semibold' : (forte ? 'font-bold text-areia-900' : 'text-areia-700')}" ${alto ? 'title="Acima de 30% da média do ano"' : ''}>${valoresOcultos ? '•••' : Math.round(v).toLocaleString('pt-BR')}</td>`;
+            };
+            const linhaTabela = (rotulo, arr, opts) => {
+                const med = media(arr), tot = soma(arr);
+                return `<tr class="border-t border-areia-100 ${opts.cls || ''}">
+                    <td class="sticky left-0 z-10 py-1.5 pr-2 text-[11px] ${opts.forte ? 'bg-areia-50' : 'bg-white'} ${opts.sub ? 'pl-5 text-areia-500' : 'font-semibold text-areia-900'} whitespace-nowrap max-w-[160px] truncate" ${opts.onclick ? `onclick='${opts.onclick}' style="cursor:pointer"` : ''}>${opts.seta || ''}${escaparHtmlModal(rotulo)}</td>
+                    ${arr.map(v => cel(v, med, opts.forte)).join('')}
+                    <td class="py-1.5 px-1.5 text-right text-[11px] font-bold text-areia-900 border-l border-areia-200 whitespace-nowrap">${fmtMoedaInt(tot)}</td>
+                    <td class="py-1.5 pl-1.5 text-right text-[11px] text-areia-600 whitespace-nowrap">${fmtMoedaInt(med)}</td></tr>`;
+            };
+            const ordem = Object.keys(macros).sort((a, b) => soma(macros[b].meses) - soma(macros[a].meses));
+            let corpo = '';
+            ordem.forEach(M => {
+                const aberto = relAnoAbertas.has(M);
+                corpo += linhaTabela(M, macros[M].meses, { onclick: `relAnoToggle(${JSON.stringify(M)})`, seta: `<span class="material-icons text-xs align-middle mr-0.5">${aberto ? 'expand_more' : 'chevron_right'}</span>` });
+                if (aberto) Object.keys(macros[M].micros).sort((a, b) => soma(macros[M].micros[b]) - soma(macros[M].micros[a])).forEach(mi => { corpo += linhaTabela(mi, macros[M].micros[mi], { sub: true }); });
+            });
+            corpo += linhaTabela('Total de despesas', despMes, { forte: true, cls: 'bg-areia-50' });
+
+            // taxa de poupança mês a mês
+            const meta = cfgNum('META_TAXA_POUPANCA');
+            const taxas = recBase.map((r, m) => (m <= ultimoMes && r > 0) ? aportes[m] / r * 100 : null);
+            const maxT = Math.max(meta * 1.5, ...taxas.filter(t => t !== null).map(t => Math.min(80, Math.max(0, t))), 1);
+            const W = 640, H = 170, pb = 22, pt = 18, larg = W / 12, yT = t => pt + (H - pt - pb) * (1 - Math.max(0, Math.min(t, maxT)) / maxT);
+            let barras = '';
+            taxas.forEach((t, m) => {
+                const cx = larg * m + larg / 2;
+                barras += `<text x="${cx}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#78716C">${nomesMes[m]}</text>`;
+                if (t === null) return;
+                const y = yT(t);
+                barras += `<rect x="${cx - 14}" y="${y}" width="28" height="${Math.max(1, H - pb - y)}" rx="4" fill="${t >= meta ? '#4A725B' : (t > 0 ? '#B87A3D' : '#C2593F')}"></rect>`;
+                barras += `<text x="${cx}" y="${y - 5}" text-anchor="middle" font-size="10" fill="#292524">${Math.round(t)}%</text>`;
+            });
+            const yMeta = yT(meta);
+            const grafico = `<svg viewBox="0 0 ${W} ${H}" class="w-full max-w-3xl h-auto" role="img" aria-label="Taxa de poupança por mês"><line x1="0" y1="${H - pb}" x2="${W}" y2="${H - pb}" stroke="#E8E2D9"></line><line x1="0" y1="${yMeta}" x2="${W}" y2="${yMeta}" stroke="#292524" stroke-dasharray="4 3"></line><text x="2" y="${yMeta - 4}" text-anchor="start" font-size="10" fill="#292524">meta ${String(meta).replace('.', ',')}%</text>${barras}</svg>`;
+
+            const totRec = soma(recBase.slice(0, ultimoMes + 1)), totAp = soma(aportes.slice(0, ultimoMes + 1)), totDesp = soma(despMes);
+            const taxaAno = totRec > 0 ? totAp / totRec * 100 : null;
+            const mesesBateu = taxas.filter(t => t !== null && t >= meta).length, mesesComDado = taxas.filter(t => t !== null).length;
+            const card = (rot, val, sub, cor) => `<div class="bg-areia-50 rounded-xl p-3"><p class="text-[10px] font-bold uppercase tracking-wider text-areia-400">${rot}</p><p class="font-display text-base font-bold ${cor || 'text-areia-900'}">${val}</p>${sub ? `<p class="text-[10px] text-areia-500">${sub}</p>` : ''}</div>`;
+            const carregando = !relAnoCache[ano] && navigator.onLine ? '<p class="text-[11px] text-ocre-600">Buscando todos os meses do ano…</p>' : '';
+
+            box.innerHTML = `
+                <div class="flex items-center justify-center"><div class="inline-flex items-center border border-terracota-200 bg-terracota-50/40 rounded-full px-3 py-1.5 space-x-4">
+                    <button type="button" onclick="relMudarAno(-1)" class="w-6 h-6 rounded-full hover:bg-terracota-100 flex items-center justify-center text-terracota-600"><span class="material-icons text-sm">chevron_left</span></button>
+                    <span class="font-display text-xs font-bold text-terracota-600 min-w-[90px] text-center">Ano ${ano}</span>
+                    <button type="button" onclick="relMudarAno(1)" class="w-6 h-6 rounded-full hover:bg-terracota-100 flex items-center justify-center text-terracota-600"><span class="material-icons text-sm">chevron_right</span></button></div></div>
+                ${carregando}
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    ${card('Receita-base', fmtMoedaInt(totRec), 'salário, aluguel, empréstimos')}
+                    ${card('Despesas', fmtMoedaInt(totDesp), 'média ' + fmtMoedaInt(media(despMes)) + '/mês')}
+                    ${card('Guardado', fmtMoedaInt(totAp), 'em patrimônio e investimentos')}
+                    ${card('Taxa de poupança', taxaAno === null ? '—' : String(Math.round(taxaAno)) + '%', mesesComDado ? `bateu a meta em ${mesesBateu} de ${mesesComDado} meses` : '', taxaAno === null ? '' : (taxaAno >= meta ? 'text-oliva-700' : 'text-terracota-600'))}
+                </div>
+                <div><h3 class="font-display text-sm font-bold text-areia-900 mb-2">Taxa de poupança mês a mês</h3>${grafico}</div>
+                <div><div class="flex items-end justify-between gap-2 mb-2"><h3 class="font-display text-sm font-bold text-areia-900">Despesas por categoria</h3><span class="text-[10px] text-areia-400">toque numa categoria para abrir · <span class="bg-terracota-50 text-terracota-700 px-1 rounded">destaque</span> = 30% acima da média</span></div>
+                <div id="relAnoTabelaScroll" class="overflow-x-auto -mx-2 px-2"><table class="w-full min-w-[900px]"><thead><tr class="text-[9px] font-bold uppercase tracking-wider text-areia-400"><th class="sticky left-0 z-10 bg-white text-left py-1">Categoria</th>${nomesMes.map(n => `<th class="text-right px-1.5">${n}</th>`).join('')}<th class="text-right px-1.5 border-l border-areia-200">Total</th><th class="text-right pl-1.5">Média</th></tr></thead><tbody>${corpo}</tbody></table></div>
+                <p class="text-[10px] text-areia-400 mt-2">Média = total ÷ ${nMesesMedia} ${nMesesMedia === 1 ? 'mês' : 'meses'} (${NOMES_MESES_PT[primeiroMes].slice(0, 3).toLowerCase()} a ${NOMES_MESES_PT[Math.max(0, ultimoMes)].slice(0, 3).toLowerCase()}, os meses com lançamentos). Compras no cartão contam no mês da compra; reembolsos abatem a categoria. Gastos pagos com provisão aparecem aqui, porque são gasto de verdade.</p></div>`;
+            // no celular, a tabela já abre mostrando os meses mais recentes
+            const sc = document.getElementById('relAnoTabelaScroll');
+            if (sc && sc.scrollWidth > sc.clientWidth) sc.scrollLeft = sc.scrollWidth * Math.max(0, ultimoMes - 2) / 14;
         }
 
     </script>
