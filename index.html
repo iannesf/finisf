@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v13.10</title>
+    <title>Finanças Ianne v13.11</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -161,7 +161,7 @@
         </nav>
 
         <div class="p-3 border-t border-areia-100 text-center">
-            <span class="text-[9px] font-mono text-areia-400">v13.10</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
+            <span class="text-[9px] font-mono text-areia-400">v13.11</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
         </div>
     </aside>
 
@@ -1155,7 +1155,7 @@
             </button>
             </div>
             <div class="mt-5 pt-4 border-t border-areia-100 flex items-center justify-between text-[11px] text-areia-400">
-                <span class="font-mono">v13.10</span>
+                <span class="font-mono">v13.11</span>
                 <div class="flex items-center gap-4">
                     <button type="button" onclick="atualizarAppAgora()" class="font-semibold text-areia-500 hover:text-terracota-500 underline">Atualizar app</button>
                     <button type="button" onclick="fecharMenuMobile(); sairDesteAparelho()" class="font-semibold text-areia-500 hover:text-terracota-500 underline">Sair deste aparelho</button>
@@ -1198,7 +1198,7 @@
         }
         function sairDesteAparelho() {
             if (!confirm('Sair deste aparelho? Você vai precisar digitar o PIN de novo.')) return;
-            const limpar = () => { try { localStorage.removeItem('finisf_token'); localStorage.removeItem('finisf_pin'); } catch (e) {} recarregarPagina(); };
+            const limpar = () => { try { localStorage.removeItem('finisf_token'); localStorage.removeItem('finisf_pin'); localStorage.removeItem('finisf_trava'); } catch (e) {} recarregarPagina(); };
             if (meuToken) chamadaSessao({ acao: 'logout', token: meuToken }, limpar); else limpar();
         }
         function mostrarTelaLogin(msg) {
@@ -1223,7 +1223,7 @@
                     btn.disabled = false; btn.textContent = 'Entrar';
                     if (r && r.result === 'success' && r.token) {
                         try { localStorage.setItem('finisf_token', r.token); localStorage.removeItem('finisf_pin'); } catch (e) {}
-                        recarregarPagina();
+                        travaGuardarPin(pin).finally(recarregarPagina);
                     } else {
                         document.getElementById('telaLoginMsg').textContent = r ? (r.message || 'Não foi possível entrar.') : 'Sem conexão com o servidor.';
                         document.getElementById('telaLoginPin').value = '';
@@ -1232,7 +1232,86 @@
             };
             setTimeout(() => { const i = document.getElementById('telaLoginPin'); if (i) i.focus(); }, 50);
         }
+        // ==========================================
+        // 🔒 TRAVA DO CELULAR (v13.11): pede o PIN toda vez que o app abre no celular
+        // e quando você volta para ele depois de 1 minuto fora. A conferência é feita no aparelho
+        // (o PIN não fica guardado, só uma "impressão digital" dele, com PBKDF2), então funciona sem internet.
+        // 5 erros seguidos = sai do aparelho (aí precisa do PIN com internet, conferido no servidor).
+        // ==========================================
+        const TRAVA_VOLTA_MS = 60 * 1000, TRAVA_ERROS_MAX = 5;
+        function travaEhCelular() {
+            try { return window.matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820; } catch (e) { return false; }
+        }
+        function travaBytesHex(buf) { return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join(''); }
+        async function travaHash(pin, saltHex) {
+            const salt = new Uint8Array(saltHex.match(/../g).map(h => parseInt(h, 16)));
+            const chave = await crypto.subtle.importKey('raw', new TextEncoder().encode(String(pin)), 'PBKDF2', false, ['deriveBits']);
+            const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 150000, hash: 'SHA-256' }, chave, 256);
+            return travaBytesHex(bits);
+        }
+        async function travaGuardarPin(pin) {
+            try {
+                if (!(window.crypto && crypto.subtle)) return;
+                const salt = travaBytesHex(crypto.getRandomValues(new Uint8Array(16)));
+                localStorage.setItem('finisf_trava', JSON.stringify({ salt, hash: await travaHash(pin, salt), erros: 0 }));
+            } catch (e) {}
+        }
+        function travaLer() { try { return JSON.parse(localStorage.getItem('finisf_trava') || 'null'); } catch (e) { return null; } }
+        let travaAberta = false, travaSaiuEm = 0;
+        function mostrarTrava() {
+            if (travaAberta || document.getElementById('telaLogin') || !meuToken) return;
+            travaAberta = true;
+            const tela = document.createElement('div');
+            tela.id = 'telaTrava'; tela.className = 'fixed inset-0 z-[210] bg-areia-50 flex items-center justify-center p-6';
+            tela.innerHTML = `<form class="bg-white rounded-3xl shadow-xl border border-areia-200 w-full max-w-xs p-6 space-y-4 text-center">
+                <span class="material-icons text-4xl text-terracota-500">lock</span>
+                <h2 class="font-display text-lg font-bold text-areia-900">Digite seu PIN</h2>
+                <input id="travaPin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" class="w-full p-3.5 border border-areia-200 rounded-xl text-center text-lg tracking-widest outline-none focus:ring-1 focus:ring-terracota-500">
+                <p id="travaMsg" class="text-xs text-terracota-600 min-h-[1rem]"></p>
+                <button type="submit" id="travaBtn" class="w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider text-white bg-terracota-500 hover:bg-terracota-600">Desbloquear</button>
+                <button type="button" id="travaSair" class="text-[11px] text-areia-400 underline">Sair deste aparelho</button></form>`;
+            document.body.appendChild(tela);
+            const msg = t => { document.getElementById('travaMsg').textContent = t || ''; };
+            const liberar = () => { tela.remove(); travaAberta = false; };
+            tela.querySelector('#travaSair').onclick = () => { try { localStorage.removeItem('finisf_token'); localStorage.removeItem('finisf_trava'); } catch (e) {} recarregarPagina(); };
+            tela.querySelector('form').onsubmit = async (ev) => {
+                ev.preventDefault();
+                const inp = document.getElementById('travaPin'), pin = inp.value;
+                if (!pin) return;
+                const btn = document.getElementById('travaBtn'); btn.disabled = true;
+                const t = travaLer();
+                if (t && t.hash && window.crypto && crypto.subtle) {
+                    let ok = false;
+                    try { ok = (await travaHash(pin, t.salt)) === t.hash; } catch (e) {}
+                    btn.disabled = false;
+                    if (ok) { t.erros = 0; try { localStorage.setItem('finisf_trava', JSON.stringify(t)); } catch (e) {} liberar(); return; }
+                    t.erros = (t.erros || 0) + 1;
+                    if (t.erros >= TRAVA_ERROS_MAX) { try { localStorage.removeItem('finisf_token'); localStorage.removeItem('finisf_trava'); } catch (e) {} alert('PIN errado ' + TRAVA_ERROS_MAX + ' vezes. Por segurança, o app saiu deste aparelho.'); recarregarPagina(); return; }
+                    try { localStorage.setItem('finisf_trava', JSON.stringify(t)); } catch (e) {}
+                    inp.value = ''; msg('PIN incorreto. Restam ' + (TRAVA_ERROS_MAX - t.erros) + ' tentativa(s).');
+                    return;
+                }
+                // primeira vez depois da atualização: confere no servidor e guarda para as próximas
+                btn.textContent = 'Conferindo...';
+                chamadaSessao({ acao: 'login', pin }, r => {
+                    btn.disabled = false; btn.textContent = 'Desbloquear';
+                    if (r && r.result === 'success' && r.token) {
+                        meuToken = r.token;
+                        try { localStorage.setItem('finisf_token', r.token); } catch (e) {}
+                        travaGuardarPin(pin); liberar();
+                    } else { inp.value = ''; msg(r ? (r.message || 'PIN incorreto.') : 'Sem internet para conferir o PIN desta vez. Tente de novo com conexão.'); }
+                });
+            };
+            setTimeout(() => { const i = document.getElementById('travaPin'); if (i) i.focus(); }, 50);
+        }
+        document.addEventListener('visibilitychange', () => {
+            if (!travaEhCelular() || !meuToken) return;
+            if (document.visibilityState === 'hidden') travaSaiuEm = Date.now();
+            else if (travaSaiuEm && Date.now() - travaSaiuEm > TRAVA_VOLTA_MS) mostrarTrava();
+        });
+
         function iniciarSessao() {
+            if (meuToken && travaEhCelular()) mostrarTrava();
             if (meuToken) {
                 // confere se o token ainda vale (sem rede: segue em frente, a fila offline cuida)
                 chamadaSessao({ acao: 'ping', token: meuToken }, r => {
@@ -1260,7 +1339,7 @@
         // ==========================================
         // 📲 PWA: service worker + aviso de versão nova (v13.1)
         // ==========================================
-        const VERSAO_APP = '13.10';
+        const VERSAO_APP = '13.11';
         let ultimaChecagemVersao = Date.now();
         if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
             window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
