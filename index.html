@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v13.11</title>
+    <title>Finanças Ianne v13.12</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -161,7 +161,7 @@
         </nav>
 
         <div class="p-3 border-t border-areia-100 text-center">
-            <span class="text-[9px] font-mono text-areia-400">v13.11</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
+            <span class="text-[9px] font-mono text-areia-400">v13.12</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
         </div>
     </aside>
 
@@ -353,6 +353,14 @@
 
                         <p id="dicaReembolso" class="hidden text-[11px] text-oliva-800 bg-oliva-50 border border-oliva-200 rounded-xl px-3 py-2.5 leading-relaxed"><strong>Como funciona:</strong> escolha a categoria da despesa que está sendo reembolsada. O valor <strong>entra na conta</strong>, <strong>diminui o gasto</strong> dessa categoria e <strong>não conta como receita</strong>.</p>
                         <div id="blocoCategorias" class="grid grid-cols-2 gap-3">
+                            <div class="col-span-2 relative">
+                                <label class="block text-[11px] font-bold text-areia-400 uppercase tracking-wider mb-1">Buscar categoria ou subcategoria</label>
+                                <div class="relative">
+                                    <span class="material-icons absolute left-3 top-1/2 -translate-y-1/2 text-areia-400 text-base pointer-events-none">search</span>
+                                    <input type="text" id="buscaCategoriaForm" autocomplete="off" placeholder="Ex.: uber, mercado, farmácia..." oninput="buscarCategoriaForm(this.value)" onkeydown="teclaBuscaCategoria(event)" onfocus="if(this.value) buscarCategoriaForm(this.value)" onblur="setTimeout(fecharBuscaCategoria, 180)" class="w-full p-3 pl-9 border border-areia-200 rounded-xl text-xs bg-white font-medium text-areia-800 outline-none focus:border-terracota-300">
+                                </div>
+                                <div id="boxBuscaCategoria" class="hidden absolute left-0 right-0 z-30 mt-1 bg-white border border-areia-200 rounded-xl shadow-lg max-h-64 overflow-y-auto"></div>
+                            </div>
                             <div>
                                 <label class="block text-[11px] font-bold text-areia-400 uppercase tracking-wider mb-1">Categoria</label>
                                 <select id="macroCat" class="w-full p-3 border border-areia-200 rounded-xl text-xs bg-areia-50 font-medium text-areia-800 outline-none" onchange="alwaysUpdateMicros(); checarAlertaOrcamento();"></select>
@@ -1155,7 +1163,7 @@
             </button>
             </div>
             <div class="mt-5 pt-4 border-t border-areia-100 flex items-center justify-between text-[11px] text-areia-400">
-                <span class="font-mono">v13.11</span>
+                <span class="font-mono">v13.12</span>
                 <div class="flex items-center gap-4">
                     <button type="button" onclick="atualizarAppAgora()" class="font-semibold text-areia-500 hover:text-terracota-500 underline">Atualizar app</button>
                     <button type="button" onclick="fecharMenuMobile(); sairDesteAparelho()" class="font-semibold text-areia-500 hover:text-terracota-500 underline">Sair deste aparelho</button>
@@ -1339,7 +1347,7 @@
         // ==========================================
         // 📲 PWA: service worker + aviso de versão nova (v13.1)
         // ==========================================
-        const VERSAO_APP = '13.11';
+        const VERSAO_APP = '13.12';
         let ultimaChecagemVersao = Date.now();
         if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
             window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
@@ -1824,7 +1832,8 @@
         let seqPeriodo = 0;
         let ultimoFiltroFluxo = 'TODOS'; 
         let gastosAgrupadosMesMacro = {}; 
-        let limiteLinhasExibidas = 30;
+        const LIMITE_LINHAS_PADRAO = 400; // v13.12: mostra o período inteiro (o botão "carregar mais" só aparece acima de 400 linhas)
+        let limiteLinhasExibidas = LIMITE_LINHAS_PADRAO;
         let offsetSheetsExtrato = 0;
         let temMaisNoSheets = false;
 
@@ -4919,7 +4928,9 @@
             });
             const lista = [];
             grupos.forEach((g, chave) => {
-                const melhor = [...g.combos.values()].sort((x, y) => (y.n - x.n) || (y.dt - x.dt))[0];
+                // prefere o que você já lançou do mesmo tipo que está escolhido agora (ex.: Uber no cartão)
+                const mesmoTipo = c => (c.item && c.item.tipo === fluxoAtual) ? 1 : 0;
+                const melhor = [...g.combos.values()].sort((x, y) => (mesmoTipo(y) - mesmoTipo(x)) || (y.n - x.n) || (y.dt - x.dt))[0];
                 lista.push({ sug: melhor.item, n: g.n, comeca: chave.startsWith(termo) ? 1 : 0, dt: melhor.dt, chave });
             });
             // o que você lançou neste aparelho e ainda não está no histórico carregado
@@ -4981,8 +4992,15 @@
         // Preenche TUDO (descrição, tipo, categoria, conta e valor) para você só ajustar o que mudou
         function aplicarSugestao(m) {
             const g = id => document.getElementById(id);
-            const tipo = (m.tipo === 'Receita' || m.tipo === 'Cartão') ? m.tipo : 'Despesa';
+            const tipoSug = (m.tipo === 'Receita' || m.tipo === 'Cartão') ? m.tipo : 'Despesa';
+            // v13.12: se você já escolheu "Despesa" ou "Cartão", o tipo escolhido é mantido
+            // (antes, escolher uma sugestão lançada como despesa trocava o cartão para despesa comum)
+            const ehGasto = t => t === 'Despesa' || t === 'Cartão';
+            const tipo = (ehGasto(fluxoAtual) && ehGasto(tipoSug) && !modoEstorno) ? fluxoAtual : tipoSug;
+            const valorDigitado = parseFloat((g('valorInput') || {}).value) || 0;
+            const dataDigitada = lerDataIso('dataGasto');
             setFluxo(tipo); // limpa o formulário e remonta as opções do tipo escolhido
+            if (dataDigitada) { gravarDataIso('dataGasto', dataDigitada); atualizarStatusPorData(); autoAjustarVencimento(); }
             g('descricaoInput').value = m.desc;
             const temOpcao = (sel, v) => sel && [...sel.options].some(o => o.value === v);
             if (temOpcao(g('macroCat'), m.macro)) g('macroCat').value = m.macro;
@@ -4991,7 +5009,7 @@
             if (temOpcao(g('contaOrigem'), m.conta)) g('contaOrigem').value = m.conta;
             atualizarBlocoProvisao();
             if (m.tag && m.tag.indexOf('PROV|') === 0 && g('provisaoUso') && temOpcao(g('provisaoUso'), m.tag.slice(5))) g('provisaoUso').value = m.tag.slice(5);
-            if (m.valor > 0) {
+            if (m.valor > 0 && !(valorDigitado > 0)) {
                 const campoValor = g('valorFalsoInput');
                 campoValor.value = String(Math.round(m.valor * 100));
                 mascaraMoeda(campoValor);
@@ -5103,8 +5121,8 @@
             }
         }
 
-        function resgatarLimiteEDecorar() { limiteLinhasExibidas = 30; }
-        function incrementarPaginaExtrato() { limiteLinhasExibidas += 30; filtrarExtrato(ultimoFiltroFluxo); }
+        function resgatarLimiteEDecorar() { limiteLinhasExibidas = LIMITE_LINHAS_PADRAO; }
+        function incrementarPaginaExtrato() { limiteLinhasExibidas += LIMITE_LINHAS_PADRAO; filtrarExtrato(ultimoFiltroFluxo); }
 
         // ---- Filtro "fatura": usado ao tocar num cartão na tela Cartões
         let filtroFaturaExtrato = null; // { conta, ym, vencIso, vencTxt }
@@ -5195,7 +5213,8 @@
             const baseRegistros = obterTodosRegistrosUnificados().sort((a, b) => {
                 const da = parseDataBr(a.dataGasto) || new Date(0);
                 const db = parseDataBr(b.dataGasto) || new Date(0);
-                return ordemDataExtrato === 'asc' ? (da - db) : (db - da);
+                const dif = ordemDataExtrato === 'asc' ? (da - db) : (db - da);
+                return dif; // mesma data: mantém a ordem da planilha (o lançado por último primeiro)
             });
 
             let recCards = 0;
@@ -5260,6 +5279,8 @@
                 if (containerMob) containerMob.innerHTML = `<p class="py-6 text-center text-xs text-areia-400 italic">Nenhuma transação encontrada.</p>`;
             }
 
+            // v13.12: monta o HTML todo de uma vez (bem mais rápido que somar linha a linha), então dá para mostrar o mês inteiro
+            const htmlDesk = [], htmlMob = [];
             const adicionarLinhaItem = (i, filho) => {
                 const ehTransf = (i.tipo === 'Transferência');
                 const ehPositivo = (i.tipo === 'Receita' || i.tipo === 'Ajuste +' || ehEstorno(i));
@@ -5278,7 +5299,7 @@
                     const btnEfetivarAcao = ehPendente
                         ? `<button type="button" onclick="efetivarLinha('${i.id}')" title="Efetuar" class="material-icons text-oliva-600 text-base hover:text-oliva-800 transition">check_circle</button>`
                         : ``;
-                    tbody.innerHTML += `
+                    htmlDesk.push(`
                         <tr class="${filho ? 'bg-areia-50/70' : ''} hover:bg-areia-50/80 transition">
                             <td class="py-3.5 pl-4 pr-0"><input type="checkbox" class="chk-linha-extrato accent-terracota-500" data-id="${escaparHtmlModal(String(i.id))}" ${selecaoExtrato.has(String(i.id)) ? 'checked' : ''} onchange="selecionarLinhaExtrato(this.dataset.id, this.checked)" aria-label="Selecionar"></td>
                             <td class="py-3.5 px-5 text-center">${iconeSituacao}</td>
@@ -5295,12 +5316,12 @@
                                 </div>
                             </td>
                         </tr>
-                    `;
+                    `);
                 }
                 if (containerMob) {
                     const badgeStatus = ehPendente ? ` · <span class="bg-ocre-100 px-1.5 py-0.5 rounded font-semibold text-ocre-600 text-[9px]">NÃO EFETUADO</span>` : '';
                     const botaoEfetivarMob = ehPendente ? `<button type="button" onclick="efetivarLinha('${i.id}')" title="Efetuar lançamento" class="material-icons text-oliva-500 text-lg hover:text-oliva-700 transition active:scale-90">check_circle</button>` : '';
-                    containerMob.innerHTML += `<div class="py-3.5 flex justify-between items-center first:pt-1 ${filho ? 'pl-4 bg-areia-50/60' : ''}"><div class="flex items-center gap-2.5 min-w-0"><input type="checkbox" class="chk-linha-extrato accent-terracota-500 shrink-0" data-id="${escaparHtmlModal(String(i.id))}" ${selecaoExtrato.has(String(i.id)) ? 'checked' : ''} onchange="selecionarLinhaExtrato(this.dataset.id, this.checked)" aria-label="Selecionar"><div class="min-w-0"><p class="text-xs font-semibold text-areia-800">${escaparHtmlModal(i.descricao)}${ehEstorno(i) ? ' <span class="bg-oliva-100 text-oliva-700 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase">Estorno</span>' : ''}${ehReembolso(i) ? ' <span class="ml-1 bg-oliva-100 text-oliva-700 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase">Reembolso</span>' : ''}</p><p class="text-[10px] text-areia-400 mt-0.5">${dataFormatada} · <span class="bg-areia-100 px-1.5 py-0.5 rounded font-medium text-areia-800">${contaExibicao}</span> · <span class="text-areia-500">${escaparHtmlModal(i.macro || i.micro || (i.tipo === 'Receita' ? 'Receita · sem categoria' : '-'))}</span>${badgeStatus}</p></div></div><div class="flex items-center space-x-3"><p class="font-display text-xs font-semibold ${sCor}">${(ehEstorno(i) ? '+ ' : '') + valorExibidoItem(i)}</p>${botaoEfetivarMob}<button type="button" onclick="editarLinha('${i.id}')" title="Editar" class="material-icons text-areia-400 text-lg hover:text-oliva-600 transition">edit</button><button type="button" onclick="excluirLinha('${i.id}')" title="Excluir" class="material-icons text-areia-300 text-lg hover:text-terracota-500 transition">delete_outline</button></div></div>`;
+                    htmlMob.push(`<div class="py-3.5 flex justify-between items-center first:pt-1 ${filho ? 'pl-4 bg-areia-50/60' : ''}"><div class="flex items-center gap-2.5 min-w-0"><input type="checkbox" class="chk-linha-extrato accent-terracota-500 shrink-0" data-id="${escaparHtmlModal(String(i.id))}" ${selecaoExtrato.has(String(i.id)) ? 'checked' : ''} onchange="selecionarLinhaExtrato(this.dataset.id, this.checked)" aria-label="Selecionar"><div class="min-w-0"><p class="text-xs font-semibold text-areia-800">${escaparHtmlModal(i.descricao)}${ehEstorno(i) ? ' <span class="bg-oliva-100 text-oliva-700 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase">Estorno</span>' : ''}${ehReembolso(i) ? ' <span class="ml-1 bg-oliva-100 text-oliva-700 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase">Reembolso</span>' : ''}</p><p class="text-[10px] text-areia-400 mt-0.5">${dataFormatada} · <span class="bg-areia-100 px-1.5 py-0.5 rounded font-medium text-areia-800">${contaExibicao}</span> · <span class="text-areia-500">${escaparHtmlModal(i.macro || i.micro || (i.tipo === 'Receita' ? 'Receita · sem categoria' : '-'))}</span>${badgeStatus}</p></div></div><div class="flex items-center space-x-3"><p class="font-display text-xs font-semibold ${sCor}">${(ehEstorno(i) ? '+ ' : '') + valorExibidoItem(i)}</p>${botaoEfetivarMob}<button type="button" onclick="editarLinha('${i.id}')" title="Editar" class="material-icons text-areia-400 text-lg hover:text-oliva-600 transition">edit</button><button type="button" onclick="excluirLinha('${i.id}')" title="Excluir" class="material-icons text-areia-300 text-lg hover:text-terracota-500 transition">delete_outline</button></div></div>`);
                 }
             };
 
@@ -5318,7 +5339,7 @@
                 const dataVenc = formatarDataExibicao(e.venc);
                 const chaveAttr = escaparHtmlModal(e.chave);
                 if (tbody) {
-                    tbody.innerHTML += `
+                    htmlDesk.push(`
                         <tr class="bg-ocre-50/50 hover:bg-ocre-50 transition cursor-pointer" data-chave="${chaveAttr}" onclick="alternarGrupoExtrato(this.dataset.chave)">
                             <td class="py-3.5 pl-4 pr-0" onclick="event.stopPropagation()"><input type="checkbox" class="chk-grupo-extrato accent-terracota-500" data-chave="${chaveAttr}" onchange="selecionarGrupoExtrato(this.dataset.chave, this.checked)" aria-label="Selecionar a fatura inteira"></td>
                             <td class="py-3.5 px-5 text-center">${icone}</td>
@@ -5328,13 +5349,15 @@
                             <td class="py-3.5 px-4"><span class="bg-areia-100 text-areia-800 px-2 py-0.5 rounded-md font-medium text-[11px]">${escaparHtmlModal(e.conta)}</span></td>
                             <td class="py-3.5 px-4 text-right font-display font-bold text-terracota-600 whitespace-nowrap">${fmtMoeda(e.total)}</td>
                             <td class="py-3.5 px-5 text-center"><span class="material-icons text-areia-400 text-lg">${aberto ? 'expand_less' : 'expand_more'}</span></td>
-                        </tr>`;
+                        </tr>`);
                 }
                 if (containerMob) {
-                    containerMob.innerHTML += `<div class="py-3.5 flex justify-between items-center first:pt-1 cursor-pointer" data-chave="${chaveAttr}" onclick="alternarGrupoExtrato(this.dataset.chave)"><div class="flex items-center gap-2.5 min-w-0"><input type="checkbox" class="chk-grupo-extrato accent-terracota-500 shrink-0" data-chave="${chaveAttr}" onclick="event.stopPropagation()" onchange="selecionarGrupoExtrato(this.dataset.chave, this.checked)" aria-label="Selecionar a fatura inteira"><div class="min-w-0"><p class="text-xs font-semibold text-areia-800"><span class="material-icons text-sm text-ocre-600 align-middle mr-0.5">credit_card</span>Fatura ${escaparHtmlModal(e.conta)}</p><p class="text-[10px] text-areia-400 mt-0.5">Vence ${dataVenc} · ${nTxt}${nPend ? ` · <span class="bg-ocre-100 px-1.5 py-0.5 rounded font-semibold text-ocre-600 text-[9px]">${nPend} PENDENTE${nPend > 1 ? 'S' : ''}</span>` : ''}</p></div></div><div class="flex items-center space-x-2"><p class="font-display text-xs font-semibold text-terracota-600">${fmtMoeda(e.total)}</p><span class="material-icons text-areia-400 text-lg">${aberto ? 'expand_less' : 'expand_more'}</span></div></div>`;
+                    htmlMob.push(`<div class="py-3.5 flex justify-between items-center first:pt-1 cursor-pointer" data-chave="${chaveAttr}" onclick="alternarGrupoExtrato(this.dataset.chave)"><div class="flex items-center gap-2.5 min-w-0"><input type="checkbox" class="chk-grupo-extrato accent-terracota-500 shrink-0" data-chave="${chaveAttr}" onclick="event.stopPropagation()" onchange="selecionarGrupoExtrato(this.dataset.chave, this.checked)" aria-label="Selecionar a fatura inteira"><div class="min-w-0"><p class="text-xs font-semibold text-areia-800"><span class="material-icons text-sm text-ocre-600 align-middle mr-0.5">credit_card</span>Fatura ${escaparHtmlModal(e.conta)}</p><p class="text-[10px] text-areia-400 mt-0.5">Vence ${dataVenc} · ${nTxt}${nPend ? ` · <span class="bg-ocre-100 px-1.5 py-0.5 rounded font-semibold text-ocre-600 text-[9px]">${nPend} PENDENTE${nPend > 1 ? 'S' : ''}</span>` : ''}</p></div></div><div class="flex items-center space-x-2"><p class="font-display text-xs font-semibold text-terracota-600">${fmtMoeda(e.total)}</p><span class="material-icons text-areia-400 text-lg">${aberto ? 'expand_less' : 'expand_more'}</span></div></div>`);
                 }
                 if (aberto) e.itens.forEach(i => adicionarLinhaItem(i, true));
             });
+            if (tbody && htmlDesk.length) tbody.innerHTML = htmlDesk.join('');
+            if (containerMob && htmlMob.length) containerMob.innerHTML = htmlMob.join('');
             atualizarBotoesVisaoExtrato();
             sincronizarCheckboxesExtrato();
 
@@ -5724,6 +5747,7 @@
                 selectMicro.selectedIndex = -1;
                 selectMicro.disabled = true;
             }
+            if (!manter && g('buscaCategoriaForm')) { g('buscaCategoriaForm').value = ''; fecharBuscaCategoria(); }
 
             document.querySelectorAll('#pagLancamento button[id^="fluxo_"]').forEach(b => {
                 if(b.id === 'fluxo_ajuste' || b.id === 'fluxo_reembolso') b.className = "col-span-1 md:col-span-2 py-2 rounded-xl font-semibold text-[11px] uppercase tracking-wider bg-areia-50 text-areia-800 border border-areia-200 transition";
@@ -5825,6 +5849,82 @@
                 s.disabled = true;
                 s.className = "w-full p-3 border border-areia-200 rounded-xl text-xs bg-areia-100/60 text-areia-500 outline-none";
             }
+        }
+
+        // 🔎 BUSCA DE CATEGORIA (v13.12): digite a subcategoria (ex.: "uber") ou a categoria e escolha na lista.
+        // As duas listas (Categoria e Subcategoria) continuam funcionando para quem prefere navegar.
+        let buscaCatIdx = -1;
+        let buscaCatResultados = [];
+        function buscarCategoriaForm(txt) {
+            const box = document.getElementById('boxBuscaCategoria'); if (!box) return;
+            const termo = normalizarDescricao(txt);
+            buscaCatIdx = -1; buscaCatResultados = [];
+            if (termo.length < 1) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+            const cats = fluxoAtual === 'Receita' ? dadosCategoriasReceitas : dadosCategorias;
+            const res = [];
+            Object.keys(cats || {}).forEach(macro => {
+                const nMacro = normalizarDescricao(macro);
+                const macroBate = nMacro.includes(termo);
+                (cats[macro] || []).forEach(micro => {
+                    const nMicro = normalizarDescricao(micro);
+                    if (nMicro.includes(termo)) res.push({ macro, micro, peso: nMicro.startsWith(termo) ? 0 : 1 });
+                    else if (macroBate) res.push({ macro, micro, peso: 3 });
+                });
+                if (macroBate) res.push({ macro, micro: '', peso: nMacro.startsWith(termo) ? 2 : 2.5 });
+            });
+            res.sort((a, b) => (a.peso - b.peso) || a.macro.localeCompare(b.macro) || a.micro.localeCompare(b.micro));
+            buscaCatResultados = res.slice(0, 12);
+            if (!buscaCatResultados.length) {
+                box.innerHTML = '<p class="p-3 text-[11px] text-areia-400 italic">Nenhuma categoria com esse nome.</p>';
+                box.classList.remove('hidden'); return;
+            }
+            box.innerHTML = buscaCatResultados.map((r, i) => r.micro
+                ? `<div class="busca-cat-item p-3 text-xs cursor-pointer hover:bg-areia-50 flex justify-between gap-2" onmousedown="event.preventDefault(); escolherCategoriaBusca(${i})"><span class="font-semibold text-areia-900">${escaparHtmlModal(r.micro)}</span><span class="text-[10px] text-areia-400 text-right">${escaparHtmlModal(r.macro)}</span></div>`
+                : `<div class="busca-cat-item p-3 text-xs cursor-pointer hover:bg-areia-50 flex justify-between gap-2" onmousedown="event.preventDefault(); escolherCategoriaBusca(${i})"><span class="font-semibold text-areia-900">${escaparHtmlModal(r.macro)}</span><span class="text-[10px] text-areia-400 text-right">categoria · escolher a subcategoria depois</span></div>`).join('');
+            box.classList.remove('hidden');
+        }
+        function escolherCategoriaBusca(i) {
+            const r = buscaCatResultados[i]; if (!r) return;
+            const g = id => document.getElementById(id);
+            const temOpcao = (sel, v) => sel && [...sel.options].some(o => o.value === v);
+            if (!temOpcao(g('macroCat'), r.macro)) return;
+            g('macroCat').value = r.macro;
+            alwaysUpdateMicros();
+            if (r.micro && temOpcao(g('microCat'), r.micro)) g('microCat').value = r.micro;
+            g('buscaCategoriaForm').value = '';
+            fecharBuscaCategoria();
+            checarAlertaOrcamento();
+            if (!r.micro && g('microCat')) g('microCat').focus();
+        }
+        function fecharBuscaCategoria() {
+            const box = document.getElementById('boxBuscaCategoria'); if (box) { box.classList.add('hidden'); box.innerHTML = ''; }
+            buscaCatIdx = -1;
+        }
+        function teclaBuscaCategoria(e) {
+            const box = document.getElementById('boxBuscaCategoria');
+            if (e.key === 'Enter') e.preventDefault(); // Enter aqui nunca envia o lançamento
+            if (!box || box.classList.contains('hidden')) return;
+            const itens = [...box.querySelectorAll('.busca-cat-item')];
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                if (!itens.length) return;
+                e.preventDefault();
+                buscaCatIdx = e.key === 'ArrowDown' ? (buscaCatIdx + 1) % itens.length : (buscaCatIdx <= 0 ? itens.length - 1 : buscaCatIdx - 1);
+                itens.forEach((el, i) => el.classList.toggle('bg-areia-100', i === buscaCatIdx));
+            } else if (e.key === 'Enter') {
+                e.preventDefault(); // não envia o formulário
+                if (itens.length) escolherCategoriaBusca(buscaCatIdx >= 0 ? buscaCatIdx : 0);
+            } else if (e.key === 'Escape') { fecharBuscaCategoria(); }
+        }
+
+        // Aviso rápido no rodapé (some sozinho)
+        function avisoRapido(texto) {
+            const velho = document.getElementById('avisoRapidoApp'); if (velho) velho.remove();
+            const av = document.createElement('div');
+            av.id = 'avisoRapidoApp';
+            av.className = 'fixed left-3 right-3 bottom-20 md:bottom-5 md:left-auto md:right-5 md:w-96 z-[140] bg-oliva-700 text-white rounded-2xl shadow-2xl px-4 py-3 text-xs font-semibold';
+            av.textContent = texto;
+            document.body.appendChild(av);
+            setTimeout(() => { if (av.parentNode) av.remove(); }, 4500);
         }
 
         function submeterFinanceForm(destino) {
@@ -5946,6 +6046,16 @@
             }
             if (envioEmAndamento) envioEmAndamento.estado = 'ok';
             if(r && r.result === "success") {
+                // v13.12: confirma onde o lançamento vai aparecer (Transações mostra o mês da data da compra/gasto)
+                try {
+                    const pe = (envioEmAndamento && envioEmAndamento.params) || {};
+                    const iso = String(pe.dataGasto || ''); const pt = iso.split('-');
+                    if (pt.length === 3) {
+                        const outroMes = (parseInt(pt[1], 10) - 1) !== mesSelecionadoGlobal || parseInt(pt[0], 10) !== anoSelecionadoGlobal;
+                        avisoRapido(`Salvo: ${pe.descricao || 'lançamento'} · ${pt[2]}/${pt[1]}/${pt[0]}${pe.contaOrigem ? ' · ' + pe.contaOrigem : ''}` +
+                            (outroMes ? ` — aparece em ${NOMES_MESES_PT[parseInt(pt[1], 10) - 1]}/${pt[0]}` : ''));
+                    }
+                } catch (e) {}
                 limparFormularioPosEnvio();
                 invalidarPeriodos();
                 sincronizarConfiguracoesPlanilha();
@@ -6007,6 +6117,40 @@
                 if (u.mes < ym) anterior -= u.valor; else if (u.mes === ym) utilizado += u.valor;
             });
             return { anterior: provArred(anterior), aportado: provArred(aportado), utilizado: provArred(utilizado), saldo: provArred(anterior + aportado - utilizado), saldoTotal: provArred(total) };
+        }
+        // v13.12: "até hoje". Parcelas/usos com data futura (ex.: 2ª parcela da selagem em janeiro) ainda não saíram
+        // da caixinha, então não entram na conferência caixinha × provisões de hoje.
+        function provChaveData(dataBr, ymReserva) {
+            const p = String(dataBr || '').split('/');
+            if (p.length === 3) return p[2] + p[1].padStart(2, '0') + p[0].padStart(2, '0');
+            return ymReserva ? String(ymReserva).replace('-', '') + '01' : '';
+        }
+        function provHojeChave() { const h = obterDataHojeIsoLocal().split('-'); return h[0] + h[1] + h[2]; }
+        function provSaldoAteHoje(nome) {
+            const hoje = provHojeChave();
+            let ate = 0, futuro = 0;
+            (provDados.movimentos || []).forEach(m => {
+                if (m.prov !== nome) return;
+                const liq = (m.entrada || 0) - (m.saida || 0);
+                if (provChaveData(m.data, m.mes) > hoje) futuro += liq; else ate += liq;
+            });
+            (provDados.usos || []).forEach(u => {
+                if (u.prov !== nome) return;
+                if (provChaveData(u.data, u.mes) > hoje) futuro -= u.valor; else ate -= u.valor;
+            });
+            return { ate: provArred(ate), futuro: provArred(futuro) };
+        }
+        // Resgates da caixinha já com data vencida mas ainda "não efetuados" em Transações
+        function provResgatesPendentesAteHoje() {
+            const cx = contaCaixinha(); if (!cx) return 0;
+            const hoje = provHojeChave();
+            let s = 0;
+            obterTodosRegistrosUnificados().forEach(i => {
+                if (i.tipo !== 'Transferência' || i.status !== 'Pendente' || provChaveData(i.dataGasto) > hoje) return;
+                if (i.conta === cx && i.contaDestino !== cx) s += parseFloat(i.valor) || 0;
+                else if (i.contaDestino === cx && i.conta !== cx) s -= parseFloat(i.valor) || 0;
+            });
+            return provArred(s);
         }
         function provPlanoMes(nome, ym) { const x = (provDados.plano || []).find(p => p.prov === nome && p.mes === ym); return x ? x.valor : 0; }
         function provAporteRecebido(ym) {
@@ -6087,10 +6231,11 @@
             const recebido = provAporteRecebido(ym);
             const distribuido = provTotalDistribuido(ym);
             const ativas = provAtivas();
-            let somaSaldos = 0, tAnt = 0, tAp = 0, tUso = 0, tPlano = 0;
+            let somaSaldos = 0, somaFuturo = 0, tAnt = 0, tAp = 0, tUso = 0, tPlano = 0;
             const linhas = ativas.map(p => {
                 const r = provResumo(p.nome, ym); const plano = provPlanoMes(p.nome, ym);
-                somaSaldos += r.saldoTotal; tAnt += r.anterior; tAp += r.aportado; tUso += r.utilizado; tPlano += plano;
+                const ah = provSaldoAteHoje(p.nome);
+                somaSaldos += ah.ate; somaFuturo += ah.futuro; tAnt += r.anterior; tAp += r.aportado; tUso += r.utilizado; tPlano += plano;
                 const falta = p.meta > 0 ? Math.max(0, p.meta - r.saldo) : 0;
                 const meta = p.meta > 0 ? (falta > 0 ? `<span class="text-areia-500">falta ${fmtMoeda(falta)}</span>` : '<span class="text-oliva-700 font-semibold">meta atingida</span>') : '<span class="text-areia-300">–</span>';
                 const sem = p.nome === PROV_SEM_DESTINO;
@@ -6104,17 +6249,25 @@
                         <button type="button" onclick='abrirEditarProvisao(${JSON.stringify(p.nome)})' title="Editar" class="material-icons text-areia-400 hover:text-oliva-600 text-lg">edit</button>
                     </td></tr>`;
             }).join('');
+            somaSaldos = provArred(somaSaldos); somaFuturo = provArred(somaFuturo);
             const saldoCx = cx ? (saldosVivosContas[cx] || 0) : null;
             const dif = saldoCx === null ? null : provArred(saldoCx - somaSaldos);
-            const aDistribuir = recebido === null ? null : provArred(recebido - distribuido);
+            // diferença que é só resgate ainda não efetuado em Transações: não é erro, falta clicar em "efetuar"
+            const resgPend = provResgatesPendentesAteHoje();
+            const difSoResgate = dif !== null && Math.abs(dif) >= 0.01 && Math.abs(resgPend) >= 0.01 && Math.abs(dif - resgPend) < 0.01;
+            // distribuir mais do que entrou no mês = usou dinheiro que já estava na caixinha (ex.: dezembro, antes do app). Não é erro.
+            const aDistribuirBruto = recebido === null ? null : provArred(recebido - distribuido);
+            const aDistribuir = aDistribuirBruto === null ? null : Math.max(0, aDistribuirBruto);
+            const usouSaldoAntigo = aDistribuirBruto !== null && aDistribuirBruto < -0.009;
             const card = (titulo, valor, sub, cor) => `<div class="bg-white p-4 rounded-2xl border border-areia-200/80"><p class="text-[10px] font-bold uppercase tracking-wider text-areia-400">${titulo}</p><p class="font-display text-lg font-bold ${cor || 'text-areia-900'} mt-1">${valor}</p><p class="text-[10px] text-areia-400 mt-0.5">${sub || ''}</p></div>`;
             const cards = `<div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
                 ${card('Aporte recebido no mês', recebido === null ? '–' : fmtMoeda(recebido), cx ? 'transferido para ' + escaparHtmlModal(cx) : 'conta não definida')}
                 ${card('Já distribuído', fmtMoeda(distribuido), 'entre as provisões')}
-                ${card('A distribuir', aDistribuir === null ? '–' : fmtMoeda(aDistribuir), aDistribuir > 0.009 ? 'ainda sem destino' : (aDistribuir < -0.009 ? 'distribuído a mais que o recebido' : 'tudo distribuído'), aDistribuir > 0.009 ? 'text-terracota-600' : (aDistribuir < -0.009 ? 'text-ocre-600' : 'text-oliva-700'))}
-                ${card('Caixinha × provisões', dif === null ? '–' : (Math.abs(dif) < 0.01 ? 'Conferido' : fmtMoeda(dif)), dif === null ? '' : `caixinha ${fmtMoeda(saldoCx)} · provisões ${fmtMoeda(somaSaldos)}`, dif !== null && Math.abs(dif) >= 0.01 ? 'text-ocre-600' : 'text-oliva-700')}
+                ${card('A distribuir', aDistribuir === null ? '–' : fmtMoeda(aDistribuir), aDistribuir > 0.009 ? 'ainda sem destino' : (usouSaldoAntigo ? `tudo distribuído · ${fmtMoeda(-aDistribuirBruto)} saíram do saldo que já estava na caixinha` : 'tudo distribuído'), aDistribuir > 0.009 ? 'text-terracota-600' : 'text-oliva-700')}
+                ${card('Caixinha × provisões', dif === null ? '–' : (Math.abs(dif) < 0.01 ? 'Conferido' : (difSoResgate ? 'Falta efetuar' : fmtMoeda(dif))), dif === null ? '' : `caixinha ${fmtMoeda(saldoCx)} · provisões ${fmtMoeda(somaSaldos)}`, dif !== null && Math.abs(dif) >= 0.01 && !difSoResgate ? 'text-ocre-600' : 'text-oliva-700')}
             </div>`;
-            const botaoAjuste = (dif !== null && Math.abs(dif) >= 0.01) ? `<div class="flex flex-wrap items-center justify-between gap-2 bg-ocre-50 border border-ocre-200 rounded-xl p-3 text-xs text-ocre-700"><span>A caixinha tem ${fmtMoeda(Math.abs(dif))} ${dif > 0 ? 'a mais' : 'a menos'} que a soma das provisões.</span><button type="button" onclick="ajustarDiferencaProvisoes(${dif})" class="px-3 py-1.5 rounded-lg bg-ocre-600 text-white text-[10px] font-bold uppercase tracking-wider">Lançar a diferença em "${PROV_SEM_DESTINO}"</button></div>` : '';
+            const avisoResgate = difSoResgate ? `<div class="bg-areia-50 border border-areia-200 rounded-xl p-3 text-xs text-areia-700">${fmtMoeda(Math.abs(resgPend))} ${resgPend > 0 ? 'de resgate da caixinha' : 'de aporte para a caixinha'} já está com a data vencida, mas ainda aparece como <strong>não efetuado</strong> em Transações. Quando a transferência acontecer no banco, é só efetuar lá e a conferência fecha.</div>` : '';
+            const botaoAjuste = (dif !== null && Math.abs(dif) >= 0.01 && !difSoResgate) ? `<div class="flex flex-wrap items-center justify-between gap-2 bg-ocre-50 border border-ocre-200 rounded-xl p-3 text-xs text-ocre-700"><span>A caixinha tem ${fmtMoeda(Math.abs(dif))} ${dif > 0 ? 'a mais' : 'a menos'} que a soma das provisões.</span><button type="button" onclick="ajustarDiferencaProvisoes(${dif})" class="px-3 py-1.5 rounded-lg bg-ocre-600 text-white text-[10px] font-bold uppercase tracking-wider">Lançar a diferença em "${PROV_SEM_DESTINO}"</button></div>` : '';
             const arquivadas = (provDados.provisoes || []).filter(p => p.arquivada);
             const htmlArq = arquivadas.length ? `<div class="bg-white p-4 rounded-2xl border border-areia-200/80"><p class="text-[10px] font-bold uppercase tracking-wider text-areia-400 mb-2">Arquivadas</p>${arquivadas.map(p => `<span class="inline-flex items-center space-x-1 mr-2 mb-1 text-xs bg-areia-100 rounded-lg px-2 py-1">${escaparHtmlModal(p.nome)}<button type="button" onclick='arquivarProvisao(${JSON.stringify(p.nome)}, false)' title="Desarquivar" class="material-icons text-sm ml-1 text-areia-500 hover:text-oliva-600">unarchive</button></span>`).join('')}</div>` : '';
             const heroSaldo = `<div class="bg-oliva-700 text-areia-50 p-5 rounded-2xl flex flex-wrap items-center justify-between gap-3">
@@ -6123,9 +6276,10 @@
                 <p class="text-[11px] text-areia-200 mt-0.5">${cx ? 'em ' + escaparHtmlModal(cx) + ' agora' : 'conta da caixinha não definida'}</p></div>
                 <div class="text-right"><p class="text-[10px] font-bold uppercase tracking-widest text-areia-200">Distribuído nas provisões</p>
                 <p class="font-display text-lg font-semibold text-white">${fmtMoeda(somaSaldos)}</p>
-                <p class="text-[11px] text-areia-200 mt-0.5">${dif === null ? '' : (Math.abs(dif) < 0.01 ? 'tudo conferido' : (dif > 0 ? fmtMoeda(dif) + ' ainda sem provisão' : fmtMoeda(-dif) + ' a mais nas provisões'))}</p></div>
+                <p class="text-[11px] text-areia-200 mt-0.5">${dif === null ? '' : (Math.abs(dif) < 0.01 ? 'tudo conferido' : (difSoResgate ? 'falta efetuar um resgate em Transações' : (dif > 0 ? fmtMoeda(dif) + ' ainda sem provisão' : fmtMoeda(-dif) + ' a mais nas provisões')))}</p>
+                ${somaFuturo < -0.009 ? `<p class="text-[11px] text-areia-200 mt-0.5">${fmtMoeda(-somaFuturo)} já comprometidos em lançamentos futuros (ex.: próximas parcelas)</p>` : ''}</div>
             </div>`;
-            return `${heroSaldo}${cards}${botaoAjuste}
+            return `${heroSaldo}${cards}${avisoResgate}${botaoAjuste}
                 <div class="bg-white rounded-2xl border border-areia-200/80 overflow-x-auto"><table class="w-full min-w-[720px]">
                 <thead><tr class="text-[10px] font-bold uppercase tracking-wider text-areia-400"><th class="py-3 px-3 text-left">Provisão</th><th class="py-3 px-3 text-right">Mês anterior</th><th class="py-3 px-3 text-right">Plano do mês</th><th class="py-3 px-3 text-right">Aportado</th><th class="py-3 px-3 text-right">Utilizado</th><th class="py-3 px-3 text-right">Saldo</th><th class="py-3 px-3 text-right">Meta</th><th></th></tr></thead>
                 <tbody>${linhas || '<tr><td colspan="8" class="py-6 text-center text-xs text-areia-400">Sem provisões.</td></tr>'}</tbody>
@@ -6565,10 +6719,11 @@
             if (!cx || !(provDados.provisoes || []).length) corpoProv = '<p class="text-xs text-areia-400">Provisões ainda não configuradas.</p>';
             else {
                 const rec = provAporteRecebido(ym), dist = provTotalDistribuido(ym);
-                const aDist = rec === null ? null : provArred(rec - dist);
-                const soma = provAtivas().reduce((s, p) => s + provResumo(p.nome, ym).saldoTotal, 0);
+                const aDist = rec === null ? null : Math.max(0, provArred(rec - dist)); // distribuir a mais = usou saldo que já estava na caixinha
+                const soma = provAtivas().reduce((s, p) => s + provSaldoAteHoje(p.nome).ate, 0);
                 const difCx = provArred((saldosVivosContas[cx] || 0) - soma);
-                const ok1 = aDist !== null && Math.abs(aDist) < 0.01, ok2 = Math.abs(difCx) < 0.01;
+                const resgPendF = provResgatesPendentesAteHoje();
+                const ok1 = aDist !== null && Math.abs(aDist) < 0.01, ok2 = Math.abs(difCx) < 0.01 || (Math.abs(resgPendF) >= 0.01 && Math.abs(difCx - resgPendF) < 0.01);
                 corpoProv = `<div class="space-y-1">${lin('Aporte recebido na caixinha', rec === null ? 0 : rec)}${lin('Já distribuído entre as provisões', dist)}${lin('A distribuir', aDist === null ? 0 : aDist, ok1 ? 'text-oliva-700' : 'text-terracota-600')}${lin('Caixinha × soma das provisões', difCx, ok2 ? 'text-oliva-700' : 'text-ocre-600')}</div>
                     <button type="button" onclick="selecionarMenu('pagProvisoes', 'Provisionado')" class="text-xs font-semibold text-terracota-500 hover:text-terracota-600">${ok1 && ok2 ? 'Tudo certo. Abrir Provisões' : 'Resolver na página Provisões →'}</button>`;
             }
