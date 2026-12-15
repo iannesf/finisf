@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v13.14</title>
+    <title>Finanças Ianne v13.16</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -161,7 +161,7 @@
         </nav>
 
         <div class="p-3 border-t border-areia-100 text-center">
-            <span class="text-[9px] font-mono text-areia-400">v13.14</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
+            <span class="text-[9px] font-mono text-areia-400">v13.16</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
         </div>
     </aside>
 
@@ -1165,7 +1165,7 @@
             </button>
             </div>
             <div class="mt-5 pt-4 border-t border-areia-100 flex items-center justify-between text-[11px] text-areia-400">
-                <span class="font-mono">v13.14</span>
+                <span class="font-mono">v13.16</span>
                 <div class="flex items-center gap-4">
                     <button type="button" onclick="atualizarAppAgora()" class="font-semibold text-areia-500 hover:text-terracota-500 underline">Atualizar app</button>
                     <button type="button" onclick="fecharMenuMobile(); sairDesteAparelho()" class="font-semibold text-areia-500 hover:text-terracota-500 underline">Sair deste aparelho</button>
@@ -1349,7 +1349,7 @@
         // ==========================================
         // 📲 PWA: service worker + aviso de versão nova (v13.1)
         // ==========================================
-        const VERSAO_APP = '13.14';
+        const VERSAO_APP = '13.16';
         let ultimaChecagemVersao = Date.now();
         if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
             window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
@@ -6718,9 +6718,11 @@
         }
 
         // Saldo projetado até o fim do mês de HOJE: disponível + receitas pendentes − despesas pendentes − cartão (fatura) pendente
-        function calcularSaldoProjetado() {
+        // v13.15: projeta até o fim do mês escolhido (mês atual ou futuro). Mês passado não tem projeção.
+        function calcularSaldoProjetado(mesIdx, ano) {
             const hoje = new Date();
-            const fim = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0, 23, 59, 59);
+            const alvo = (Number.isInteger(mesIdx) && Number.isInteger(ano)) ? new Date(ano, mesIdx, 1) : hoje;
+            const fim = new Date(alvo.getFullYear(), alvo.getMonth() + 1, 0, 23, 59, 59);
             let receitas = 0, despesas = 0, cartoes = 0;
             (pendentesGlobais || []).forEach(i => {
                 if (i.status !== 'Pendente') return;
@@ -6752,9 +6754,11 @@
             const caixa = (n, titulo, sub, corpo) => `<div class="bg-white p-5 md:p-6 rounded-2xl border border-areia-200/80 space-y-3"><div><h3 class="font-display text-sm font-bold text-areia-900"><span class="inline-flex w-5 h-5 mr-2 rounded-full bg-terracota-500 text-white text-[11px] items-center justify-center">${n}</span>${titulo}</h3>${sub ? `<p class="text-[11px] text-areia-400 mt-1">${sub}</p>` : ''}</div>${corpo}</div>`;
 
             // ----- saldo projetado -----
-            const pj = calcularSaldoProjetado();
+            const hojeF = new Date();
+            const mesPassado = (ano * 12 + mesIdx) < (hojeF.getFullYear() * 12 + hojeF.getMonth());
+            const pj = calcularSaldoProjetado(mesIdx, ano);
             const lin = (rot, v, cor) => `<div class="flex justify-between text-xs"><span class="text-areia-500">${rot}</span><span class="font-semibold ${cor || 'text-areia-800'}">${fmtMoeda(v)}</span></div>`;
-            const projetado = `<div class="bg-areia-800 text-areia-50 p-5 md:p-6 rounded-2xl space-y-2">
+            const projetado = mesPassado ? `<div class="bg-areia-100 text-areia-600 p-4 rounded-2xl text-xs">O saldo projetado só aparece no mês atual e nos próximos. Em ${NOMES_MESES_PT[mesIdx].toLowerCase()}, use a conferência de saldos e o relatório do mês.</div>` : `<div class="bg-areia-800 text-areia-50 p-5 md:p-6 rounded-2xl space-y-2">
                 <p class="text-[10px] font-bold uppercase tracking-wider text-areia-300">Saldo projetado até o fim de ${NOMES_MESES_PT[pj.fim.getMonth()].toLowerCase()}</p>
                 <p class="font-display text-2xl font-bold ${pj.projetado < 0 ? 'text-terracota-200' : ''}">${fmtMoeda(pj.projetado)}</p>
                 <div class="space-y-1 pt-1 text-areia-100">
@@ -6935,6 +6939,18 @@
             return n;
         }
 
+        // v13.16: "Para reembolso" = dinheiro adiantado para outras pessoas (ex.: alguém usou seu cartão). Não é consumo seu.
+        function relEhTerceiros(macro) { return /para reembols/.test(normalizarDescricao(macro)); }
+        function relEhConsumo(i) { // despesa sua de verdade (sem terceiros, sem movimentos internos)
+            return (i.tipo === 'Despesa' || i.tipo === 'Cartão') && !relEhMovimentoInterno(i) && !relEhTerceiros(i.macro) && !ehEstorno(i) && (parseFloat(i.valor) || 0) > 0;
+        }
+        const REL_DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+        function relDespMes(mesIdx, ano) { // despesas do mês sem "para reembolso" (orçamento + provisões)
+            const ch = obterChaveMesOrcamento(mesIdx, ano), gm = gastosAgrupadosMesMacro[ch] || {}, gp = gastosProvMesMacro[ch] || {};
+            let s = 0; Object.keys(gm).forEach(k => { if (!relEhTerceiros(k)) s += gm[k]; }); Object.keys(gp).forEach(k => { if (!relEhTerceiros(k)) s += gp[k]; });
+            return s;
+        }
+
         function montarRelatorioMes(mesIdx, ano) {
             const ym = relYm(mesIdx, ano), A = provArred;
             const itens = relItensDoMes(mesIdx, ano);
@@ -6965,13 +6981,14 @@
             const cats = [];
             let despOrc = 0, despProv = 0, totOrc = 0;
             nomesCat.forEach(macro => {
+                if (relEhTerceiros(macro)) return; // vai para "A receber de terceiros"
                 const orc = orcamentoEfetivo(macro, mesIdx, ano).total, g = gm[macro] || 0, p = gp[macro] || 0;
                 despOrc += g; despProv += p; totOrc += orc;
                 if (orc > 0 || Math.abs(g) >= 0.01 || p >= 0.01) cats.push({ c: macro, orc: A(orc), gasto: A(g), prov: A(p), seg: (orc > 0 && g > orc + 0.009) ? relMesesSeguidosEstourado(macro, mesIdx, ano) : 0 });
             });
             cats.sort((a, b) => (b.gasto + b.prov) - (a.gasto + a.prov));
 
-            const top = itens.filter(i => (i.tipo === 'Despesa' || i.tipo === 'Cartão') && i.status !== 'Histórico' && !relEhMovimentoInterno(i) && (parseFloat(i.valor) || 0) > 0)
+            const top = itens.filter(i => relEhConsumo(i) && i.status !== 'Histórico')
                 .sort((a, b) => (parseFloat(b.valor) || 0) - (parseFloat(a.valor) || 0)).slice(0, 5)
                 .map(i => ({ d: i.descricao, v: A(parseFloat(i.valor) || 0), c: i.macro || '', dt: formatarDataExibicao(i.dataGasto) }));
 
@@ -6982,6 +6999,86 @@
                 const rec = provAporteRecebido(ym), dist = provTotalDistribuido(ym);
                 prov = { rec: rec === null ? null : A(rec), dist: A(dist), uso: A(uso), saldo: A(saldo) };
             }
+
+            // ----- A receber de terceiros -----
+            const todos = obterTodosRegistrosUnificados();
+            const terc = { adiantado: 0, devolvido: 0, aberto: 0, itens: [] };
+            itens.forEach(i => {
+                if (!relEhTerceiros(i.macro)) return;
+                const v = parseFloat(i.valor) || 0;
+                if (ehReembolso(i)) terc.devolvido += v;
+                else if (i.tipo === 'Despesa' || i.tipo === 'Cartão') { terc.adiantado += v; terc.itens.push({ d: i.descricao, v: A(v), dt: formatarDataExibicao(i.dataGasto) }); }
+            });
+            todos.forEach(i => { // saldo em aberto desde o início do app até o fim deste mês
+                if (!relEhTerceiros(i.macro)) return;
+                const d = parseDataBr(i.dataGasto); if (!d) return;
+                const k = relYm(d.getMonth(), d.getFullYear()); if (k < FECH_PRIMEIRO_MES || k > ym) return;
+                const v = parseFloat(i.valor) || 0;
+                if (ehReembolso(i)) terc.aberto -= v; else if (i.tipo === 'Despesa' || i.tipo === 'Cartão') terc.aberto += v;
+            });
+            terc.adiantado = A(terc.adiantado); terc.devolvido = A(terc.devolvido); terc.aberto = A(terc.aberto); terc.itens = terc.itens.slice(0, 12);
+
+            // ----- Parcelas e repetições que já ficaram para os próximos meses (cartão) -----
+            const fimDoMes = new Date(ano, mesIdx + 1, 0, 23, 59, 59);
+            const futMes = {}; let futTot = 0, futRep = 0;
+            const vistos = new Set();
+            todos.forEach(i => {
+                if (i.tipo !== 'Cartão' || i.status !== 'Pendente' || relEhTerceiros(i.macro) || ehEstorno(i)) return;
+                if (vistos.has(String(i.id))) return; vistos.add(String(i.id));
+                const d = parseDataBr(i.dataGasto); if (!d || d <= fimDoMes) return;
+                const v = parseFloat(i.valor) || 0;
+                if (/_P\d+$/.test(String(i.id))) { const k = relYm(d.getMonth(), d.getFullYear()); futMes[k] = (futMes[k] || 0) + v; futTot += v; }
+                else if (/_R\d+$/.test(String(i.id))) futRep += v;
+            });
+            const parcelasNovas = itens.filter(i => i.tipo === 'Cartão' && /_P1$/.test(String(i.id)) && !relEhTerceiros(i.macro)).map(i => {
+                const m = /\((\d+)\/(\d+)\)\s*$/.exec(String(i.descricao || '')); const n = m ? parseInt(m[2], 10) : 1;
+                return { d: String(i.descricao || '').replace(/\s*\(\d+\/\d+\)\s*$/, ''), n, v: A(parseFloat(i.valor) || 0), futuro: A((parseFloat(i.valor) || 0) * Math.max(0, n - 1)) };
+            }).filter(x => x.n > 1);
+            const parcelas = { porMes: Object.keys(futMes).sort().slice(0, 6).map(k => ({ m: k, v: A(futMes[k]) })), total: A(futTot), repeticoes: A(futRep), novas: parcelasNovas.slice(0, 15), novasFuturo: A(parcelasNovas.reduce((s, x) => s + x.futuro, 0)) };
+
+            // ----- Comportamento -----
+            const consumo = itens.filter(i => relEhConsumo(i) && String(i.tag || '').indexOf('PROV|') !== 0 && i.status !== 'Histórico');
+            const totCons = consumo.reduce((s, i) => s + (parseFloat(i.valor) || 0), 0);
+            const porDia = [0, 0, 0, 0, 0, 0, 0], porData = {};
+            consumo.forEach(i => { const d = parseDataBr(i.dataGasto); if (!d) return; porDia[d.getDay()] += parseFloat(i.valor) || 0; const k = formatarDataExibicao(i.dataGasto); porData[k] = (porData[k] || 0) + 1; });
+            const pequenosG = {};
+            consumo.filter(i => (parseFloat(i.valor) || 0) <= 60).forEach(i => { const k = i.micro || i.macro || 'Sem categoria'; pequenosG[k] = pequenosG[k] || { n: 0, v: 0 }; pequenosG[k].n++; pequenosG[k].v += parseFloat(i.valor) || 0; });
+            const pequenos = Object.keys(pequenosG).filter(k => pequenosG[k].n >= 3).map(k => ({ c: k, n: pequenosG[k].n, v: A(pequenosG[k].v) })).sort((a, b) => b.v - a.v).slice(0, 6);
+            const palavraG = {};
+            consumo.forEach(i => { const w = normalizarDescricao(i.descricao).replace(/[^a-z0-9 ]/g, ' ').trim().split(/\s+/)[0] || ''; if (w.length < 3) return; palavraG[w] = palavraG[w] || { n: 0, v: 0 }; palavraG[w].n++; palavraG[w].v += parseFloat(i.valor) || 0; });
+            const repetidos = Object.keys(palavraG).filter(k => palavraG[k].n >= 3).map(k => ({ w: k, n: palavraG[k].n, v: A(palavraG[k].v) })).sort((a, b) => b.n - a.n || b.v - a.v).slice(0, 6);
+            // não repete na lista "mesma descrição" o que já apareceu em "pequenos gastos"
+            for (let k = repetidos.length - 1; k >= 0; k--) if (pequenos.some(x => x.n === repetidos[k].n && Math.abs(x.v - repetidos[k].v) < 0.01)) repetidos.splice(k, 1);
+            const datasTop = Object.keys(porData).map(k => ({ d: k, n: porData[k] })).sort((a, b) => b.n - a.n)[0] || null;
+            const cartaoCons = consumo.filter(i => i.tipo === 'Cartão'), cartaoParc = cartaoCons.filter(i => /_P\d+$/.test(String(i.id)));
+            const comport = {
+                total: A(totCons), qtd: consumo.length,
+                semana: porDia.map(v => A(v)), fds: totCons > 0 ? Math.round((porDia[0] + porDia[6]) / totCons * 1000) / 10 : 0,
+                pequenos, repetidos,
+                dataConcentrada: datasTop && consumo.length >= 10 && datasTop.n / consumo.length > 0.3 ? { d: datasTop.d, n: datasTop.n, de: consumo.length } : null,
+                cartaoPct: totCons > 0 ? Math.round(cartaoCons.reduce((s, i) => s + (parseFloat(i.valor) || 0), 0) / totCons * 1000) / 10 : 0,
+                parceladoPct: cartaoCons.length ? Math.round(cartaoParc.reduce((s, i) => s + (parseFloat(i.valor) || 0), 0) / Math.max(1, cartaoCons.reduce((s, i) => s + (parseFloat(i.valor) || 0), 0)) * 1000) / 10 : 0
+            };
+
+            // ----- Comparação com os 3 meses anteriores -----
+            const cmpCats = cats.slice(0, 6).map(c => c.c);
+            const comparacao = [];
+            for (let k = 3; k >= 0; k--) {
+                const d = new Date(ano, mesIdx - k, 1), mi = d.getMonth(), an = d.getFullYear();
+                const txk = calcularTaxaPatrimonioMes(mi, an);
+                comparacao.push({ m: relYm(mi, an), rec: A(txk.receitasMes), desp: A(relDespMes(mi, an)), taxa: Math.round(txk.taxaPct * 10) / 10, cats: cmpCats.map(c => A(gastoMacro(c, mi, an) + ((gastosProvMesMacro[obterChaveMesOrcamento(mi, an)] || {})[c] || 0))), hist: relYm(mi, an) < FECH_PRIMEIRO_MES });
+            }
+            const acimaMedia = cmpCats.map((c, idx) => {
+                const ant = comparacao.slice(0, 3).map(x => x.cats[idx]).filter(v => v > 0);
+                const media = ant.length ? ant.reduce((s, v) => s + v, 0) / ant.length : 0;
+                const atual = comparacao[3].cats[idx];
+                return media > 0 && atual > media * 1.2 && atual - media >= 100 ? { c, atual, media: A(media) } : null;
+            }).filter(Boolean);
+
+            // ----- Saldos das contas (na data do relatório) -----
+            const contas = (bancoContas || []).filter(c => !ehTipoCartao(c.tipo)).map(c => ({ c: c.nome, t: c.tipo || '', v: A(saldosVivosContas[c.nome] || 0) })).filter(c => Math.abs(c.v) >= 0.01);
+            const cartoesAbertos = {};
+            (pendentesGlobais || []).forEach(i => { if (i.tipo === 'Cartão' && i.status === 'Pendente') { const d = parseDataBr(i.dataFatura || i.dataGasto); if (d && d <= new Date(ano, mesIdx + 2, 0)) cartoesAbertos[i.conta] = (cartoesAbertos[i.conta] || 0) + (parseFloat(i.valor) || 0); } });
 
             const nRel = metasYmNum(ym);
             const metas = (typeof metasLongo !== 'undefined' ? metasLongo : []).map(m => {
@@ -7003,12 +7100,16 @@
                 v: 1, ym, gerado: formatarDataExibicao(obterDataHojeIsoLocal()),
                 rec: A(tx.receitasMes), recOutras: A(recTotal - tx.receitasMes), reemb: A(reemb),
                 desp: A(despOrc + despProv), despOrc: A(despOrc), despProv: A(despProv), orc: A(totOrc),
+                terc, parcelas, comport, comparacao, cmpCats, acimaMedia,
+                contas, cartoes: Object.keys(cartoesAbertos).map(k => ({ c: k, v: A(cartoesAbertos[k]) })),
                 patr: A(tx.aportesPatrimonio), taxa: Math.round(tx.taxaPct * 10) / 10, metaTaxa,
                 obj: A(dest.objetivos), guardar: A(dest.guardar),
                 reserva: { saldo: A(res.saldo), meses: res.meses === null ? null : Math.round(res.meses * 10) / 10, meta: metaRes, custo: A(res.custo.media) },
                 cats, top, prov, metas, inv,
                 ajustes: { rend: Object.keys(rend).map(k => ({ c: k, v: A(rend[k]) })), rendTot, conc: A(concLiq), concQtd },
-                pend, dups, recComoReemb: A(recComoReemb), semCat
+                pend, dups, recComoReemb: A(recComoReemb), semCat,
+                // mês em que o app foi montado: ajustes = saldos iniciais das contas; aportes do início do mês podem ter sido feitos antes do app
+                implantacao: ym <= FECH_PRIMEIRO_MES
             };
             rel.alertas = relAlertas(rel);
             return rel;
@@ -7018,16 +7119,21 @@
             const a = [], M = v => fmtMoeda(Math.abs(v));
             if (r.rec > 0) {
                 if (r.taxa >= r.metaTaxa) a.push(['ok', `Taxa de poupança ${r.taxa.toFixed(1).replace('.', ',')}%: bateu a meta de ${r.metaTaxa}%.`]);
-                else { const falta = r.rec * r.metaTaxa / 100 - r.patr; a.push(['ruim', `Taxa de poupança ${r.taxa.toFixed(1).replace('.', ',')}% (meta ${r.metaTaxa}%): faltaram ${M(falta)} para a meta.`]); }
+                else { const falta = r.rec * r.metaTaxa / 100 - r.patr; a.push([r.implantacao ? 'info' : 'ruim', `Taxa de poupança ${r.taxa.toFixed(1).replace('.', ',')}% (meta ${r.metaTaxa}%): faltaram ${M(falta)} para a meta.`]); }
             }
             r.cats.filter(c => c.seg > 0).forEach(c => a.push(['ruim', `${c.c} estourou ${M(c.gasto - c.orc)} acima do orçado${c.seg > 1 ? ` (${c.seg}º mês seguido)` : ''}.`]));
             if (r.orc > 0 && r.despOrc <= r.orc) a.push(['ok', `Gasto dentro do orçamento: ${M(r.despOrc)} de ${M(r.orc)}.`]);
             if (r.reserva.meses !== null && r.reserva.meses < r.reserva.meta) a.push(['info', `Reserva cobre ${String(r.reserva.meses).replace('.', ',')} de ${r.reserva.meta} meses de custo de vida.`]);
             r.metas.filter(m => m.st === 'atrasada' || m.st === 'vencida').forEach(m => a.push(['ruim', `Meta "${m.n}" abaixo do plano${m.precisa ? `: precisa guardar ${M(m.precisa)}/mês até o prazo` : ''}.`]));
             r.metas.filter(m => m.planoMes > 0 && m.guardadoMes !== null && m.guardadoMes + 0.009 < m.planoMes).forEach(m => a.push(['info', `Meta "${m.n}": guardou ${M(m.guardadoMes)} de ${M(m.planoMes)} planejados no mês.`]));
-            if (Math.abs(r.ajustes.conc) >= 50) a.push(['ruim', `Ajustes de conciliação somaram ${r.ajustes.conc < 0 ? '−' : '+'}${M(r.ajustes.conc)} (${r.ajustes.concQtd} ajuste(s)): dinheiro sem explicação, provavelmente lançamentos esquecidos.`]);
+            if (r.implantacao && r.ajustes.concQtd > 0) a.push(['info', `Mês de implantação do app: os ajustes de conciliação (${r.ajustes.concQtd}) são a montagem dos saldos iniciais das contas, e aportes feitos antes de começar a usar o app não aparecem na taxa de poupança.`]);
+            else if (Math.abs(r.ajustes.conc) >= 50) a.push(['ruim', `Ajustes de conciliação somaram ${r.ajustes.conc < 0 ? '−' : '+'}${M(r.ajustes.conc)} (${r.ajustes.concQtd} ajuste(s)): dinheiro sem explicação, provavelmente lançamentos esquecidos.`]);
             r.dups.forEach(d => a.push(['ruim', `Possível lançamento duplicado: ${d}.`]));
             if (r.recComoReemb > 0) a.push(['info', `${M(r.recComoReemb)} lançados como receita na subcategoria Reembolsos: contam como receita e não abatem gastos. Se foi dinheiro devolvido de uma despesa, use o botão Reembolso.`]);
+            (r.acimaMedia || []).forEach(x => a.push(['ruim', `${x.c}: ${M(x.atual)} no mês, ${M(x.atual - x.media)} acima da média dos 3 meses anteriores (${M(x.media)}).`]));
+            if (r.parcelas && r.parcelas.novas.length >= 2) a.push(['ruim', `${r.parcelas.novas.length} parcelamentos novos no mês: ${M(r.parcelas.novasFuturo)} já comprometidos nos próximos meses.`]);
+            if (r.terc && r.terc.aberto >= 0.01) a.push(['info', `${M(r.terc.aberto)} adiantados para outras pessoas ("Para reembolso") ainda não voltaram.`]);
+            if (r.comport && r.comport.dataConcentrada) a.push(['info', `${r.comport.dataConcentrada.n} de ${r.comport.dataConcentrada.de} gastos estão no dia ${r.comport.dataConcentrada.d}: se foram lançados atrasados com a data do lançamento, a análise por dia da semana fica distorcida.`]);
             if (r.pend > 0) a.push(['info', `${r.pend} lançamento(s) ainda pendente(s) até o fim do mês.`]);
             if (r.semCat > 0) a.push(['info', `${r.semCat} despesa(s) sem categoria.`]);
             return a;
@@ -7060,12 +7166,12 @@
             const sobra = r.rec + r.recOutras - r.desp;
             const catsHtml = r.cats.map(c => `<tr><td>${escaparHtmlModal(c.c)}</td><td class="n">${c.orc > 0 ? M(c.orc) : '–'}</td><td class="n ${c.seg ? 'rel-ruim' : ''}">${M(c.gasto)}</td><td class="n">${c.prov > 0 ? M(c.prov) : '–'}</td></tr>`).join('');
             const metasHtml = r.metas.map(m => `<tr><td>${escaparHtmlModal(m.n)}</td><td class="n">${M(m.saldo)}</td><td class="n">${M(m.alvo)}</td><td>${m.prazo ? relRotuloMes(m.prazo) : '–'}</td><td>${REL_STATUS_META[m.st] || m.st}${m.precisa ? ` · ${M(m.precisa)}/mês` : ''}</td></tr>`).join('');
-            const ajustes = r.ajustes.rend.map(x => lin('Rendimento · ' + escaparHtmlModal(x.c), (x.v < 0 ? '−' : '+') + M(Math.abs(x.v)))).join('') + lin(`Ajustes de conciliação (${r.ajustes.concQtd})`, (r.ajustes.conc < 0 ? '−' : (r.ajustes.conc > 0 ? '+' : '')) + M(Math.abs(r.ajustes.conc)), Math.abs(r.ajustes.conc) >= 50 ? 'rel-ruim' : '');
+            const ajustes = r.ajustes.rend.map(x => lin('Rendimento · ' + escaparHtmlModal(x.c), (x.v < 0 ? '−' : '+') + M(Math.abs(x.v)))).join('') + lin(r.implantacao ? `Saldos iniciais e acertos da montagem do app (${r.ajustes.concQtd})` : `Ajustes de conciliação (${r.ajustes.concQtd})`, (r.ajustes.conc < 0 ? '−' : (r.ajustes.conc > 0 ? '+' : '')) + M(Math.abs(r.ajustes.conc)), Math.abs(r.ajustes.conc) >= 50 && !r.implantacao ? 'rel-ruim' : '');
             return `<div class="rel">
                 ${H('Resumo')}
                 ${lin('Receita-base (salário, aluguel, empréstimos)', M(r.rec))}
                 ${r.recOutras ? lin('Outras receitas', M(r.recOutras)) : ''}
-                ${lin('Despesas do mês', M(r.desp))}
+                ${lin('Despesas do mês (sem "para reembolso")', M(r.desp))}
                 ${r.reemb ? lin('Reembolsos recebidos (já descontados das despesas)', M(r.reemb)) : ''}
                 ${lin('Sobra do mês (receitas − despesas)', M(sobra), sobra < 0 ? 'rel-ruim' : 'rel-ok')}
                 ${lin('Foi para patrimônio (reservas, casa, viagem, investimentos)', M(r.patr))}
@@ -7077,31 +7183,76 @@
                 ${lin('Orçado', M(r.orc))}${lin('Gasto no orçamento', M(r.despOrc), r.orc > 0 && r.despOrc > r.orc ? 'rel-ruim' : '')}${r.despProv ? lin('Pago com provisões (fora do orçamento)', M(r.despProv)) : ''}
                 <table><tr><th>Categoria</th><th class="n">Orçado</th><th class="n">Gasto</th><th class="n">Com provisão</th></tr>${catsHtml || '<tr><td colspan="4">–</td></tr>'}</table>
                 ${r.top.length ? H('Maiores gastos') + '<table>' + r.top.map(t => `<tr><td>${t.dt}</td><td>${escaparHtmlModal(t.d)}</td><td>${escaparHtmlModal(t.c)}</td><td class="n">${M(t.v)}</td></tr>`).join('') + '</table>' : ''}
+                ${relHtmlComportamento(r, H, lin)}
+                ${relHtmlComparacao(r, H)}
                 ${H('Metas')}
                 ${lin(`Reserva de emergência (meta ${r.reserva.meta} meses)`, `${M(r.reserva.saldo)} · ${r.reserva.meses === null ? '–' : String(r.reserva.meses).replace('.', ',') + ' meses'}`)}
                 ${r.metas.length ? `<table><tr><th>Meta</th><th class="n">Tem</th><th class="n">Alvo</th><th>Prazo</th><th>Situação</th></tr>${metasHtml}</table>` : ''}
                 ${r.prov ? `${H('Provisões')}${r.prov.rec !== null ? lin('Aporte recebido na caixinha', M(r.prov.rec)) : ''}${lin('Distribuído entre as provisões', M(r.prov.dist))}${lin('Usado das provisões', M(r.prov.uso))}${lin('Saldo das provisões no fim do mês', M(r.prov.saldo))}` : ''}
-                ${H('Rendimentos e ajustes de saldo')}${ajustes}
+                ${relHtmlTerceirosParcelas(r, H, lin)}
+                ${(r.ajustes.rend.length || r.ajustes.concQtd) ? H('Rendimentos e ajustes de saldo') + ajustes : ''}
                 ${r.inv ? `${H('Investimentos (foto do mês)')}${lin('Valor da carteira', M(r.inv.total))}${lin('Investido', M(r.inv.investido))}${lin('Resultado', (r.inv.resultado < 0 ? '−' : '+') + M(Math.abs(r.inv.resultado)), r.inv.resultado < 0 ? 'rel-ruim' : 'rel-ok')}${r.inv.proventos ? lin('Proventos', M(r.inv.proventos)) : ''}` : ''}
+                ${relHtmlSaldos(r, H, lin)}
             </div>`;
         }
-        const REL_CSS = `.rel{font-size:13px;color:#292524}.rel h4{font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#78716c;margin:18px 0 6px;border-bottom:1px solid #e7e5e4;padding-bottom:4px}.rel-lin{display:flex;justify-content:space-between;gap:12px;padding:3px 0;font-size:12px}.rel-lin span{color:#78716c}.rel table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}.rel td,.rel th{padding:4px 6px;border-bottom:1px solid #f5f5f4;text-align:left}.rel th{color:#a8a29e;font-size:10px;text-transform:uppercase}.rel .n{text-align:right;white-space:nowrap}.rel ul{margin:0;padding-left:18px}.rel li{margin:3px 0;font-size:12px}.rel-ok{color:#3b6b4f}.rel-ruim{color:#b4472f}.rel-info{color:#57534e}`;
+        function relHtmlComportamento(r, H, lin) {
+            const c = r.comport; if (!c) return '';
+            const M = fmtMoeda, maxDia = Math.max(1, ...c.semana);
+            const barras = c.semana.map((v, i) => `<div class="rel-dia"><span>${REL_DIAS[i]}</span><div class="rel-barra"><i style="width:${(v / maxDia * 100).toFixed(1)}%"></i></div><b>${M(v)}</b></div>`).join('');
+            return `${H('Comportamento')}
+                ${lin('Gastos do dia a dia (sem provisões e sem "para reembolso")', `${M(c.total)} em ${c.qtd} lançamentos`)}
+                ${lin('Fim de semana', c.fds.toString().replace('.', ',') + '% do valor')}
+                ${lin('No cartão / parcelado', `${String(c.cartaoPct).replace('.', ',')}% no cartão · ${String(c.parceladoPct).replace('.', ',')}% do cartão em parcelas`)}
+                <div class="rel-semana">${barras}</div>
+                ${c.dataConcentrada ? `<p class="rel-info" style="font-size:11px">${c.dataConcentrada.n} de ${c.dataConcentrada.de} gastos estão em ${c.dataConcentrada.d}: confira se as datas são as das compras.</p>` : ''}
+                ${c.pequenos.length ? `<p class="rel-sub">Pequenos gastos (até R$ 60) que se repetem</p><table>${c.pequenos.map(x => `<tr><td>${escaparHtmlModal(x.c)}</td><td class="n">${x.n}x</td><td class="n">${M(x.v)}</td></tr>`).join('')}</table>` : ''}
+                ${c.repetidos.length ? `<p class="rel-sub">Mesma descrição 3 vezes ou mais</p><table>${c.repetidos.map(x => `<tr><td>${escaparHtmlModal(x.w)}</td><td class="n">${x.n}x</td><td class="n">${M(x.v)}</td></tr>`).join('')}</table>` : ''}`;
+        }
+        function relHtmlComparacao(r, H) {
+            if (!r.comparacao) return '';
+            const M = fmtMoedaInt, cab = r.comparacao.map(x => `<th class="n">${relRotuloMes(x.m).slice(0, 3)}/${x.m.slice(2, 4)}${x.hist ? '*' : ''}</th>`).join('');
+            const linha = (rot, f) => `<tr><td>${rot}</td>${r.comparacao.map(x => `<td class="n">${f(x)}</td>`).join('')}</tr>`;
+            const catsL = (r.cmpCats || []).map((c, i) => linha(escaparHtmlModal(c), x => M(x.cats[i]))).join('');
+            const temHist = r.comparacao.some(x => x.hist);
+            return `${H('Comparação com os meses anteriores')}<table><tr><th></th>${cab}</tr>${linha('Receita-base', x => M(x.rec))}${linha('Despesas', x => M(x.desp))}${linha('Taxa de poupança', x => String(x.taxa).replace('.', ',') + '%')}${catsL}</table>${temHist ? '<p class="rel-info" style="font-size:11px">* Meses importados do Mobills: compras do cartão estão na data do pagamento da fatura, e salário/aportes podem estar incompletos.</p>' : ''}`;
+        }
+        function relHtmlTerceirosParcelas(r, H, lin) {
+            const M = fmtMoeda; let h = '';
+            if (r.terc && (r.terc.adiantado || r.terc.devolvido || r.terc.aberto)) {
+                h += `${H('A receber de terceiros ("Para reembolso")')}${lin('Adiantado no mês', M(r.terc.adiantado))}${lin('Devolvido no mês', M(r.terc.devolvido))}${lin('Ainda em aberto (desde o início do app)', M(r.terc.aberto), r.terc.aberto > 0 ? 'rel-ruim' : 'rel-ok')}`;
+                if (r.terc.itens.length) h += `<table>${r.terc.itens.map(x => `<tr><td>${x.dt}</td><td>${escaparHtmlModal(x.d)}</td><td class="n">${M(x.v)}</td></tr>`).join('')}</table>`;
+            }
+            if (r.parcelas && (r.parcelas.total || r.parcelas.repeticoes || r.parcelas.novas.length)) {
+                h += `${H('Compromissos futuros no cartão')}${lin('Parcelas já marcadas para os próximos meses', M(r.parcelas.total), r.parcelas.total > 0 ? 'rel-ruim' : '')}${r.parcelas.repeticoes ? lin('Repetições (ex.: assinaturas) já lançadas', M(r.parcelas.repeticoes)) : ''}`;
+                if (r.parcelas.porMes.length) h += `<div class="rel-lin"><span>Por mês</span><b>${r.parcelas.porMes.map(x => `${relRotuloMes(x.m).slice(0, 3)}/${x.m.slice(2, 4)} ${M(x.v)}`).join(' · ')}</b></div>`;
+                if (r.parcelas.novas.length) h += `<p class="rel-sub">Parcelamentos novos neste mês (${r.parcelas.novas.length}) · ${M(r.parcelas.novasFuturo)} para os próximos meses</p><table>${r.parcelas.novas.map(x => `<tr><td>${escaparHtmlModal(x.d)}</td><td class="n">${x.n}x de ${M(x.v)}</td><td class="n">${M(x.futuro)} a vir</td></tr>`).join('')}</table>`;
+            }
+            return h;
+        }
+        function relHtmlSaldos(r, H, lin) {
+            if (!r.contas || !r.contas.length) return '';
+            const M = fmtMoeda;
+            return `${H('Saldos das contas (na data do relatório)')}${r.contas.map(c => lin(escaparHtmlModal(c.c) + (c.t ? ` <small>· ${escaparHtmlModal(c.t)}</small>` : ''), M(c.v))).join('')}${(r.cartoes || []).length ? '<p class="rel-sub">Cartões: compras em aberto (faturas até o mês seguinte)</p>' + r.cartoes.map(c => lin(escaparHtmlModal(c.c), M(c.v))).join('') : ''}`;
+        }
+        const REL_CSS = `.rel{font-size:13px;color:#292524}.rel h4{font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#78716c;margin:18px 0 6px;border-bottom:1px solid #e7e5e4;padding-bottom:4px}.rel-lin{display:flex;justify-content:space-between;gap:12px;padding:3px 0;font-size:12px}.rel-lin span{color:#78716c}.rel table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}.rel td,.rel th{padding:4px 6px;border-bottom:1px solid #f5f5f4;text-align:left}.rel th{color:#a8a29e;font-size:10px;text-transform:uppercase}.rel .n{text-align:right;white-space:nowrap}.rel ul{margin:0;padding-left:18px}.rel li{margin:3px 0;font-size:12px}.rel-ok{color:#3b6b4f}.rel-ruim{color:#b4472f}.rel-info{color:#57534e}.rel-sub{font-size:11px;font-weight:700;color:#78716c;margin:10px 0 2px}.rel-semana{margin:6px 0}.rel-dia{display:flex;align-items:center;gap:8px;font-size:11px;padding:1px 0}.rel-dia span{width:30px;color:#78716c}.rel-dia b{width:90px;text-align:right;font-weight:600}.rel-barra{flex:1;height:6px;background:#f5f5f4;border-radius:4px;overflow:hidden}.rel-barra i{display:block;height:6px;background:#c2593f;border-radius:4px}.rel small{color:#a8a29e}`;
 
         // Texto para colar no chat de análise (segue a ordem das instruções do Project)
         function relTexto(r, itens, aviso) {
             const M = v => fmtMoeda(v).replace(/ /g, ' '), L = [];
             L.push(`RELATÓRIO DO MÊS — ${relRotuloMes(r.ym).toUpperCase()} (app Finanças Ianne v${VERSAO_APP}, gerado em ${r.gerado})`);
             if (aviso) L.push(aviso);
+            if (r.implantacao) L.push('ATENÇÃO: este é o mês em que o app começou a ser usado. Os ajustes de saldo são a montagem dos saldos iniciais, e aportes/salário anteriores ao app podem não aparecer. Não tire conclusões de taxa de poupança deste mês sem perguntar.');
             L.push('', 'REGRAS DO APP (para interpretar os números):',
                 '- Cartão conta no mês da compra; parcelas contam cada uma no seu mês.',
                 '- Transferências entre contas não são gasto nem receita.',
                 '- Reembolso (dinheiro devolvido de uma despesa) não é receita: já está descontado das despesas da categoria. Um reembolso e a despesa original NÃO são duplicidade.',
                 '- Gasto pago com provisão sai da caixinha de provisões: fica fora do orçamento, mas entra nas despesas.',
                 '- Rendimento = ajuste de saldo por juros/rendimento. Ajuste de conciliação = diferença entre app e banco sem lançamento correspondente.',
+                '- "Para reembolso" = dinheiro adiantado para outras pessoas (ex.: alguém usou meu cartão). Fica fora das despesas e aparece em "A receber de terceiros".',
                 '- Taxa de poupança = o que foi para patrimônio (reservas, casa, viagem, aposentadoria, ações) ÷ receita-base (salário, aluguel, empréstimos).',
                 '', 'RESUMO:',
                 `- Receita-base: ${M(r.rec)}${r.recOutras ? ` | outras receitas: ${M(r.recOutras)}` : ''}`,
-                `- Despesas: ${M(r.desp)} (no orçamento ${M(r.despOrc)}; pagas com provisão ${M(r.despProv)})${r.reemb ? ` | reembolsos já descontados: ${M(r.reemb)}` : ''}`,
+                `- Despesas (sem "para reembolso"): ${M(r.desp)} (no orçamento ${M(r.despOrc)}; pagas com provisão ${M(r.despProv)})${r.reemb ? ` | reembolsos já descontados: ${M(r.reemb)}` : ''}`,
                 `- Foi para patrimônio: ${M(r.patr)} | taxa de poupança ${String(r.taxa).replace('.', ',')}% (meta ${r.metaTaxa}%)`,
                 `- Enviado para a caixinha de provisões: ${M(r.obj)}`,
                 `- Reserva de emergência: ${M(r.reserva.saldo)} = ${r.reserva.meses === null ? '?' : String(r.reserva.meses).replace('.', ',')} meses (meta ${r.reserva.meta}; custo de vida médio ${M(r.reserva.custo)})`,
@@ -7113,10 +7264,37 @@
             L.push('', 'METAS (meta; tem; alvo; prazo; situação):');
             r.metas.forEach(m => L.push(`- ${m.n}; ${M(m.saldo)}; ${M(m.alvo)}; ${m.prazo ? relRotuloMes(m.prazo) : 'sem prazo'}; ${REL_STATUS_META[m.st] || m.st}${m.planoMes !== null ? `; guardou no mês ${M(m.guardadoMes || 0)} de ${M(m.planoMes)} planejados` : ''}${m.precisa ? `; precisa ${M(m.precisa)}/mês` : ''}${m.proj !== null ? `; projeção no prazo ${M(m.proj)}` : ''}`));
             if (!r.metas.length) L.push('- nenhuma meta cadastrada');
+            if (r.comport) {
+                const c = r.comport;
+                L.push('', 'COMPORTAMENTO (gastos do dia a dia, sem provisões e sem "para reembolso"):',
+                    `- Total ${M(c.total)} em ${c.qtd} lançamentos; fim de semana ${String(c.fds).replace('.', ',')}% do valor; ${String(c.cartaoPct).replace('.', ',')}% no cartão; ${String(c.parceladoPct).replace('.', ',')}% do cartão em parcelas`,
+                    `- Por dia da semana: ${c.semana.map((v, i) => REL_DIAS[i] + ' ' + M(v)).join('; ')}`);
+                if (c.dataConcentrada) L.push(`- ATENÇÃO: ${c.dataConcentrada.n} de ${c.dataConcentrada.de} gastos estão em ${c.dataConcentrada.d}; podem ter sido lançados atrasados com a data do lançamento. Não conclua nada sobre dias da semana sem perguntar.`);
+                if (c.pequenos.length) L.push(`- Pequenos gastos (até R$ 60) que se repetem: ${c.pequenos.map(x => `${x.c} ${x.n}x = ${M(x.v)}`).join('; ')}`);
+                if (c.repetidos.length) L.push(`- Mesma descrição 3+ vezes: ${c.repetidos.map(x => `"${x.w}" ${x.n}x = ${M(x.v)}`).join('; ')}`);
+            }
+            if (r.comparacao) {
+                L.push('', 'COMPARAÇÃO COM OS MESES ANTERIORES (mês; receita-base; despesas sem "para reembolso"; taxa de poupança; ' + (r.cmpCats || []).join('; ') + '):');
+                r.comparacao.forEach(x => L.push(`- ${relRotuloMes(x.m)}${x.hist ? ' (importado do Mobills: cartão na data da fatura, salário/aportes podem faltar)' : ''}; ${M(x.rec)}; ${M(x.desp)}; ${String(x.taxa).replace('.', ',')}%; ${x.cats.map(v => M(v)).join('; ')}`));
+            }
+            if (r.terc) {
+                L.push('', 'A RECEBER DE TERCEIROS (categoria "Para reembolso": alguém usou meu cartão ou eu paguei por outra pessoa; NÃO é consumo meu e já está fora das despesas):',
+                    `- Adiantado no mês ${M(r.terc.adiantado)}; devolvido no mês ${M(r.terc.devolvido)}; em aberto desde o início do app ${M(r.terc.aberto)}`);
+                r.terc.itens.forEach(x => L.push(`  · ${x.dt} ${x.d} ${M(x.v)}`));
+            }
+            if (r.parcelas) {
+                L.push('', 'COMPROMISSOS FUTUROS NO CARTÃO:', `- Parcelas já marcadas para os próximos meses: ${M(r.parcelas.total)}${r.parcelas.porMes.length ? ' (' + r.parcelas.porMes.map(x => relRotuloMes(x.m) + ' ' + M(x.v)).join('; ') + ')' : ''}; repetições já lançadas: ${M(r.parcelas.repeticoes)}`);
+                if (r.parcelas.novas.length) L.push(`- Parcelamentos novos no mês (${r.parcelas.novas.length}, ${M(r.parcelas.novasFuturo)} a vir): ${r.parcelas.novas.map(x => `${x.d} ${x.n}x de ${M(x.v)}`).join('; ')}`);
+            }
+            if (r.contas) {
+                L.push('', 'SALDOS DAS CONTAS (na data do relatório):');
+                r.contas.forEach(c => L.push(`- ${c.c} (${c.t}): ${M(c.v)}`));
+                (r.cartoes || []).forEach(c => L.push(`- Cartão ${c.c}: compras em aberto ${M(c.v)}`));
+            }
             if (r.prov) L.push('', 'PROVISÕES:', `- Aporte recebido ${r.prov.rec === null ? '?' : M(r.prov.rec)}; distribuído ${M(r.prov.dist)}; usado ${M(r.prov.uso)}; saldo no fim do mês ${M(r.prov.saldo)}`);
             L.push('', 'RENDIMENTOS E AJUSTES DE SALDO:');
             r.ajustes.rend.forEach(x => L.push(`- Rendimento ${x.c}: ${M(x.v)}`));
-            L.push(`- Ajustes de conciliação: ${r.ajustes.conc < 0 ? '−' : ''}${M(Math.abs(r.ajustes.conc))} em ${r.ajustes.concQtd} ajuste(s)`);
+            L.push(`- ${r.implantacao ? 'Saldos iniciais e acertos da montagem do app (NÃO são dinheiro sem explicação)' : 'Ajustes de conciliação'}: ${r.ajustes.conc < 0 ? '−' : ''}${M(Math.abs(r.ajustes.conc))} em ${r.ajustes.concQtd} ajuste(s)`);
             if (r.inv) L.push('', 'INVESTIMENTOS (foto do mês):', `- Carteira ${M(r.inv.total)}; investido ${M(r.inv.investido)}; resultado ${M(r.inv.resultado)}; proventos ${M(r.inv.proventos)}`);
             L.push('', 'LANÇAMENTOS DO MÊS (data; descrição; tipo; categoria > subcategoria; conta; valor; situação):');
             (itens || []).forEach(i => {
@@ -7138,14 +7316,23 @@
             if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).then(ok, reserva); else reserva();
         }
 
+        // A foto vai em partes de ~1.500 caracteres (o endereço de cada chamada tem limite de tamanho)
         function relSalvarFoto(rel, aoTerminar) {
-            provEnviar({ acao: 'salvarRelatorioMes', mes: rel.ym, relatorio: JSON.stringify(rel) }, r => {
+            const txt = JSON.stringify(rel), TAM = 1500, partes = [];
+            for (let i = 0; i < txt.length; i += TAM) partes.push(txt.slice(i, i + TAM));
+            const lote = gerarIdCliente();
+            const enviarParte = n => provEnviar({ acao: 'salvarRelatorioMes', mes: rel.ym, lote, parte: n + 1, partes: partes.length, relatorio: partes[n] }, r => {
+                if (r && r.result === 'success' && n + 1 < partes.length) return enviarParte(n + 1);
+                terminar(r);
+            });
+            const terminar = r => {
                 if (r && r.result === 'success') {
-                    const f = fechStatusDoMes(rel.ym); if (f) f.relatorio = JSON.stringify(rel);
+                    const f = fechStatusDoMes(rel.ym); if (f) f.relatorio = txt;
                     try { localStorage.setItem('cache_fechamentos', JSON.stringify(fechDados)); } catch (e) {}
                 }
                 if (aoTerminar) aoTerminar(r);
-            });
+            };
+            enviarParte(0);
         }
 
         function fecharRelatorioMes() { const m = document.getElementById('modalRelatorioMes'); if (m) m.remove(); }
