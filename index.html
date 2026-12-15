@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v13.12</title>
+    <title>Finanças Ianne v13.14</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -161,7 +161,7 @@
         </nav>
 
         <div class="p-3 border-t border-areia-100 text-center">
-            <span class="text-[9px] font-mono text-areia-400">v13.12</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
+            <span class="text-[9px] font-mono text-areia-400">v13.14</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
         </div>
     </aside>
 
@@ -367,8 +367,9 @@
                             </div>
                             <div>
                                 <label class="block text-[11px] font-bold text-areia-400 uppercase tracking-wider mb-1">Subcategoria</label>
-                                <select id="microCat" class="w-full p-3 border border-areia-200 rounded-xl text-xs bg-areia-100/60 text-areia-500 outline-none" disabled></select>
+                                <select id="microCat" onchange="atualizarDicaReceitaReembolso()" class="w-full p-3 border border-areia-200 rounded-xl text-xs bg-areia-100/60 text-areia-500 outline-none" disabled></select>
                             </div>
+                            <p id="dicaReceitaReembolso" class="hidden col-span-2 text-[11px] text-ocre-600 bg-ocre-50 border border-ocre-200 rounded-xl p-2.5">Isso foi dinheiro devolvido de uma despesa (ex.: amigo pagando a parte dele)? Use o botão <strong>Reembolso</strong>: ele desconta do gasto e não conta como receita. Se for receita de verdade (ex.: reembolso do plano de saúde que você lança como renda), pode seguir.</p>
                         </div>
                         <p id="alertaOrcamentoGasto" class="hidden text-[11px] p-2.5 rounded-xl font-medium"></p>
 
@@ -835,6 +836,7 @@
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2 self-start md:self-auto">
+                        <button type="button" onclick="abrirRelatorioMes()" class="whitespace-nowrap px-3.5 py-2 rounded-full bg-white border border-terracota-200 text-xs font-semibold text-terracota-600 hover:bg-terracota-50 transition flex items-center space-x-1"><span class="material-icons text-sm">fact_check</span><span>Relatório do mês</span></button>
                         <button type="button" onclick="baixarRelatorioCsv()" class="whitespace-nowrap px-3.5 py-2 rounded-full bg-white border border-areia-200 text-xs font-semibold text-areia-700 hover:bg-areia-100 transition flex items-center space-x-1"><span class="material-icons text-sm">download</span><span id="txtBtnCsvRel">CSV do mês</span></button>
                         <button type="button" onclick="abrirRelatorioImpressao()" class="whitespace-nowrap px-3.5 py-2 rounded-full bg-terracota-500 text-white text-xs font-semibold hover:bg-terracota-600 transition flex items-center space-x-1"><span class="material-icons text-sm">picture_as_pdf</span><span id="txtBtnPdfRel">PDF do mês</span></button>
                         <select id="filtroStatusRelatorio" onchange="renderTelaRelatorios()" class="px-3.5 py-2 rounded-full bg-white border border-areia-200 text-xs font-semibold text-areia-700 outline-none">
@@ -1163,7 +1165,7 @@
             </button>
             </div>
             <div class="mt-5 pt-4 border-t border-areia-100 flex items-center justify-between text-[11px] text-areia-400">
-                <span class="font-mono">v13.12</span>
+                <span class="font-mono">v13.14</span>
                 <div class="flex items-center gap-4">
                     <button type="button" onclick="atualizarAppAgora()" class="font-semibold text-areia-500 hover:text-terracota-500 underline">Atualizar app</button>
                     <button type="button" onclick="fecharMenuMobile(); sairDesteAparelho()" class="font-semibold text-areia-500 hover:text-terracota-500 underline">Sair deste aparelho</button>
@@ -1347,7 +1349,7 @@
         // ==========================================
         // 📲 PWA: service worker + aviso de versão nova (v13.1)
         // ==========================================
-        const VERSAO_APP = '13.12';
+        const VERSAO_APP = '13.14';
         let ultimaChecagemVersao = Date.now();
         if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
             window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
@@ -5554,6 +5556,25 @@
             const optionsConta = [...new Set([...(bancoContas || []).map(c => c.nome), item.conta].filter(Boolean))].map(c => `<option value="${escaparHtmlModal(c)}" ${c === item.conta ? 'selected' : ''}>${escaparHtmlModal(c)}</option>`).join('');
             const statusAtualItem = item.status === 'Pendente' ? 'Pendente' : (item.status === 'Histórico' ? 'Histórico' : 'Efetivado');
 
+            // v13.13: "Pagar com a provisão" também na edição (despesa ou compra no cartão)
+            const tagAtual = String(item.tag || '');
+            const provAtual = tagAtual.indexOf('PROV|') === 0 ? tagAtual.slice(5) : '';
+            const podeProv = (item.tipo === 'Despesa' || item.tipo === 'Cartão') && (tagAtual === '' || provAtual !== '') && Number(item.valor) > 0 && contaCaixinha() && (provAtivas().length || provAtual);
+            let blocoProvEdicao = '';
+            if (podeProv) {
+                const nomesProv = [...new Set([...provAtivas().map(p => p.nome), provAtual].filter(Boolean))];
+                const optsProv = '<option value="">Nenhuma (gasto do orçamento do mês)</option>' + nomesProv.map(n => `<option value="${escaparHtmlModal(n)}" ${n === provAtual ? 'selected' : ''}>${escaparHtmlModal(n)}</option>`).join('');
+                blocoProvEdicao = `<div class="p-3 rounded-xl bg-areia-50 border border-areia-200 space-y-2">
+                    <label class="block text-xs font-bold text-areia-400 uppercase">Pagar com a provisão</label>
+                    <select id="editarProv" class="w-full p-3 border border-areia-200 rounded-xl text-sm bg-white">${optsProv}</select>
+                    <div id="editarResgateBox" class="hidden space-y-2">
+                        <label class="flex items-start gap-2 text-[11px] text-areia-700"><input type="checkbox" id="editarResgatar" checked class="mt-0.5"><span id="editarResgateTxt"></span></label>
+                        <select id="editarResgateDestino" class="hidden w-full p-2 border border-areia-200 rounded-lg text-[11px] bg-white"></select>
+                    </div>
+                    <p id="editarProvAviso" class="hidden text-[11px] text-ocre-600"></p>
+                </div>`;
+            }
+
             const modal = document.createElement('div');
             modal.id = 'modalEditarTransacao';
             modal.className = 'fixed inset-0 z-[100] bg-black/50 flex items-center justify-center p-4';
@@ -5572,6 +5593,7 @@
                             </select>
                         </div>
                     </div>
+                    ${blocoProvEdicao}
                     <div class="flex gap-3 pt-3"><button type="button" id="cancelarEditarTransacao" class="flex-1 py-3 rounded-full border border-terracota-200 text-terracota-500 font-semibold text-sm">Cancelar</button><button type="submit" id="salvarEditarTransacao" class="flex-1 py-3 rounded-full bg-terracota-500 text-white font-semibold text-sm">SALVAR ALTERAÇÕES</button></div>
                 </form></div>`;
             document.body.appendChild(modal);
@@ -5580,6 +5602,39 @@
             modal.querySelector('#fecharEditarTransacao').onclick = fechar;
             modal.querySelector('#cancelarEditarTransacao').onclick = fechar;
             modal.addEventListener('click', e => { if (e.target === modal) fechar(); });
+            // mostra a opção de tirar o valor da caixinha quando a provisão é escolhida agora (antes não tinha)
+            const atualizarResgateEdicao = () => {
+                const selP = modal.querySelector('#editarProv'); if (!selP) return;
+                const box = modal.querySelector('#editarResgateBox'), txt = modal.querySelector('#editarResgateTxt');
+                const dest = modal.querySelector('#editarResgateDestino'), aviso = modal.querySelector('#editarProvAviso');
+                const cx = contaCaixinha(), conta = modal.querySelector('#editarConta').value;
+                let mostrar = false;
+                aviso.classList.add('hidden');
+                if (selP.value && !provAtual) {
+                    if (item.tipo === 'Cartão') {
+                        const comp = contasComprometidoResgate();
+                        if (comp.length) {
+                            mostrar = true;
+                            txt.textContent = `Transferir o valor de "${cx}" para a conta abaixo (para pagar a fatura)`;
+                            dest.innerHTML = comp.map(n => `<option value="${escaparHtmlModal(n)}">${escaparHtmlModal(n)}</option>`).join('');
+                            dest.value = comp.find(n => /cc|cart/i.test(n)) || comp[0];
+                            dest.classList.remove('hidden');
+                        }
+                    } else if (conta && conta !== cx) {
+                        mostrar = true;
+                        txt.textContent = `Resgatei esse valor de "${cx}" para "${conta}" (o app lança a transferência junto)`;
+                        dest.classList.add('hidden');
+                    }
+                } else if (!selP.value && provAtual) {
+                    aviso.textContent = 'Ao tirar a provisão, a transferência da caixinha ligada a este gasto (se houver) também é apagada.';
+                    aviso.classList.remove('hidden');
+                }
+                box.classList.toggle('hidden', !mostrar);
+            };
+            if (modal.querySelector('#editarProv')) {
+                modal.querySelector('#editarProv').onchange = atualizarResgateEdicao;
+                modal.querySelector('#editarConta').addEventListener('change', atualizarResgateEdicao);
+            }
             modal.querySelector('#editarMacro').onchange = () => {
                 const macro = modal.querySelector('#editarMacro').value;
                 const micros = obterMicrosDaMacroExtrato(macro);
@@ -5599,13 +5654,25 @@
                     dataGasto: dataIso, conta: modal.querySelector('#editarConta').value,
                     macro: modal.querySelector('#editarMacro').value, micro: modal.querySelector('#editarMicro').value,
                     status: modal.querySelector('#editarStatus').value };
+                const selP = modal.querySelector('#editarProv');
+                if (selP && selP.value !== provAtual) {
+                    params.alterarProv = 'SIM'; params.prov = selP.value;
+                    const box = modal.querySelector('#editarResgateBox');
+                    if (selP.value && box && !box.classList.contains('hidden') && modal.querySelector('#editarResgatar').checked) {
+                        params.resgateDestino = item.tipo === 'Cartão' ? modal.querySelector('#editarResgateDestino').value : params.conta;
+                    }
+                }
                 const script = document.createElement('script'); script.src = WEB_APP_URL + '?' + new URLSearchParams(params).toString(); document.body.appendChild(script);
             };
         }
 
         window.posEditarTransacao = function(r) {
             const modal = document.getElementById('modalEditarTransacao');
-            if (r.result === 'success') { if (modal) modal.remove(); invalidarPeriodos(); puxarExtratoReal(true); sincronizarConfiguracoesPlanilha(); }
+            if (r.result === 'success') {
+                if (modal) modal.remove(); invalidarPeriodos(); puxarExtratoReal(true); sincronizarConfiguracoesPlanilha();
+                if (r.provAlterada) { try { carregarProvisoes(); } catch (e) {} avisoRapido(r.resgateCriado ? 'Provisão aplicada e transferência da caixinha lançada.' : (r.resgatesApagados ? 'Provisão removida (e a transferência ligada a ela).' : 'Provisão atualizada.')); }
+                if (r.avisoProv) alert(r.avisoProv);
+            }
             else { const btn = document.getElementById('salvarEditarTransacao'); if (btn) { btn.disabled = false; btn.textContent = 'SALVAR ALTERAÇÕES'; } alert('Erro ao editar: ' + (r.message || 'Tente novamente.')); }
         };
 
@@ -5748,6 +5815,7 @@
                 selectMicro.disabled = true;
             }
             if (!manter && g('buscaCategoriaForm')) { g('buscaCategoriaForm').value = ''; fecharBuscaCategoria(); }
+            atualizarDicaReceitaReembolso();
 
             document.querySelectorAll('#pagLancamento button[id^="fluxo_"]').forEach(b => {
                 if(b.id === 'fluxo_ajuste' || b.id === 'fluxo_reembolso') b.className = "col-span-1 md:col-span-2 py-2 rounded-xl font-semibold text-[11px] uppercase tracking-wider bg-areia-50 text-areia-800 border border-areia-200 transition";
@@ -5849,6 +5917,7 @@
                 s.disabled = true;
                 s.className = "w-full p-3 border border-areia-200 rounded-xl text-xs bg-areia-100/60 text-areia-500 outline-none";
             }
+            atualizarDicaReceitaReembolso();
         }
 
         // 🔎 BUSCA DE CATEGORIA (v13.12): digite a subcategoria (ex.: "uber") ou a categoria e escolha na lista.
@@ -5891,6 +5960,7 @@
             g('macroCat').value = r.macro;
             alwaysUpdateMicros();
             if (r.micro && temOpcao(g('microCat'), r.micro)) g('microCat').value = r.micro;
+            atualizarDicaReceitaReembolso();
             g('buscaCategoriaForm').value = '';
             fecharBuscaCategoria();
             checarAlertaOrcamento();
@@ -5917,6 +5987,11 @@
         }
 
         // Aviso rápido no rodapé (some sozinho)
+        function atualizarDicaReceitaReembolso() {
+            const d = document.getElementById('dicaReceitaReembolso'); if (!d) return;
+            const micro = (document.getElementById('microCat') || {}).value || '';
+            d.classList.toggle('hidden', !(fluxoAtual === 'Receita' && /reembols/.test(normalizarDescricao(micro))));
+        }
         function avisoRapido(texto) {
             const velho = document.getElementById('avisoRapidoApp'); if (velho) velho.remove();
             const av = document.createElement('div');
@@ -6741,11 +6816,11 @@
             // ----- 5. resumo + fechar -----
             const tx = calcularTaxaPatrimonioMes(mesIdx, ano);
             const res = calcularReservaEmergencia();
-            const hist = (fechDados.fechamentos || []).slice().sort((a, b) => b.mes.localeCompare(a.mes)).slice(0, 12).map(f => `<tr class="border-t border-areia-100"><td class="py-2 px-2 text-xs font-semibold">${provRotuloMes(f.mes)}</td><td class="py-2 px-2 text-right text-xs">${fmtMoeda(f.receitas)}</td><td class="py-2 px-2 text-right text-xs">${fmtMoeda(f.despesas)}</td><td class="py-2 px-2 text-right text-xs">${f.taxa.toFixed(1).replace('.', ',')}%</td><td class="py-2 px-2 text-right text-xs">${f.reserva ? f.reserva.toFixed(1).replace('.', ',') : '–'}</td></tr>`).join('');
+            const hist = (fechDados.fechamentos || []).slice().sort((a, b) => b.mes.localeCompare(a.mes)).slice(0, 12).map(f => `<tr class="border-t border-areia-100"><td class="py-2 px-2 text-xs font-semibold">${provRotuloMes(f.mes)}</td><td class="py-2 px-2 text-right text-xs">${fmtMoeda(f.receitas)}</td><td class="py-2 px-2 text-right text-xs">${fmtMoeda(f.despesas)}</td><td class="py-2 px-2 text-right text-xs">${f.taxa.toFixed(1).replace('.', ',')}%</td><td class="py-2 px-2 text-right text-xs">${f.reserva ? f.reserva.toFixed(1).replace('.', ',') : '–'}</td><td class="py-2 px-1 text-right"><button type="button" onclick='abrirRelatorioDoMesYm(${JSON.stringify(f.mes)})' title="Ver relatório" class="material-icons text-areia-300 hover:text-terracota-500 text-base">description</button></td></tr>`).join('');
             const secInv = invSecaoFechamento(caixa, 5, ym);
             const sec5 = caixa(6, 'Resumo e fechamento', '', `<div class="space-y-1">${lin('Receitas (base)', tx.receitasMes)}${lin('Despesas do mês', totGasto + totProvPago)}${lin('Foi para patrimônio', tx.aportesPatrimonio)}${lin('Taxa de poupança', 0).replace(fmtMoeda(0), tx.taxaPct.toFixed(1).replace('.', ',') + '%')}${lin('Reserva de emergência', 0).replace(fmtMoeda(0), res.meses === null ? '–' : res.meses.toFixed(1).replace('.', ',') + ' meses')}</div>
-                <div class="flex flex-wrap gap-2 pt-1"><button type="button" onclick="fecharMesAtual()" class="px-5 py-2.5 rounded-xl bg-terracota-500 hover:bg-terracota-600 text-white text-xs font-bold uppercase tracking-wider">${fechado ? 'Fechar de novo (atualizar)' : 'Fechar mês'}</button>${fechado ? '<button type="button" onclick="reabrirMesAtual()" class="px-5 py-2.5 rounded-xl border border-areia-200 text-xs font-bold uppercase tracking-wider text-areia-600">Reabrir</button>' : ''}</div>
-                ${hist ? `<div class="overflow-x-auto pt-2"><p class="text-[10px] font-bold uppercase tracking-wider text-areia-400 mb-1">Meses fechados</p><table class="w-full min-w-[420px]"><thead><tr class="text-[10px] font-bold uppercase tracking-wider text-areia-400"><th class="py-1 px-2 text-left">Mês</th><th class="py-1 px-2 text-right">Receitas</th><th class="py-1 px-2 text-right">Despesas</th><th class="py-1 px-2 text-right">Poupança</th><th class="py-1 px-2 text-right">Reserva</th></tr></thead><tbody>${hist}</tbody></table></div>` : ''}`);
+                <div class="flex flex-wrap gap-2 pt-1"><button type="button" onclick="abrirRelatorioMes()" class="px-5 py-2.5 rounded-xl border border-terracota-200 text-terracota-600 text-xs font-bold uppercase tracking-wider">${fechado ? 'Ver relatório do mês' : 'Prévia do relatório'}</button><button type="button" onclick="fecharMesAtual()" class="px-5 py-2.5 rounded-xl bg-terracota-500 hover:bg-terracota-600 text-white text-xs font-bold uppercase tracking-wider">${fechado ? 'Fechar de novo (atualizar)' : 'Fechar mês'}</button>${fechado ? '<button type="button" onclick="reabrirMesAtual()" class="px-5 py-2.5 rounded-xl border border-areia-200 text-xs font-bold uppercase tracking-wider text-areia-600">Reabrir</button>' : ''}</div>
+                ${hist ? `<div class="overflow-x-auto pt-2"><p class="text-[10px] font-bold uppercase tracking-wider text-areia-400 mb-1">Meses fechados</p><table class="w-full min-w-[420px]"><thead><tr class="text-[10px] font-bold uppercase tracking-wider text-areia-400"><th class="py-1 px-2 text-left">Mês</th><th class="py-1 px-2 text-right">Receitas</th><th class="py-1 px-2 text-right">Despesas</th><th class="py-1 px-2 text-right">Poupança</th><th class="py-1 px-2 text-right">Reserva</th><th></th></tr></thead><tbody>${hist}</tbody></table></div>` : ''}`);
 
             raiz.innerHTML = projetado + sec1 + sec2 + sec3 + sec4 + secInv + sec5;
             fechContasLista.forEach((c, i) => fechAtualizarLinha(i));
@@ -6800,7 +6875,14 @@
             const tx = calcularTaxaPatrimonioMes(mesIdx, ano), res = calcularReservaEmergencia();
             let despesas = 0; const gm = gastosAgrupadosMesMacro[obterChaveMesOrcamento(mesIdx, ano)] || {}; Object.keys(gm).forEach(k => despesas += gm[k]); const gpm = gastosProvMesMacro[obterChaveMesOrcamento(mesIdx, ano)] || {}; Object.keys(gpm).forEach(k => despesas += gpm[k]);
             const gravarFechamento = () => provEnviar({ acao: 'fecharMes', mes: ym, receitas: provArred(tx.receitasMes), despesas: provArred(despesas), taxa: provArred(tx.taxaPct), reserva: res.meses === null ? 0 : provArred(res.meses) }, r => {
-                if (r && r.result === 'success') { carregarFechamentos(); sincronizarConfiguracoesPlanilha(); } else alert('Não consegui fechar o mês: ' + (r ? r.message : 'sem resposta'));
+                if (r && r.result === 'success') {
+                    // v13.14: guarda a "foto" do relatório e abre o relatório do mês
+                    const rel = montarRelatorioMes(mesIdx, ano);
+                    relSalvarFoto(rel, r2 => {
+                        if (!(r2 && r2.result === 'success')) alert('O mês foi fechado, mas a foto do relatório não foi salva: ' + (r2 ? r2.message : 'sem resposta') + '. Abra o relatório e toque em "Guardar a foto".');
+                        carregarFechamentos(() => abrirRelatorioMes(mesIdx, ano)); sincronizarConfiguracoesPlanilha();
+                    });
+                } else alert('Não consegui fechar o mês: ' + (r ? r.message : 'sem resposta'));
             });
             if (itens.length) provEnviar({ acao: 'salvarConciliacao', mes: ym, itens: JSON.stringify(itens) }, r => { if (r && r.result === 'success') gravarFechamento(); else alert('Não gravou a conferência: ' + (r ? r.message : 'sem resposta')); });
             else gravarFechamento();
@@ -6808,6 +6890,316 @@
         function reabrirMesAtual() {
             if (!confirm('Reabrir este mês?')) return;
             provEnviar({ acao: 'reabrirMes', mes: provYmSelecionado() }, r => { if (r && r.result === 'success') carregarFechamentos(); else alert('Não consegui reabrir.'); });
+        }
+
+
+        // ==========================================
+        // 📋 RELATÓRIO DO MÊS (v13.14): retrato do mês no fechamento + "Copiar para análise"
+        // A "foto" fica guardada na planilha (aba FechamentoMes). Editar lançamentos antigos continua liberado:
+        // o app compara a foto com os números de hoje e oferece "Atualizar a foto".
+        // ==========================================
+        function relYm(mesIdx, ano) { return ano + '-' + String(mesIdx + 1).padStart(2, '0'); }
+        function relItensDoMes(mesIdx, ano) {
+            return obterTodosRegistrosUnificados().filter(i => { const d = parseDataBr(i.dataGasto); return d && d.getMonth() === mesIdx && d.getFullYear() === ano; })
+                .sort((a, b) => parseDataBr(a.dataGasto) - parseDataBr(b.dataGasto));
+        }
+        function relEhMovimentoInterno(i) { return i.tipo === 'Transferência' || i.macro === 'TRANSFERÊNCIA' || (i.tipo && i.tipo.startsWith('Ajuste')); }
+        // Possíveis duplicados: mesmo dia, mesmo valor, mesmo sentido (entrou/saiu) e descrição parecida
+        function relDuplicados(itens) {
+            const grupos = {};
+            itens.forEach(i => {
+                if (relEhMovimentoInterno(i) || i.status === 'Histórico') return;
+                const v = Math.abs(parseFloat(i.valor) || 0); if (!v) return;
+                const k = (i.tipo === 'Receita' ? 'E' : 'S') + '|' + formatarDataExibicao(i.dataGasto) + '|' + v.toFixed(2);
+                (grupos[k] = grupos[k] || []).push(i);
+            });
+            const limpa = s => normalizarDescricao(s).replace(/\(\d+\/\d+\)/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+            const out = [];
+            Object.values(grupos).forEach(g => {
+                if (g.length < 2) return;
+                for (let a = 0; a < g.length; a++) for (let b = a + 1; b < g.length; b++) {
+                    const x = limpa(g[a].descricao), y = limpa(g[b].descricao);
+                    if (!x || !y) continue;
+                    if (x === y || x.includes(y) || y.includes(x) || x.split(' ')[0] === y.split(' ')[0]) { out.push([g[a], g[b]]); return; }
+                }
+            });
+            return out;
+        }
+        function relMesesSeguidosEstourado(macro, mesIdx, ano) {
+            let n = 0;
+            for (let k = 0; k < 12; k++) {
+                const d = new Date(ano, mesIdx - k, 1);
+                const tot = orcamentoEfetivo(macro, d.getMonth(), d.getFullYear()).total;
+                if (tot > 0 && gastoMacro(macro, d.getMonth(), d.getFullYear()) > tot + 0.009) n++; else break;
+            }
+            return n;
+        }
+
+        function montarRelatorioMes(mesIdx, ano) {
+            const ym = relYm(mesIdx, ano), A = provArred;
+            const itens = relItensDoMes(mesIdx, ano);
+            const chave = obterChaveMesOrcamento(mesIdx, ano);
+            const tx = calcularTaxaPatrimonioMes(mesIdx, ano);
+            const dest = destinosDoMes(mesIdx, ano);
+            const res = calcularReservaEmergencia();
+            const metaTaxa = cfgNum('META_TAXA_POUPANCA'), metaRes = cfgNum('META_RESERVA_MESES');
+
+            let recTotal = 0, reemb = 0, recComoReemb = 0, semCat = 0;
+            const rend = {}; let concLiq = 0, concQtd = 0;
+            itens.forEach(i => {
+                const v = parseFloat(i.valor) || 0;
+                if (i.tipo && i.tipo.startsWith('Ajuste')) {
+                    const s = i.tipo === 'Ajuste -' ? -v : v;
+                    if (i.macro === 'RENDIMENTO') rend[i.conta] = (rend[i.conta] || 0) + s;
+                    else { concLiq += s; concQtd++; }
+                    return;
+                }
+                if (i.status === 'Pendente' || relEhMovimentoInterno(i)) return;
+                if (ehReembolso(i)) reemb += v;
+                else if (i.tipo === 'Receita') { recTotal += v; if (/reembols/.test(normalizarDescricao((i.micro || '') + ' ' + (i.macro || '')))) recComoReemb += v; }
+                else if ((i.tipo === 'Despesa' || i.tipo === 'Cartão') && !i.macro) semCat++;
+            });
+
+            const gm = gastosAgrupadosMesMacro[chave] || {}, gp = gastosProvMesMacro[chave] || {};
+            const nomesCat = new Set([...Object.keys(dadosCategorias || {}), ...Object.keys(gm), ...Object.keys(gp)]);
+            const cats = [];
+            let despOrc = 0, despProv = 0, totOrc = 0;
+            nomesCat.forEach(macro => {
+                const orc = orcamentoEfetivo(macro, mesIdx, ano).total, g = gm[macro] || 0, p = gp[macro] || 0;
+                despOrc += g; despProv += p; totOrc += orc;
+                if (orc > 0 || Math.abs(g) >= 0.01 || p >= 0.01) cats.push({ c: macro, orc: A(orc), gasto: A(g), prov: A(p), seg: (orc > 0 && g > orc + 0.009) ? relMesesSeguidosEstourado(macro, mesIdx, ano) : 0 });
+            });
+            cats.sort((a, b) => (b.gasto + b.prov) - (a.gasto + a.prov));
+
+            const top = itens.filter(i => (i.tipo === 'Despesa' || i.tipo === 'Cartão') && i.status !== 'Histórico' && !relEhMovimentoInterno(i) && (parseFloat(i.valor) || 0) > 0)
+                .sort((a, b) => (parseFloat(b.valor) || 0) - (parseFloat(a.valor) || 0)).slice(0, 5)
+                .map(i => ({ d: i.descricao, v: A(parseFloat(i.valor) || 0), c: i.macro || '', dt: formatarDataExibicao(i.dataGasto) }));
+
+            let prov = null;
+            if (typeof contaCaixinha === 'function' && contaCaixinha() && (provDados.provisoes || []).length) {
+                let uso = 0, saldo = 0, aport = 0;
+                provAtivas().forEach(p => { const r = provResumo(p.nome, ym); uso += r.utilizado; saldo += r.saldo; aport += r.aportado; });
+                const rec = provAporteRecebido(ym), dist = provTotalDistribuido(ym);
+                prov = { rec: rec === null ? null : A(rec), dist: A(dist), uso: A(uso), saldo: A(saldo) };
+            }
+
+            const nRel = metasYmNum(ym);
+            const metas = (typeof metasLongo !== 'undefined' ? metasLongo : []).map(m => {
+                const c = metaCalcular(m);
+                const mm = (c.meses || []).find(x => x.n === nRel) || null; // o mês do relatório (não o mês de hoje)
+                return { n: m.nome, saldo: A(c.saldo), alvo: A(m.alvo), prazo: m.prazo || '', st: c.status, precisa: c.precisa === null ? null : Math.ceil(c.precisa), proj: c.proj === null ? null : A(c.proj), guardadoMes: mm && mm.guardado !== null ? A(mm.guardado) : null, planoMes: mm ? A(mm.plano) : null };
+            });
+
+            let inv = null;
+            try { const f = invResumoFoto(ym); if (f) inv = { total: f.total, investido: f.investido, resultado: f.resultado, proventos: f.proventos }; } catch (e) {}
+
+            const fimMes = new Date(ano, mesIdx + 1, 0, 23, 59, 59);
+            const pend = (pendentesGlobais || []).filter(i => i.status === 'Pendente').filter(i => { const dt = parseDataBr(i.tipo === 'Cartão' ? (i.dataFatura || i.dataGasto) : i.dataGasto); return dt && dt <= fimMes; }).length;
+
+            const dups = relDuplicados(itens).map(([a, b]) => `${a.descricao} e ${b.descricao} · ${fmtMoeda(Math.abs(parseFloat(a.valor) || 0))} em ${formatarDataExibicao(a.dataGasto)}`);
+            const rendTot = A(Object.values(rend).reduce((s, v) => s + v, 0));
+
+            const rel = {
+                v: 1, ym, gerado: formatarDataExibicao(obterDataHojeIsoLocal()),
+                rec: A(tx.receitasMes), recOutras: A(recTotal - tx.receitasMes), reemb: A(reemb),
+                desp: A(despOrc + despProv), despOrc: A(despOrc), despProv: A(despProv), orc: A(totOrc),
+                patr: A(tx.aportesPatrimonio), taxa: Math.round(tx.taxaPct * 10) / 10, metaTaxa,
+                obj: A(dest.objetivos), guardar: A(dest.guardar),
+                reserva: { saldo: A(res.saldo), meses: res.meses === null ? null : Math.round(res.meses * 10) / 10, meta: metaRes, custo: A(res.custo.media) },
+                cats, top, prov, metas, inv,
+                ajustes: { rend: Object.keys(rend).map(k => ({ c: k, v: A(rend[k]) })), rendTot, conc: A(concLiq), concQtd },
+                pend, dups, recComoReemb: A(recComoReemb), semCat
+            };
+            rel.alertas = relAlertas(rel);
+            return rel;
+        }
+
+        function relAlertas(r) {
+            const a = [], M = v => fmtMoeda(Math.abs(v));
+            if (r.rec > 0) {
+                if (r.taxa >= r.metaTaxa) a.push(['ok', `Taxa de poupança ${r.taxa.toFixed(1).replace('.', ',')}%: bateu a meta de ${r.metaTaxa}%.`]);
+                else { const falta = r.rec * r.metaTaxa / 100 - r.patr; a.push(['ruim', `Taxa de poupança ${r.taxa.toFixed(1).replace('.', ',')}% (meta ${r.metaTaxa}%): faltaram ${M(falta)} para a meta.`]); }
+            }
+            r.cats.filter(c => c.seg > 0).forEach(c => a.push(['ruim', `${c.c} estourou ${M(c.gasto - c.orc)} acima do orçado${c.seg > 1 ? ` (${c.seg}º mês seguido)` : ''}.`]));
+            if (r.orc > 0 && r.despOrc <= r.orc) a.push(['ok', `Gasto dentro do orçamento: ${M(r.despOrc)} de ${M(r.orc)}.`]);
+            if (r.reserva.meses !== null && r.reserva.meses < r.reserva.meta) a.push(['info', `Reserva cobre ${String(r.reserva.meses).replace('.', ',')} de ${r.reserva.meta} meses de custo de vida.`]);
+            r.metas.filter(m => m.st === 'atrasada' || m.st === 'vencida').forEach(m => a.push(['ruim', `Meta "${m.n}" abaixo do plano${m.precisa ? `: precisa guardar ${M(m.precisa)}/mês até o prazo` : ''}.`]));
+            r.metas.filter(m => m.planoMes > 0 && m.guardadoMes !== null && m.guardadoMes + 0.009 < m.planoMes).forEach(m => a.push(['info', `Meta "${m.n}": guardou ${M(m.guardadoMes)} de ${M(m.planoMes)} planejados no mês.`]));
+            if (Math.abs(r.ajustes.conc) >= 50) a.push(['ruim', `Ajustes de conciliação somaram ${r.ajustes.conc < 0 ? '−' : '+'}${M(r.ajustes.conc)} (${r.ajustes.concQtd} ajuste(s)): dinheiro sem explicação, provavelmente lançamentos esquecidos.`]);
+            r.dups.forEach(d => a.push(['ruim', `Possível lançamento duplicado: ${d}.`]));
+            if (r.recComoReemb > 0) a.push(['info', `${M(r.recComoReemb)} lançados como receita na subcategoria Reembolsos: contam como receita e não abatem gastos. Se foi dinheiro devolvido de uma despesa, use o botão Reembolso.`]);
+            if (r.pend > 0) a.push(['info', `${r.pend} lançamento(s) ainda pendente(s) até o fim do mês.`]);
+            if (r.semCat > 0) a.push(['info', `${r.semCat} despesa(s) sem categoria.`]);
+            return a;
+        }
+
+        // Diferenças entre a foto guardada e os números de hoje (só o que pertence ao mês)
+        function relDiferencas(foto, vivo) {
+            const d = [], M = fmtMoeda, dif = (x, y) => Math.abs((x || 0) - (y || 0)) >= 0.01;
+            if (dif(foto.rec, vivo.rec)) d.push(`receitas ${M(foto.rec)} → ${M(vivo.rec)}`);
+            if (dif(foto.desp, vivo.desp)) d.push(`despesas ${M(foto.desp)} → ${M(vivo.desp)}`);
+            if (dif(foto.reemb, vivo.reemb)) d.push(`reembolsos ${M(foto.reemb)} → ${M(vivo.reemb)}`);
+            if (dif(foto.patr, vivo.patr)) d.push(`guardado em patrimônio ${M(foto.patr)} → ${M(vivo.patr)}`);
+            const mapa = {}; (foto.cats || []).forEach(c => { mapa[c.c] = c.gasto + c.prov; });
+            (vivo.cats || []).forEach(c => { if (dif(mapa[c.c], c.gasto + c.prov)) d.push(`${c.c} ${M(mapa[c.c] || 0)} → ${M(c.gasto + c.prov)}`); delete mapa[c.c]; });
+            Object.keys(mapa).forEach(k => { if (Math.abs(mapa[k]) >= 0.01) d.push(`${k} ${M(mapa[k])} → ${M(0)}`); });
+            return d;
+        }
+        function relFotoDoMes(ym) {
+            const f = fechStatusDoMes(ym); if (!f || !f.relatorio) return null;
+            try { const o = typeof f.relatorio === 'string' ? JSON.parse(f.relatorio) : f.relatorio; return o && o.v ? o : null; } catch (e) { return null; }
+        }
+        const REL_STATUS_META = { atingida: 'atingida', nocaminho: 'no caminho', atencao: 'quase lá', atrasada: 'abaixo do plano', vencida: 'prazo passou', futura: 'ainda não começou', semprazo: 'sem prazo' };
+        function relRotuloMes(ym) { const p = ym.split('-'); return NOMES_MESES_PT[parseInt(p[1], 10) - 1] + '/' + p[0]; }
+
+        function relHtml(r) {
+            const M = fmtMoeda, pct = v => String(v).replace('.', ',') + '%';
+            let nSec = 0; const H = tit => `<h4>${++nSec}. ${tit}</h4>`;
+            const lin = (rot, val, cls) => `<div class="rel-lin"><span>${rot}</span><b class="${cls || ''}">${val}</b></div>`;
+            const corAl = { ok: 'rel-ok', ruim: 'rel-ruim', info: 'rel-info' };
+            const sobra = r.rec + r.recOutras - r.desp;
+            const catsHtml = r.cats.map(c => `<tr><td>${escaparHtmlModal(c.c)}</td><td class="n">${c.orc > 0 ? M(c.orc) : '–'}</td><td class="n ${c.seg ? 'rel-ruim' : ''}">${M(c.gasto)}</td><td class="n">${c.prov > 0 ? M(c.prov) : '–'}</td></tr>`).join('');
+            const metasHtml = r.metas.map(m => `<tr><td>${escaparHtmlModal(m.n)}</td><td class="n">${M(m.saldo)}</td><td class="n">${M(m.alvo)}</td><td>${m.prazo ? relRotuloMes(m.prazo) : '–'}</td><td>${REL_STATUS_META[m.st] || m.st}${m.precisa ? ` · ${M(m.precisa)}/mês` : ''}</td></tr>`).join('');
+            const ajustes = r.ajustes.rend.map(x => lin('Rendimento · ' + escaparHtmlModal(x.c), (x.v < 0 ? '−' : '+') + M(Math.abs(x.v)))).join('') + lin(`Ajustes de conciliação (${r.ajustes.concQtd})`, (r.ajustes.conc < 0 ? '−' : (r.ajustes.conc > 0 ? '+' : '')) + M(Math.abs(r.ajustes.conc)), Math.abs(r.ajustes.conc) >= 50 ? 'rel-ruim' : '');
+            return `<div class="rel">
+                ${H('Resumo')}
+                ${lin('Receita-base (salário, aluguel, empréstimos)', M(r.rec))}
+                ${r.recOutras ? lin('Outras receitas', M(r.recOutras)) : ''}
+                ${lin('Despesas do mês', M(r.desp))}
+                ${r.reemb ? lin('Reembolsos recebidos (já descontados das despesas)', M(r.reemb)) : ''}
+                ${lin('Sobra do mês (receitas − despesas)', M(sobra), sobra < 0 ? 'rel-ruim' : 'rel-ok')}
+                ${lin('Foi para patrimônio (reservas, casa, viagem, investimentos)', M(r.patr))}
+                ${lin(`Taxa de poupança (meta ${r.metaTaxa}%)`, pct(r.taxa), r.taxa >= r.metaTaxa ? 'rel-ok' : 'rel-ruim')}
+                ${lin('Enviado para a caixinha de provisões', M(r.obj))}
+                ${H('Alertas')}
+                ${r.alertas.length ? '<ul>' + r.alertas.map(x => `<li class="${corAl[x[0]]}">${escaparHtmlModal(x[1])}</li>`).join('') + '</ul>' : '<p>Nenhum alerta.</p>'}
+                ${H('Orçamento × realizado')}
+                ${lin('Orçado', M(r.orc))}${lin('Gasto no orçamento', M(r.despOrc), r.orc > 0 && r.despOrc > r.orc ? 'rel-ruim' : '')}${r.despProv ? lin('Pago com provisões (fora do orçamento)', M(r.despProv)) : ''}
+                <table><tr><th>Categoria</th><th class="n">Orçado</th><th class="n">Gasto</th><th class="n">Com provisão</th></tr>${catsHtml || '<tr><td colspan="4">–</td></tr>'}</table>
+                ${r.top.length ? H('Maiores gastos') + '<table>' + r.top.map(t => `<tr><td>${t.dt}</td><td>${escaparHtmlModal(t.d)}</td><td>${escaparHtmlModal(t.c)}</td><td class="n">${M(t.v)}</td></tr>`).join('') + '</table>' : ''}
+                ${H('Metas')}
+                ${lin(`Reserva de emergência (meta ${r.reserva.meta} meses)`, `${M(r.reserva.saldo)} · ${r.reserva.meses === null ? '–' : String(r.reserva.meses).replace('.', ',') + ' meses'}`)}
+                ${r.metas.length ? `<table><tr><th>Meta</th><th class="n">Tem</th><th class="n">Alvo</th><th>Prazo</th><th>Situação</th></tr>${metasHtml}</table>` : ''}
+                ${r.prov ? `${H('Provisões')}${r.prov.rec !== null ? lin('Aporte recebido na caixinha', M(r.prov.rec)) : ''}${lin('Distribuído entre as provisões', M(r.prov.dist))}${lin('Usado das provisões', M(r.prov.uso))}${lin('Saldo das provisões no fim do mês', M(r.prov.saldo))}` : ''}
+                ${H('Rendimentos e ajustes de saldo')}${ajustes}
+                ${r.inv ? `${H('Investimentos (foto do mês)')}${lin('Valor da carteira', M(r.inv.total))}${lin('Investido', M(r.inv.investido))}${lin('Resultado', (r.inv.resultado < 0 ? '−' : '+') + M(Math.abs(r.inv.resultado)), r.inv.resultado < 0 ? 'rel-ruim' : 'rel-ok')}${r.inv.proventos ? lin('Proventos', M(r.inv.proventos)) : ''}` : ''}
+            </div>`;
+        }
+        const REL_CSS = `.rel{font-size:13px;color:#292524}.rel h4{font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#78716c;margin:18px 0 6px;border-bottom:1px solid #e7e5e4;padding-bottom:4px}.rel-lin{display:flex;justify-content:space-between;gap:12px;padding:3px 0;font-size:12px}.rel-lin span{color:#78716c}.rel table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}.rel td,.rel th{padding:4px 6px;border-bottom:1px solid #f5f5f4;text-align:left}.rel th{color:#a8a29e;font-size:10px;text-transform:uppercase}.rel .n{text-align:right;white-space:nowrap}.rel ul{margin:0;padding-left:18px}.rel li{margin:3px 0;font-size:12px}.rel-ok{color:#3b6b4f}.rel-ruim{color:#b4472f}.rel-info{color:#57534e}`;
+
+        // Texto para colar no chat de análise (segue a ordem das instruções do Project)
+        function relTexto(r, itens, aviso) {
+            const M = v => fmtMoeda(v).replace(/ /g, ' '), L = [];
+            L.push(`RELATÓRIO DO MÊS — ${relRotuloMes(r.ym).toUpperCase()} (app Finanças Ianne v${VERSAO_APP}, gerado em ${r.gerado})`);
+            if (aviso) L.push(aviso);
+            L.push('', 'REGRAS DO APP (para interpretar os números):',
+                '- Cartão conta no mês da compra; parcelas contam cada uma no seu mês.',
+                '- Transferências entre contas não são gasto nem receita.',
+                '- Reembolso (dinheiro devolvido de uma despesa) não é receita: já está descontado das despesas da categoria. Um reembolso e a despesa original NÃO são duplicidade.',
+                '- Gasto pago com provisão sai da caixinha de provisões: fica fora do orçamento, mas entra nas despesas.',
+                '- Rendimento = ajuste de saldo por juros/rendimento. Ajuste de conciliação = diferença entre app e banco sem lançamento correspondente.',
+                '- Taxa de poupança = o que foi para patrimônio (reservas, casa, viagem, aposentadoria, ações) ÷ receita-base (salário, aluguel, empréstimos).',
+                '', 'RESUMO:',
+                `- Receita-base: ${M(r.rec)}${r.recOutras ? ` | outras receitas: ${M(r.recOutras)}` : ''}`,
+                `- Despesas: ${M(r.desp)} (no orçamento ${M(r.despOrc)}; pagas com provisão ${M(r.despProv)})${r.reemb ? ` | reembolsos já descontados: ${M(r.reemb)}` : ''}`,
+                `- Foi para patrimônio: ${M(r.patr)} | taxa de poupança ${String(r.taxa).replace('.', ',')}% (meta ${r.metaTaxa}%)`,
+                `- Enviado para a caixinha de provisões: ${M(r.obj)}`,
+                `- Reserva de emergência: ${M(r.reserva.saldo)} = ${r.reserva.meses === null ? '?' : String(r.reserva.meses).replace('.', ',')} meses (meta ${r.reserva.meta}; custo de vida médio ${M(r.reserva.custo)})`,
+                '', 'ALERTAS DO APP:');
+            r.alertas.forEach(a => L.push('- ' + a[1]));
+            if (!r.alertas.length) L.push('- nenhum');
+            L.push('', 'ORÇAMENTO x REALIZADO (categoria; orçado; gasto; pago com provisão):');
+            r.cats.forEach(c => L.push(`- ${c.c}; ${c.orc > 0 ? M(c.orc) : 'sem orçamento'}; ${M(c.gasto)}; ${c.prov > 0 ? M(c.prov) : '-'}${c.seg ? ` [estourou${c.seg > 1 ? `, ${c.seg}º mês seguido` : ''}]` : ''}`));
+            L.push('', 'METAS (meta; tem; alvo; prazo; situação):');
+            r.metas.forEach(m => L.push(`- ${m.n}; ${M(m.saldo)}; ${M(m.alvo)}; ${m.prazo ? relRotuloMes(m.prazo) : 'sem prazo'}; ${REL_STATUS_META[m.st] || m.st}${m.planoMes !== null ? `; guardou no mês ${M(m.guardadoMes || 0)} de ${M(m.planoMes)} planejados` : ''}${m.precisa ? `; precisa ${M(m.precisa)}/mês` : ''}${m.proj !== null ? `; projeção no prazo ${M(m.proj)}` : ''}`));
+            if (!r.metas.length) L.push('- nenhuma meta cadastrada');
+            if (r.prov) L.push('', 'PROVISÕES:', `- Aporte recebido ${r.prov.rec === null ? '?' : M(r.prov.rec)}; distribuído ${M(r.prov.dist)}; usado ${M(r.prov.uso)}; saldo no fim do mês ${M(r.prov.saldo)}`);
+            L.push('', 'RENDIMENTOS E AJUSTES DE SALDO:');
+            r.ajustes.rend.forEach(x => L.push(`- Rendimento ${x.c}: ${M(x.v)}`));
+            L.push(`- Ajustes de conciliação: ${r.ajustes.conc < 0 ? '−' : ''}${M(Math.abs(r.ajustes.conc))} em ${r.ajustes.concQtd} ajuste(s)`);
+            if (r.inv) L.push('', 'INVESTIMENTOS (foto do mês):', `- Carteira ${M(r.inv.total)}; investido ${M(r.inv.investido)}; resultado ${M(r.inv.resultado)}; proventos ${M(r.inv.proventos)}`);
+            L.push('', 'LANÇAMENTOS DO MÊS (data; descrição; tipo; categoria > subcategoria; conta; valor; situação):');
+            (itens || []).forEach(i => {
+                const marca = ehReembolso(i) ? 'Reembolso' : (ehEstorno(i) ? 'Estorno' : (String(i.tag || '').indexOf('PROV|') === 0 ? 'Pago com provisão ' + String(i.tag).slice(5) : i.tipo));
+                const tipo = i.tipo && i.tipo.startsWith('Ajuste') ? (i.macro === 'RENDIMENTO' ? 'Rendimento' : 'Ajuste de conciliação') + (i.tipo === 'Ajuste -' ? ' (−)' : ' (+)') : (i.tipo === 'Transferência' ? `Transferência ${i.conta} → ${i.contaDestino}` : marca);
+                L.push(`${formatarDataExibicao(i.dataGasto)}; ${i.descricao}; ${tipo}; ${i.macro || '-'}${i.micro ? ' > ' + i.micro : ''}; ${i.tipo === 'Transferência' ? '-' : (i.conta || '')}; ${M(Math.abs(parseFloat(i.valor) || 0))}; ${i.status === 'Pendente' ? 'pendente' : (i.status === 'Histórico' ? 'histórico' : 'efetuado')}`);
+            });
+            L.push('', 'Faça a análise do mês seguindo as instruções do Project.');
+            return L.join('\n');
+        }
+        function relCopiar(texto) {
+            const ok = () => avisoRapido('Relatório copiado. Cole no chat do Project para a análise.');
+            const reserva = () => {
+                const ta = document.createElement('textarea'); ta.value = texto; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+                document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, texto.length);
+                let deu = false; try { deu = document.execCommand('copy'); } catch (e) {}
+                ta.remove(); if (deu) ok(); else alert('Não consegui copiar automaticamente. Tente de novo pelo computador.');
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).then(ok, reserva); else reserva();
+        }
+
+        function relSalvarFoto(rel, aoTerminar) {
+            provEnviar({ acao: 'salvarRelatorioMes', mes: rel.ym, relatorio: JSON.stringify(rel) }, r => {
+                if (r && r.result === 'success') {
+                    const f = fechStatusDoMes(rel.ym); if (f) f.relatorio = JSON.stringify(rel);
+                    try { localStorage.setItem('cache_fechamentos', JSON.stringify(fechDados)); } catch (e) {}
+                }
+                if (aoTerminar) aoTerminar(r);
+            });
+        }
+
+        function fecharRelatorioMes() { const m = document.getElementById('modalRelatorioMes'); if (m) m.remove(); }
+        function abrirRelatorioMes(mesArg, anoArg) {
+            fecharRelatorioMes();
+            const mesIdx = Number.isInteger(mesArg) ? mesArg : mesSelecionadoGlobal, ano = Number.isInteger(anoArg) ? anoArg : anoSelecionadoGlobal, ym = relYm(mesIdx, ano);
+            const fech = fechStatusDoMes(ym), foto = relFotoDoMes(ym);
+            const vivo = montarRelatorioMes(mesIdx, ano);
+            const rel = foto || vivo;
+            const difs = foto ? relDiferencas(foto, vivo) : [];
+            let faixa = '', acaoFoto = '';
+            if (!fech) faixa = `<div class="rel-faixa rel-faixa-info">Prévia: o mês ainda não foi fechado, então os números podem mudar. A foto é guardada quando você fechar o mês.</div>`;
+            else if (!foto) { faixa = `<div class="rel-faixa rel-faixa-info">Este mês foi fechado antes do relatório existir. Você pode guardar a foto agora.</div>`; acaoFoto = 'Guardar a foto'; }
+            else if (difs.length) { faixa = `<div class="rel-faixa rel-faixa-alerta"><strong>Os números mudaram desde o fechamento (${escaparHtmlModal(foto.gerado)}):</strong> ${escaparHtmlModal(difs.slice(0, 6).join(' · '))}${difs.length > 6 ? ' …' : ''}<br>Abaixo está a foto do fechamento. Se a mudança foi uma correção, atualize a foto.</div>`; acaoFoto = 'Atualizar a foto'; }
+            else faixa = `<div class="rel-faixa rel-faixa-ok">Foto do fechamento de ${escaparHtmlModal(foto.gerado)} · os números conferem com os de hoje.</div>`;
+            const aviso = foto && difs.length ? `ATENÇÃO: números do fechamento (${foto.gerado}); depois disso houve mudanças: ${difs.join('; ')}.` : (!fech ? 'ATENÇÃO: prévia, mês ainda não fechado.' : '');
+            const modal = document.createElement('div');
+            modal.id = 'modalRelatorioMes';
+            modal.className = 'fixed inset-0 z-[110] bg-black/50 flex items-center justify-center p-3 md:p-4';
+            modal.innerHTML = `<style>${REL_CSS}.rel-faixa{border-radius:12px;padding:10px 12px;font-size:12px;margin-bottom:6px}.rel-faixa-info{background:#f5f5f4;color:#57534e}.rel-faixa-ok{background:#ecf3ee;color:#3b6b4f}.rel-faixa-alerta{background:#fbf1e4;color:#8a5a22}</style>
+                <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col" role="dialog" aria-modal="true" aria-label="Relatório do mês">
+                    <div class="flex items-center justify-between px-5 md:px-7 pt-5 pb-3 border-b border-areia-100">
+                        <h3 class="font-display text-lg font-bold text-areia-900">Relatório de ${escaparHtmlModal(relRotuloMes(ym).toLowerCase())}</h3>
+                        <button type="button" onclick="fecharRelatorioMes()" class="material-icons text-areia-400 hover:text-areia-700" aria-label="Fechar">close</button>
+                    </div>
+                    <div class="overflow-y-auto px-5 md:px-7 py-4">${faixa}${relHtml(rel)}</div>
+                    <div class="flex flex-wrap gap-2 px-5 md:px-7 py-4 border-t border-areia-100">
+                        <button type="button" id="relBtnCopiar" class="flex-1 min-w-[150px] py-3 rounded-xl bg-terracota-500 hover:bg-terracota-600 text-white text-xs font-bold uppercase tracking-wider">Copiar para análise</button>
+                        <button type="button" id="relBtnPdf" class="px-4 py-3 rounded-xl border border-areia-200 text-xs font-bold uppercase tracking-wider text-areia-600">PDF</button>
+                        ${acaoFoto ? `<button type="button" id="relBtnFoto" class="px-4 py-3 rounded-xl border border-terracota-200 text-xs font-bold uppercase tracking-wider text-terracota-600">${acaoFoto}</button>` : ''}
+                    </div>
+                </div>`;
+            document.body.appendChild(modal);
+            modal.addEventListener('click', e => { if (e.target === modal) fecharRelatorioMes(); });
+            modal.querySelector('#relBtnCopiar').onclick = () => relCopiar(relTexto(rel, relItensDoMes(mesIdx, ano), aviso));
+            modal.querySelector('#relBtnPdf').onclick = () => {
+                const win = window.open('', '_blank');
+                if (!win) { alert('O navegador bloqueou a janela. Libere pop-ups para este site e tente de novo.'); return; }
+                win.document.open(); win.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Relatório ${relRotuloMes(ym)}</title><style>body{font-family:Arial,sans-serif;margin:24px}${REL_CSS}</style></head><body><h2 style="margin:0">Relatório de ${relRotuloMes(ym).toLowerCase()}</h2><p style="color:#78716c;font-size:12px">${foto ? 'Foto do fechamento de ' + foto.gerado : 'Prévia gerada em ' + vivo.gerado}</p>${relHtml(rel)}</body></html>`); win.document.close();
+                win.focus(); setTimeout(() => { try { win.print(); } catch (e) {} }, 400);
+            };
+            const bF = modal.querySelector('#relBtnFoto');
+            if (bF) bF.onclick = () => {
+                if (!navigator.onLine) { alert('Você está sem conexão.'); return; }
+                bF.disabled = true; bF.textContent = 'Salvando...';
+                relSalvarFoto(vivo, r => {
+                    if (r && r.result === 'success') { avisoRapido('Foto do relatório atualizada.'); abrirRelatorioMes(mesIdx, ano); }
+                    else { bF.disabled = false; bF.textContent = acaoFoto; alert('Não consegui salvar a foto: ' + (r ? r.message : 'sem resposta')); }
+                });
+            };
+        }
+        function abrirRelatorioDoMesYm(ym) {
+            const p = String(ym).split('-'); if (p.length !== 2) return;
+            abrirRelatorioMes(parseInt(p[1], 10) - 1, parseInt(p[0], 10));
         }
 
         // ===== Orçamento: valor efetivo = planejado + sobra do mês anterior (se a categoria acumula) =====
