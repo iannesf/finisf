@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v13.26</title>
+    <title>Finanças Ianne v13.27</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -114,7 +114,7 @@
         </nav>
 
         <div class="p-3 border-t border-areia-100 text-center">
-            <span class="text-[9px] font-mono text-areia-400">v13.26</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
+            <span class="text-[9px] font-mono text-areia-400">v13.27</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
         </div>
     </aside>
 
@@ -267,7 +267,7 @@
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
                                 <label id="labelValorExibido" class="block text-[11px] font-bold text-areia-400 uppercase tracking-wider mb-1">Quanto?</label>
-                                <input type="text" id="valorFalsoInput" inputmode="numeric" required placeholder="R$ 0,00" class="font-display w-full p-3.5 bg-areia-50 border border-areia-200 rounded-xl text-2xl font-bold text-areia-900 focus:ring-1 focus:ring-terracota-500 focus:border-terracota-500 outline-none" oninput="mascaraMoeda(this)">
+                                <input type="text" id="valorFalsoInput" inputmode="numeric" required placeholder="R$ 0,00" class="font-display w-full p-3.5 bg-areia-50 border border-areia-200 rounded-xl text-2xl font-bold text-areia-900 focus:ring-1 focus:ring-terracota-500 focus:border-terracota-500 outline-none" oninput="mascaraMoeda(this); atualizarTextoParteProv()">
                                 <input type="hidden" id="valorInput" step="0.01">
                             </div>
 
@@ -333,7 +333,11 @@
                             </div>
                             <div id="blocoProvisaoUso" class="hidden">
                                 <label id="labelProvisaoUso" class="block text-[11px] font-bold text-areia-400 uppercase tracking-wider mb-1">Pagar com a provisão</label>
-                                <select id="provisaoUso" onchange="atualizarResgateProvisao()" class="w-full p-3 border border-areia-200 rounded-xl text-xs bg-areia-50 font-medium text-areia-800 outline-none"></select>
+                                <select id="provisaoUso" onchange="sugerirParteProvisao(); atualizarResgateProvisao()" class="w-full p-3 border border-areia-200 rounded-xl text-xs bg-areia-50 font-medium text-areia-800 outline-none"></select>
+                                <div id="blocoParteProv" class="hidden mt-2 p-2.5 rounded-xl bg-areia-50 border border-areia-200 space-y-1">
+                                    <div class="flex items-center justify-between gap-2"><label for="parteProv" class="text-[11px] text-areia-700">Quanto sai da provisão</label><div class="flex items-center space-x-1 bg-white px-2 py-1 rounded-lg border border-areia-200"><span class="text-[10px] text-areia-400">R$</span><input type="number" id="parteProv" min="0.01" step="0.01" placeholder="tudo" oninput="atualizarTextoParteProv()" class="w-24 text-right text-xs font-semibold text-areia-900 outline-none bg-transparent"></div></div>
+                                    <p id="txtParteProv" class="text-[10px] text-areia-500"></p>
+                                </div>
                                 <div id="blocoResgateProv" class="hidden mt-2 p-2.5 rounded-xl bg-areia-50 border border-areia-200 space-y-2">
                                     <label class="flex items-start gap-2 text-[11px] text-areia-700"><input type="checkbox" id="provResgatar" checked class="mt-0.5"><span id="txtResgateProv">Resgatei da caixinha</span></label>
                                     <select id="provResgateDestino" class="hidden w-full p-2 border border-areia-200 rounded-lg text-[11px] bg-white text-areia-800 outline-none"></select>
@@ -1090,7 +1094,7 @@
             </button>
             </div>
             <div class="mt-5 pt-4 border-t border-areia-100 flex items-center justify-between text-[11px] text-areia-400">
-                <span class="font-mono">v13.26</span>
+                <span class="font-mono">v13.27</span>
                 <div class="flex items-center gap-4">
                     <button type="button" onclick="atualizarAppAgora()" class="font-semibold text-areia-500 hover:text-terracota-500 underline">Atualizar app</button>
                     <button type="button" onclick="fecharMenuMobile(); sairDesteAparelho()" class="font-semibold text-areia-500 hover:text-terracota-500 underline">Sair deste aparelho</button>
@@ -1274,7 +1278,7 @@
         // ==========================================
         // 📲 PWA: service worker + aviso de versão nova (v13.1)
         // ==========================================
-        const VERSAO_APP = '13.26';
+        const VERSAO_APP = '13.27';
         let ultimaChecagemVersao = Date.now();
         if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
             window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
@@ -5387,12 +5391,14 @@
             const provAtual = tagAtual.indexOf('PROV|') === 0 ? tagAtual.slice(5) : '';
             const podeProv = (item.tipo === 'Despesa' || item.tipo === 'Cartão') && (tagAtual === '' || provAtual !== '') && Number(item.valor) > 0 && contaCaixinha() && (provAtivas().length || provAtual);
             let blocoProvEdicao = '';
+            const serieEd = typeof ehLancamentoDeSerie === 'function' && ehLancamentoDeSerie(item.id);
             if (podeProv) {
                 const nomesProv = [...new Set([...provAtivas().map(p => p.nome), provAtual].filter(Boolean))];
                 const optsProv = '<option value="">Nenhuma (gasto do orçamento do mês)</option>' + nomesProv.map(n => `<option value="${escaparHtmlModal(n)}" ${n === provAtual ? 'selected' : ''}>${escaparHtmlModal(n)}</option>`).join('');
                 blocoProvEdicao = `<div class="p-3 rounded-xl bg-areia-50 border border-areia-200 space-y-2">
                     <label class="block text-xs font-bold text-areia-400 uppercase">Pagar com a provisão</label>
                     <select id="editarProv" class="w-full p-3 border border-areia-200 rounded-xl text-sm bg-white">${optsProv}</select>
+                    ${serieEd ? '' : `<div id="editarParteBox" class="hidden space-y-1"><div class="flex items-center justify-between gap-2"><label for="editarParteProv" class="text-[11px] text-areia-700">Quanto sai da provisão</label><div class="flex items-center space-x-1 bg-white px-2 py-1 rounded-lg border border-areia-200"><span class="text-[10px] text-areia-400">R$</span><input type="number" id="editarParteProv" min="0.01" step="0.01" placeholder="tudo" class="w-24 text-right text-sm font-semibold text-areia-900 outline-none bg-transparent"></div></div><p id="editarParteTxt" class="text-[10px] text-areia-500"></p></div>`}
                     <div id="editarResgateBox" class="hidden space-y-2">
                         <label class="flex items-start gap-2 text-[11px] text-areia-700"><input type="checkbox" id="editarResgatar" checked class="mt-0.5"><span id="editarResgateTxt"></span></label>
                         <select id="editarResgateDestino" class="hidden w-full p-2 border border-areia-200 rounded-lg text-[11px] bg-white"></select>
@@ -5419,6 +5425,7 @@
                             </select>
                         </div>
                     </div>
+                    ${item.tipo === 'Cartão' ? `<div class="p-3 rounded-xl bg-areia-50 border border-areia-200 space-y-1"><label class="block text-xs font-bold text-areia-400 uppercase">Fatura (vencimento)</label><input id="editarFatura" data-calendario type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" oninput="mascaraData(this)" value="${escaparHtmlModal(formatarDataExibicao(item.dataFatura || ''))}" class="w-full p-3 border border-areia-200 rounded-xl text-sm bg-white"><p id="editarFaturaTxt" class="text-[10px] text-areia-500">Muda sozinho se você trocar a data da compra ou o cartão. Pode escolher outra fatura.</p></div>` : ''}
                     ${blocoProvEdicao}
                     <div class="flex gap-3 pt-3"><button type="button" id="cancelarEditarTransacao" class="flex-1 py-3 rounded-full border border-terracota-200 text-terracota-500 font-semibold text-sm">Cancelar</button><button type="submit" id="salvarEditarTransacao" class="flex-1 py-3 rounded-full bg-terracota-500 text-white font-semibold text-sm">SALVAR ALTERAÇÕES</button></div>
                 </form></div>`;
@@ -5457,9 +5464,38 @@
                 }
                 box.classList.toggle('hidden', !mostrar);
             };
+            // v13.27: quanto sai da provisão (o resto vira outro lançamento)
+            const parteEd = modal.querySelector('#editarParteProv');
+            const saldoProvEd = nome => provSaldoDisponivel(nome) + (nome && nome === provAtual ? Math.abs(Number(item.valor) || 0) : 0);
+            const atualizarParteEd = (sugerir) => {
+                const box = modal.querySelector('#editarParteBox'), selP = modal.querySelector('#editarProv');
+                if (!box || !selP) return;
+                box.classList.toggle('hidden', !selP.value);
+                if (!selP.value) { parteEd.value = ''; return; }
+                const total = parseFloat(modal.querySelector('#editarValor').value) || 0, saldo = saldoProvEd(selP.value);
+                if (sugerir) parteEd.value = (saldo > 0 && total > 0 && saldo < total) ? saldo.toFixed(2) : '';
+                modal.querySelector('#editarParteTxt').textContent = textoParteProv(selP.value, total, parseFloat(parteEd.value) || 0, saldo);
+            };
             if (modal.querySelector('#editarProv')) {
-                modal.querySelector('#editarProv').onchange = atualizarResgateEdicao;
+                modal.querySelector('#editarProv').onchange = () => { atualizarResgateEdicao(); atualizarParteEd(true); };
                 modal.querySelector('#editarConta').addEventListener('change', atualizarResgateEdicao);
+                if (parteEd) { parteEd.oninput = () => atualizarParteEd(false); modal.querySelector('#editarValor').addEventListener('input', () => atualizarParteEd(false)); atualizarParteEd(false); }
+            }
+            // v13.27: vencimento da fatura acompanha a data da compra e o cartão (até você escolher outro)
+            const fatEd = modal.querySelector('#editarFatura');
+            if (fatEd) {
+                let fatManual = false;
+                fatEd.addEventListener('input', () => { fatManual = true; });
+                const recalcFat = () => {
+                    if (fatManual) return;
+                    const iso = dataBrParaIso(modal.querySelector('#editarData').value); if (!iso) return;
+                    const pz = iso.split('-').map(Number);
+                    const v = calcularVencimentoFaturaData(new Date(pz[0], pz[1] - 1, pz[2]), modal.querySelector('#editarConta').value);
+                    const novo = String(v.getDate()).padStart(2, '0') + '/' + String(v.getMonth() + 1).padStart(2, '0') + '/' + v.getFullYear();
+                    if (fatEd.value !== novo) { fatEd.value = novo; modal.querySelector('#editarFaturaTxt').textContent = 'Fatura recalculada pela nova data/cartão: vence ' + novo + '.'; }
+                };
+                ['input', 'change'].forEach(ev => modal.querySelector('#editarData').addEventListener(ev, recalcFat));
+                modal.querySelector('#editarConta').addEventListener('change', recalcFat);
             }
             modal.querySelector('#editarMacro').onchange = () => {
                 const macro = modal.querySelector('#editarMacro').value;
@@ -5480,7 +5516,16 @@
                     dataGasto: dataIso, conta: modal.querySelector('#editarConta').value,
                     macro: modal.querySelector('#editarMacro').value, micro: modal.querySelector('#editarMicro').value,
                     status: modal.querySelector('#editarStatus').value };
+                if (fatEd) {
+                    const fIso = dataBrParaIso(fatEd.value);
+                    if (!fIso) { alert('Vencimento da fatura inválido. Use o formato DD/MM/AAAA.'); btn.disabled = false; btn.textContent = 'SALVAR ALTERAÇÕES'; return; }
+                    params.dataFatura = fIso;
+                }
                 const selP = modal.querySelector('#editarProv');
+                if (selP && selP.value && parteEd) {
+                    const parte = Math.round((parseFloat(parteEd.value) || 0) * 100) / 100, total = parseFloat(params.valor) || 0;
+                    if (parte > 0 && parte < total) params.valorProv = parte.toFixed(2);
+                }
                 if (selP && selP.value !== provAtual) {
                     params.alterarProv = 'SIM'; params.prov = selP.value;
                     const box = modal.querySelector('#editarResgateBox');
@@ -5497,6 +5542,8 @@
             if (r.result === 'success') {
                 if (modal) modal.remove(); invalidarPeriodos(); puxarExtratoReal(true); sincronizarConfiguracoesPlanilha();
                 if (r.provAlterada) { try { carregarProvisoes(); } catch (e) {} avisoRapido(r.resgateCriado ? 'Provisão aplicada e transferência da caixinha lançada.' : (r.resgatesApagados ? 'Provisão removida (e a transferência ligada a ela).' : 'Provisão atualizada.')); }
+                if (r.dividido && !r.provAlterada) { try { carregarProvisoes(); } catch (e) {} }
+                if (r.dividido) avisoRapido('Despesa dividida: uma parte na provisão e o resto em outro lançamento.');
                 if (r.avisoProv) alert(r.avisoProv);
             }
             else { const btn = document.getElementById('salvarEditarTransacao'); if (btn) { btn.disabled = false; btn.textContent = 'SALVAR ALTERAÇÕES'; } alert('Erro ao editar: ' + (r.message || 'Tente novamente.')); }
@@ -5887,6 +5934,13 @@
                 tag: ehReembolsoForm ? 'REEMB' : (modoEstorno ? '' : tagProvisaoDoFormulario()),
                 idCliente: gerarIdCliente()
             };
+            // v13.27: parte da despesa paga com a provisão → este lançamento fica com a parte; o resto vai em outro, sem provisão
+            const parteProv = String(params.tag).indexOf('PROV|') === 0 ? parteProvDoFormulario(valorRealParaEnviar) : 0;
+            if (parteProv) {
+                const resto = { ...params, valor: (Math.round((valorRealParaEnviar - parteProv) * 100) / 100).toFixed(2), tag: '', idCliente: gerarIdCliente() };
+                params.valor = parteProv.toFixed(2);
+                const filaP = obterFila(); filaP.push(resto); salvarFila(filaP); if (navigator.onLine) setTimeout(processarFilaOffline, 1500);
+            }
             const resgateProv = paramsResgateProvisao(params);
             if (resgateProv) { const filaR = obterFila(); filaR.push(resgateProv); salvarFila(filaR); if (navigator.onLine) setTimeout(processarFilaOffline, 1500); }
 
@@ -6411,6 +6465,7 @@
         function contasComprometidoResgate() { return (bancoContas || []).filter(c => ehTipoComprometido(c.tipo)).map(c => c.nome); }
         // Mostra "Resgatei da caixinha" (despesa fora da caixinha) ou "Transferir da caixinha para o CC comprometido" (cartão)
         function atualizarResgateProvisao() {
+            atualizarTextoParteProv();
             const box = document.getElementById('blocoResgateProv'); if (!box) return;
             const bloco = document.getElementById('blocoProvisaoUso');
             const v = (document.getElementById('provisaoUso') || {}).value;
@@ -6460,6 +6515,39 @@
                 // mesmo id da despesa + RESG: efetivar ou excluir a despesa leva o resgate junto
                 idCliente: /^[A-Za-z0-9]{8,58}$/.test(String(paramsDespesa.idCliente || '')) ? paramsDespesa.idCliente + 'RESG' : gerarIdCliente()
             };
+        }
+        // v13.27: pagar só parte da despesa com a provisão (o resto vira outro lançamento, do orçamento do mês)
+        function provSaldoDisponivel(nome) { if (!nome) return 0; try { return Math.max(0, provSaldoAteHoje(nome).ate); } catch (e) { return 0; } }
+        function textoParteProv(nome, total, parte, saldo) {
+            const sTxt = `Saldo de "${nome}" hoje: ${fmtMoeda(saldo)}.`;
+            if (!(total > 0)) return sTxt;
+            if (!(parte > 0) || parte >= total) return sTxt + ` A despesa inteira (${fmtMoeda(total)}) sai da provisão.`;
+            return sTxt + ` ${fmtMoeda(parte)} saem da provisão e ${fmtMoeda(total - parte)} viram outro lançamento, do orçamento do mês.`;
+        }
+        function sugerirParteProvisao() {
+            const sel = document.getElementById('provisaoUso'), inp = document.getElementById('parteProv'); if (!sel || !inp) return;
+            const v = sel.value, total = parseFloat(document.getElementById('valorInput').value) || 0;
+            if (v && v !== '__nenhuma__') { const s = provSaldoDisponivel(v); inp.value = (s > 0 && total > 0 && s < total) ? s.toFixed(2) : ''; }
+            else inp.value = '';
+            atualizarTextoParteProv();
+        }
+        function atualizarTextoParteProv() {
+            const box = document.getElementById('blocoParteProv'); if (!box) return;
+            const bloco = document.getElementById('blocoProvisaoUso');
+            const v = (document.getElementById('provisaoUso') || {}).value;
+            const serie = (isParcelado || isRecorrente);
+            const mostrar = bloco && !bloco.classList.contains('hidden') && v && v !== '__nenhuma__' && !modoEstorno && !serie;
+            box.classList.toggle('hidden', !mostrar);
+            if (!mostrar) return;
+            const total = parseFloat(document.getElementById('valorInput').value) || 0;
+            const parte = parseFloat(document.getElementById('parteProv').value) || 0;
+            document.getElementById('txtParteProv').textContent = textoParteProv(v, total, parte, provSaldoDisponivel(v));
+        }
+        function parteProvDoFormulario(total) {
+            const box = document.getElementById('blocoParteProv');
+            if (!box || box.classList.contains('hidden') || isParcelado || isRecorrente || modoEstorno) return 0;
+            const parte = Math.round((parseFloat(document.getElementById('parteProv').value) || 0) * 100) / 100;
+            return (parte > 0 && parte < total) ? parte : 0;
         }
         function tagProvisaoDoFormulario() {
             const bloco = document.getElementById('blocoProvisaoUso');
