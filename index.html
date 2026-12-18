@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finanças Ianne v13.27</title>
+    <title>Finanças Ianne v13.28</title>
     
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -31,6 +31,10 @@
         }
         .scrollbar-none::-webkit-scrollbar { display: none; }
         .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
+        /* v13.28: Metas em mosaico (cada coluna empilha os cards, sem buracos) */
+        .metas-mosaico { column-count: 1; column-gap: 1rem; }
+        @media (min-width: 1024px) { .metas-mosaico { column-count: 2; } }
+        .metas-mosaico > .metas-item { break-inside: avoid; -webkit-column-break-inside: avoid; page-break-inside: avoid; display: inline-block; width: 100%; margin-bottom: 1rem; vertical-align: top; }
     </style>
 </head>
 <body class="bg-areia-50 text-areia-800 font-sans min-h-screen overflow-x-hidden antialiased flex">
@@ -114,7 +118,7 @@
         </nav>
 
         <div class="p-3 border-t border-areia-100 text-center">
-            <span class="text-[9px] font-mono text-areia-400">v13.27</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
+            <span class="text-[9px] font-mono text-areia-400">v13.28</span> <button type="button" onclick="sairDesteAparelho()" title="Sair deste aparelho" class="text-[9px] text-areia-400 hover:text-terracota-500 underline ml-1">sair</button>
         </div>
     </aside>
 
@@ -1094,7 +1098,7 @@
             </button>
             </div>
             <div class="mt-5 pt-4 border-t border-areia-100 flex items-center justify-between text-[11px] text-areia-400">
-                <span class="font-mono">v13.27</span>
+                <span class="font-mono">v13.28</span>
                 <div class="flex items-center gap-4">
                     <button type="button" onclick="atualizarAppAgora()" class="font-semibold text-areia-500 hover:text-terracota-500 underline">Atualizar app</button>
                     <button type="button" onclick="fecharMenuMobile(); sairDesteAparelho()" class="font-semibold text-areia-500 hover:text-terracota-500 underline">Sair deste aparelho</button>
@@ -1278,7 +1282,7 @@
         // ==========================================
         // 📲 PWA: service worker + aviso de versão nova (v13.1)
         // ==========================================
-        const VERSAO_APP = '13.27';
+        const VERSAO_APP = '13.28';
         let ultimaChecagemVersao = Date.now();
         if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
             window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
@@ -8256,9 +8260,11 @@
         function renderTelaMetas() {
             const raiz = document.getElementById('metasConteudo'); if (!raiz) return;
             const ordem = { atrasada: 0, atencao: 1, vencida: 2, nocaminho: 3, semprazo: 4, futura: 5, atingida: 6 };
-            const cards = metasLongo.map(m => ({ m, st: metaCalcular(m).status })).sort((a, b) => ordem[a.st] - ordem[b.st]).map(x => metaCardHtml(x.m)).join('');
-            raiz.innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">${metaReservaHtml()}${cards}
-                <button type="button" onclick="abrirEditarMetaLongo('')" class="w-full min-h-[120px] rounded-2xl border-2 border-dashed border-areia-200 hover:border-terracota-300 text-areia-400 hover:text-terracota-500 text-xs font-bold uppercase tracking-wider flex flex-col items-center justify-center gap-1"><span class="material-icons">add</span>Nova meta</button></div>
+            // v13.28: mosaico — cada card num bloco que não quebra entre colunas
+            const item = h => `<div class="metas-item">${h}</div>`;
+            const cardsMosaico = metasLongo.map(m => ({ m, st: metaCalcular(m).status })).sort((a, b) => ordem[a.st] - ordem[b.st]).map(x => item(metaCardHtml(x.m))).join('');
+            raiz.innerHTML = `<div class="metas-mosaico">${item(metaReservaHtml())}${cardsMosaico}
+                ${item(`<button type="button" onclick="abrirEditarMetaLongo('')" class="w-full min-h-[120px] rounded-2xl border-2 border-dashed border-areia-200 hover:border-terracota-300 text-areia-400 hover:text-terracota-500 text-xs font-bold uppercase tracking-wider flex flex-col items-center justify-center gap-1"><span class="material-icons">add</span>Nova meta</button>`)}</div>
                 <p class="text-[11px] text-areia-400 mt-4">A marca preta na barra mostra onde o plano diz que você estará no fim deste mês. "Guardou" é o que entrou nas contas da meta por transferências vindas de fora dela (mover dinheiro entre contas da mesma meta não conta). Uma conta pode estar em mais de uma meta, por exemplo: Casa dentro de "Patrimônio" e também numa meta só dela.</p>`;
         }
         function abrirPaginaMetas() { renderTelaMetas(); if (typeof carregarFechamentos === 'function') carregarFechamentos(() => { if (invPaginaVisivel('pagMetas')) renderTelaMetas(); }); }
